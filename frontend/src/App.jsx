@@ -5,11 +5,11 @@ function App() {
   const [designs, setDesigns] = useState([])
   
   useEffect(() => {
-    // In the future this will fetch from the backend
-    setDesigns([
-      { id: '1', name: 'Motherboard Rev 2.0' },
-      { id: '2', name: 'Power Supply Unit v1' }
-    ]);
+    // Fetch PCB designs from the Spring Boot backend
+    fetch('http://localhost:8080/api/v1/pcb-designs')
+      .then(response => response.json())
+      .then(data => setDesigns(data))
+      .catch(error => console.error('Error fetching designs:', error));
   }, []);
 
   return (

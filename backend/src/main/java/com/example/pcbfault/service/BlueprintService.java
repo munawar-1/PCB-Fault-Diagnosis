@@ -3,17 +3,19 @@ package com.example.pcbfault.service;
 import com.example.pcbfault.dto.PcbDesignDto;
 import com.example.pcbfault.entity.PcbDesign;
 import com.example.pcbfault.repository.PcbDesignRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
-@RequiredArgsConstructor
 public class BlueprintService {
 
     private final PcbDesignRepository pcbDesignRepository;
+
+    public BlueprintService(PcbDesignRepository pcbDesignRepository) {
+        this.pcbDesignRepository = pcbDesignRepository;
+    }
 
     public List<PcbDesignDto> getAllPcbDesigns() {
         return pcbDesignRepository.findAll().stream()
@@ -22,21 +24,20 @@ public class BlueprintService {
     }
 
     public PcbDesignDto createPcbDesign(PcbDesignDto dto) {
-        PcbDesign pcbDesign = PcbDesign.builder()
-                .name(dto.getName())
-                .description(dto.getDescription())
-                .build();
+        PcbDesign pcbDesign = new PcbDesign();
+        pcbDesign.setName(dto.getName());
+        pcbDesign.setDescription(dto.getDescription());
         
         PcbDesign saved = pcbDesignRepository.save(pcbDesign);
         return mapToDto(saved);
     }
 
     private PcbDesignDto mapToDto(PcbDesign entity) {
-        return PcbDesignDto.builder()
-                .id(entity.getId())
-                .name(entity.getName())
-                .description(entity.getDescription())
-                .createdAt(entity.getCreatedAt())
-                .build();
+        PcbDesignDto dto = new PcbDesignDto();
+        dto.setId(entity.getId());
+        dto.setName(entity.getName());
+        dto.setDescription(entity.getDescription());
+        dto.setCreatedAt(entity.getCreatedAt());
+        return dto;
     }
 }
