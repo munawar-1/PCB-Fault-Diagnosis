@@ -30,3 +30,4 @@ frontend/.npm/
 .env.development.local
 .env.test.local
 .env.production.local
+backend/target/
