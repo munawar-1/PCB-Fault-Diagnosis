@@ -1,0 +1,5 @@
+Board_ID,Test_Point,Error_Code,Symptom,Technician_ID
+SN-99001,TP_PWR_5V,ERR-501,Voltage too high causing shutdown,T-042
+SN-99001,TP_USB_1,ERR-100,Device not recognized on USB port,T-089
+SN-99002,TP_CPU_VCORE,ERR-991,CPU thermal overheating detected,T-011
+SN-99003,TP_PWR_5V,ERR-501-A,Spike on power line,T-042

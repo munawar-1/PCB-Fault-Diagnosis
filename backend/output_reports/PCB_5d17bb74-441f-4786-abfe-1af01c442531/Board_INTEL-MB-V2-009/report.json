@@ -1,0 +1,10 @@
+{
+  "boardId" : "INTEL-MB-V2-009",
+  "errors" : [ {
+    "testPoint" : "TP_VRM_PHASE2",
+    "errorCode" : "ERR_TEMP_HIGH",
+    "symptom" : "VRM Phase 2 thermal sensor threshold exceeded under load",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.489565609343851
+  } ]
+}

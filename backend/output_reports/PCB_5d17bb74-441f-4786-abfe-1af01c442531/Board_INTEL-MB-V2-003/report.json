@@ -1,0 +1,10 @@
+{
+  "boardId" : "INTEL-MB-V2-003",
+  "errors" : [ {
+    "testPoint" : "TP_PCIE_X16_TX",
+    "errorCode" : "ERR_LINK_FAIL",
+    "symptom" : "PCIe x16 slot fails to establish link with GPU",
+    "aiRecommendedFix" : "CPU socket bent pin. Carefully realigned pin 44 using tweezers under microscope.",
+    "aiMatchScore" : 0.2532663777791042
+  } ]
+}

@@ -96,3 +96,6 @@ body {
 
 .mt-10 { margin-top: 10px; }
 .mt-20 { margin-top: 20px; }
+
+.secondary-button { background-color: transparent; color: white; border: 1px solid #334155; padding: 10px; cursor: pointer; border-radius: 4px; }
+.secondary-button:hover { background-color: #334155 !important; }

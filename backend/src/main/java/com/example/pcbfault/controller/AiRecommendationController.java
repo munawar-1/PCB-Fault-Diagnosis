@@ -2,7 +2,10 @@ package com.example.pcbfault.controller;
 
 import com.example.pcbfault.dto.RepairNoteDto;
 import com.example.pcbfault.dto.RecommendationResponseDto;
+import com.example.pcbfault.service.CsvBatchProcessingService;
+import com.example.pcbfault.service.HistoricalDataIngestionService;
 import com.example.pcbfault.service.RepairRecommendationService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,9 +18,16 @@ import java.util.UUID;
 public class AiRecommendationController {
 
     private final RepairRecommendationService recommendationService;
+    private final CsvBatchProcessingService csvBatchProcessingService;
+    private final HistoricalDataIngestionService ingestionService;
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
-    public AiRecommendationController(RepairRecommendationService recommendationService) {
+    public AiRecommendationController(RepairRecommendationService recommendationService,
+                                      CsvBatchProcessingService csvBatchProcessingService,
+                                      HistoricalDataIngestionService ingestionService) {
         this.recommendationService = recommendationService;
+        this.csvBatchProcessingService = csvBatchProcessingService;
+        this.ingestionService = ingestionService;
     }
 
     @PostMapping("/repair-notes")
@@ -26,10 +36,67 @@ public class AiRecommendationController {
         return ResponseEntity.ok().build();
     }
 
+    @PostMapping("/historical-upload")
+    public ResponseEntity<?> uploadHistoricalData(
+            @RequestParam("pcbDesignId") UUID pcbDesignId,
+            @RequestParam("file") org.springframework.web.multipart.MultipartFile file) {
+        try {
+            int count = ingestionService.processHistoricalCsv(pcbDesignId, file);
+            return ResponseEntity.ok("Successfully ingested " + count + " historical repair records.");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.internalServerError().body("Failed to ingest historical data: " + e.getMessage());
+        }
+    }
+
     @GetMapping("/recommendations")
     public ResponseEntity<List<RecommendationResponseDto>> getRecommendations(
             @RequestParam UUID pcbDesignId,
             @RequestParam String errorCode) {
         return ResponseEntity.ok(recommendationService.getRecommendations(pcbDesignId, errorCode));
+    }
+
+    @PostMapping("/batch-recommendations")
+    public ResponseEntity<?> processBatch(
+            @RequestParam("pcbDesignId") UUID pcbDesignId,
+            @RequestParam("file") org.springframework.web.multipart.MultipartFile file) {
+        try {
+            List<String> processedBoards = csvBatchProcessingService.processBatchCsv(pcbDesignId, file);
+            return ResponseEntity.ok(processedBoards);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.internalServerError().body("Failed to process batch CSV: " + e.getMessage());
+        }
+    }
+
+    @GetMapping("/reports")
+    public ResponseEntity<List<String>> getReportsList(@RequestParam UUID pcbDesignId) {
+        java.io.File dir = new java.io.File("./output_reports/PCB_" + pcbDesignId.toString() + "/");
+        if (!dir.exists() || !dir.isDirectory()) {
+            return ResponseEntity.ok(java.util.List.of());
+        }
+        String[] directories = dir.list((current, name) -> new java.io.File(current, name).isDirectory());
+        if (directories == null) return ResponseEntity.ok(java.util.List.of());
+        
+        List<String> boardIds = java.util.Arrays.stream(directories)
+                .map(d -> d.replace("Board_", ""))
+                .collect(java.util.stream.Collectors.toList());
+        return ResponseEntity.ok(boardIds);
+    }
+
+    @GetMapping("/reports/{boardId}")
+    public ResponseEntity<?> getBoardReport(@RequestParam UUID pcbDesignId, @PathVariable String boardId) {
+        java.io.File reportFile = new java.io.File("./output_reports/PCB_" + pcbDesignId.toString() + "/Board_" + boardId + "/report.json");
+        if (!reportFile.exists()) {
+            return ResponseEntity.notFound().build();
+        }
+        try {
+            com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
+            com.example.pcbfault.dto.BoardReportDto report = objectMapper.readValue(reportFile, com.example.pcbfault.dto.BoardReportDto.class);
+            return ResponseEntity.ok(report);
+        } catch (java.io.IOException e) {
+            e.printStackTrace();
+            return ResponseEntity.internalServerError().body("Failed to read report: " + e.getMessage());
+        }
     }
 }

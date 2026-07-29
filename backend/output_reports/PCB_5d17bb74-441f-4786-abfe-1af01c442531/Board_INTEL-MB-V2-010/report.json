@@ -1,0 +1,10 @@
+{
+  "boardId" : "INTEL-MB-V2-010",
+  "errors" : [ {
+    "testPoint" : "TP_ATX_24PIN_PS_ON",
+    "errorCode" : "ERR_PWR_SEQ_FAIL",
+    "symptom" : "ATX 24-pin power sequencing failure; PS_ON signal low",
+    "aiRecommendedFix" : "CPU socket bent pin. Carefully realigned pin 44 using tweezers under microscope.",
+    "aiMatchScore" : 0.35036777390885965
+  } ]
+}

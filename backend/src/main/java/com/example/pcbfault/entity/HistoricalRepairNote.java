@@ -25,6 +25,12 @@ public class HistoricalRepairNote {
     @Column(name = "embedding_json", columnDefinition = "TEXT")
     private String embeddingJson;
 
+    @Column(name = "board_id")
+    private String boardId;
+
+    @Column(columnDefinition = "TEXT")
+    private String symptom;
+
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
@@ -41,6 +47,10 @@ public class HistoricalRepairNote {
     public void setRepairText(String repairText) { this.repairText = repairText; }
     public String getEmbeddingJson() { return embeddingJson; }
     public void setEmbeddingJson(String embeddingJson) { this.embeddingJson = embeddingJson; }
+    public String getBoardId() { return boardId; }
+    public void setBoardId(String boardId) { this.boardId = boardId; }
+    public String getSymptom() { return symptom; }
+    public void setSymptom(String symptom) { this.symptom = symptom; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 }

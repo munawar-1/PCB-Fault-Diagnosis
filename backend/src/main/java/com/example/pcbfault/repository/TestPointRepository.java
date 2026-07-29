@@ -10,4 +10,5 @@ import java.util.UUID;
 @Repository
 public interface TestPointRepository extends JpaRepository<TestPoint, UUID> {
     List<TestPoint> findByPcbDesignId(UUID pcbDesignId);
+    java.util.Optional<TestPoint> findByNameAndPcbDesignId(String name, UUID pcbDesignId);
 }

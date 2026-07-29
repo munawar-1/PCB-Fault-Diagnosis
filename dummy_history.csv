@@ -1,0 +1,6 @@
+Board_ID,Test_Point,Error_Code,Symptom,Repair_Action
+SN-001,TP_PWR_5V,ERR-501,Voltage too high causing shutdown,Replaced blown capacitor C45 near the main voltage regulator.
+SN-002,TP_CPU_VCORE,ERR-991,CPU thermal overheating detected,Applied fresh thermal paste and reseated heatsink.
+SN-003,TP_USB_1,ERR-100,Device not recognized on USB port,Resoldered broken pin on USB header J12.
+SN-004,TP_RAM_A1,ERR-300,Memory read failure on slot A1,Replaced RAM module and cleaned contacts with isopropyl alcohol.
+SN-005,TP_PWR_12V,ERR-502,12V rail dropping under load,Replaced faulty MOSFET Q3 on the power delivery circuit.

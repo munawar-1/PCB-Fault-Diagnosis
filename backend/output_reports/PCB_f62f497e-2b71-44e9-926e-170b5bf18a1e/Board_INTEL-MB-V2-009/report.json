@@ -1,0 +1,10 @@
+{
+  "boardId" : "INTEL-MB-V2-009",
+  "errors" : [ {
+    "testPoint" : "TP_VRM_PHASE2",
+    "errorCode" : "ERR_TEMP_HIGH",
+    "symptom" : "VRM Phase 2 thermal sensor threshold exceeded under load",
+    "aiRecommendedFix" : "No similar historical fix found.",
+    "aiMatchScore" : 0.0
+  } ]
+}

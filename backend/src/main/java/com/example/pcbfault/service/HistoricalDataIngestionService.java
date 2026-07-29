@@ -1,0 +1,115 @@
+package com.example.pcbfault.service;
+
+import com.example.pcbfault.entity.HistoricalRepairNote;
+import com.example.pcbfault.entity.PcbDesign;
+import com.example.pcbfault.entity.TestPoint;
+import com.example.pcbfault.repository.HistoricalRepairNoteRepository;
+import com.example.pcbfault.repository.PcbDesignRepository;
+import com.example.pcbfault.repository.TestPointRepository;
+import org.apache.commons.csv.CSVFormat;
+import org.apache.commons.csv.CSVParser;
+import org.apache.commons.csv.CSVRecord;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.util.List;
+import java.util.UUID;
+
+@Service
+public class HistoricalDataIngestionService {
+
+    private final HistoricalRepairNoteRepository repairNoteRepository;
+    private final PcbDesignRepository pcbDesignRepository;
+    private final TestPointRepository testPointRepository;
+    private final AiEmbeddingService embeddingService;
+
+    public HistoricalDataIngestionService(HistoricalRepairNoteRepository repairNoteRepository,
+                                          PcbDesignRepository pcbDesignRepository,
+                                          TestPointRepository testPointRepository,
+                                          AiEmbeddingService embeddingService) {
+        this.repairNoteRepository = repairNoteRepository;
+        this.pcbDesignRepository = pcbDesignRepository;
+        this.testPointRepository = testPointRepository;
+        this.embeddingService = embeddingService;
+    }
+
+    @Transactional
+    public int processHistoricalCsv(UUID pcbDesignId, MultipartFile file) throws IOException {
+        PcbDesign pcbDesign = pcbDesignRepository.findById(pcbDesignId)
+                .orElseThrow(() -> new RuntimeException("PCB Design not found"));
+
+        CSVFormat inputFormat = CSVFormat.DEFAULT.builder()
+                .setHeader()
+                .setSkipHeaderRecord(true)
+                .setIgnoreHeaderCase(true)
+                .setTrim(true)
+                .build();
+
+        int processedCount = 0;
+
+        try (
+            Reader reader = new InputStreamReader(file.getInputStream());
+            CSVParser csvParser = new CSVParser(reader, inputFormat)
+        ) {
+            List<String> headers = csvParser.getHeaderNames();
+
+            for (CSVRecord record : csvParser) {
+                // Must be effectively final for lambda? No, the variables below are effectively final if not reassigned, but testPointName is modified.
+                // We extract them first:
+                String boardId = extractValue(record, headers, "Board_ID", "BoardID", "Serial_Number", "SN");
+                String errorCode = extractValue(record, headers, "Error_Code", "ErrorCode", "Error Code");
+                String symptom = extractValue(record, headers, "Symptom", "Description");
+                String tempTpName = extractValue(record, headers, "Test_Point", "TestPoint", "TP");
+                String repairAction = extractValue(record, headers, "Repair_Action", "RepairAction", "Fix");
+
+                if (errorCode.isEmpty() && repairAction.isEmpty()) continue; // Skip empty rows
+                final String testPointName = tempTpName.isEmpty() ? "UNKNOWN_TP" : tempTpName;
+
+                // 1. Get or create TestPoint
+                TestPoint testPoint = testPointRepository.findByNameAndPcbDesignId(testPointName, pcbDesignId)
+                        .orElseGet(() -> {
+                            TestPoint tp = new TestPoint();
+                            tp.setName(testPointName);
+                            tp.setPcbDesign(pcbDesign);
+                            return testPointRepository.save(tp);
+                        });
+
+                // 2. Generate Embedding String
+                String textToEmbed = "Error: " + errorCode + " at " + testPointName + ". Symptom: " + symptom + ". Fix: " + repairAction;
+                
+                // 3. Generate Vector
+                float[] vector = embeddingService.generateEmbedding(textToEmbed);
+                String embeddingJson = embeddingService.vectorToJson(vector);
+
+                // 4. Save Historical Repair Note
+                HistoricalRepairNote note = new HistoricalRepairNote();
+                note.setTestPoint(testPoint);
+                note.setBoardId(boardId);
+                note.setErrorCode(errorCode);
+                note.setSymptom(symptom);
+                note.setRepairText(repairAction);
+                note.setEmbeddingJson(embeddingJson);
+
+                repairNoteRepository.save(note);
+                processedCount++;
+            }
+        }
+        
+        return processedCount;
+    }
+
+    private String extractValue(CSVRecord record, List<String> headers, String... possibleNames) {
+        for (String name : possibleNames) {
+            for (String header : headers) {
+                if (header.equalsIgnoreCase(name)) {
+                    return record.get(header);
+                }
+            }
+        }
+        return "";
+    }
+}
