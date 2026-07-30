@@ -55,13 +55,16 @@ export default function DetailReport() {
     );
   }
 
+  const batchNum = searchParams.get('batchNum');
+
   return (
     <div className="page-container">
       <div className="action-bar">
         <div>
-          <div style={{ fontSize: '14px', color: '#666', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Detail Report</div>
+          <div style={{ fontSize: '14px', color: '#666', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            Detail Report {batchNum ? `(Batch #${batchNum})` : ''}
+          </div>
           <h1 style={{ margin: 0 }}>Board {report.boardId}</h1>
-          <div style={{ color: '#666', marginTop: '4px' }}>Job ID: {jobId}</div>
         </div>
       </div>
 

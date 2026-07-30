@@ -229,46 +229,49 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
             <p style={{ color: '#999' }}>No past diagnostic reports found.</p>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              {pastJobs.map((job) => (
-                <div 
-                  key={job.jobId} 
-                  style={{
-                    display: 'flex',
-                    justify: 'space-between',
-                    alignItems: 'center',
-                    padding: '20px 24px',
-                    backgroundColor: '#fafafa',
-                    border: '1px solid #eaeaea',
-                    borderRadius: '12px'
-                  }}
-                >
-                  <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                      <FileText size={20} color="#666" />
-                      <span style={{ fontWeight: '700', fontSize: '16px', color: '#111' }}>Job #{job.jobId.slice(0, 8)}...</span>
-                      <span style={{ fontSize: '13px', color: '#666', backgroundColor: '#eee', padding: '2px 8px', borderRadius: '4px' }}>
-                        {new Date(job.timestamp).toLocaleString()}
-                      </span>
-                    </div>
-                    <div style={{ display: 'flex', gap: '16px', marginTop: '8px', fontSize: '14px' }}>
-                      <span style={{ color: '#666' }}>Total Boards: <strong>{job.totalBoards}</strong></span>
-                      <span style={{ color: '#16a34a' }}>Healthy: <strong>{job.healthyBoards}</strong></span>
-                      <span style={{ color: '#dc2626' }}>Faulty: <strong>{job.faultyBoards}</strong></span>
-                    </div>
-                  </div>
-
-                  <button
-                    className="pill-button btn-secondary"
-                    onClick={() => {
-                      const newTab = window.open('about:blank', '_blank');
-                      newTab.location.href = `/reports/master?jobId=${job.jobId}`;
+              {pastJobs.map((job, index) => {
+                const batchNum = pastJobs.length - index;
+                return (
+                  <div 
+                    key={job.jobId} 
+                    style={{
+                      display: 'flex',
+                      justify: 'space-between',
+                      alignItems: 'center',
+                      padding: '20px 24px',
+                      backgroundColor: '#fafafa',
+                      border: '1px solid #eaeaea',
+                      borderRadius: '12px'
                     }}
-                    style={{ padding: '10px 20px', display: 'flex', alignItems: 'center', gap: '8px' }}
                   >
-                    View Report <ArrowRight size={16} />
-                  </button>
-                </div>
-              ))}
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                        <FileText size={20} color="#666" />
+                        <span style={{ fontWeight: '700', fontSize: '18px', color: '#111' }}>Batch #{batchNum}</span>
+                        <span style={{ fontSize: '13px', color: '#666', backgroundColor: '#eee', padding: '2px 8px', borderRadius: '4px' }}>
+                          {new Date(job.timestamp).toLocaleString()}
+                        </span>
+                      </div>
+                      <div style={{ display: 'flex', gap: '16px', marginTop: '8px', fontSize: '14px' }}>
+                        <span style={{ color: '#666' }}>Total Boards: <strong>{job.totalBoards}</strong></span>
+                        <span style={{ color: '#16a34a' }}>Healthy: <strong>{job.healthyBoards}</strong></span>
+                        <span style={{ color: '#dc2626' }}>Faulty: <strong>{job.faultyBoards}</strong></span>
+                      </div>
+                    </div>
+
+                    <button
+                      className="pill-button btn-secondary"
+                      onClick={() => {
+                        const newTab = window.open('about:blank', '_blank');
+                        newTab.location.href = `/reports/master?jobId=${job.jobId}&batchNum=${batchNum}`;
+                      }}
+                      style={{ padding: '10px 20px', display: 'flex', alignItems: 'center', gap: '8px' }}
+                    >
+                      View Report <ArrowRight size={16} />
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>

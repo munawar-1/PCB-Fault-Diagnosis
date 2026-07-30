@@ -34,6 +34,8 @@ export default function MasterReport() {
       });
   }, [jobId]);
 
+  const batchNum = searchParams.get('batchNum');
+
   if (loading) {
     return (
       <div className="page-container" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '50vh' }}>
@@ -62,8 +64,8 @@ export default function MasterReport() {
     <div className="page-container">
       <div className="action-bar">
         <div>
-          <h1 style={{ margin: 0 }}>Master Diagnostic Report</h1>
-          <div style={{ color: '#666', marginTop: '4px' }}>Job ID: {jobId}</div>
+          <h1 style={{ margin: 0 }}>Master Diagnostic Report {batchNum ? `#${batchNum}` : ''}</h1>
+          <div style={{ color: '#666', marginTop: '4px' }}>Ref: {jobId ? jobId.slice(0, 8) : ''}</div>
         </div>
         
         <div style={{ display: 'flex', gap: '24px' }}>
@@ -83,7 +85,7 @@ export default function MasterReport() {
           {boards.map((board, i) => (
             <a 
               key={i}
-              href={`/reports/detail?jobId=${jobId}&boardId=${board.boardId}`}
+              href={`/reports/detail?jobId=${jobId}&boardId=${board.boardId}${batchNum ? `&batchNum=${batchNum}` : ''}`}
               target="_blank"
               rel="noopener noreferrer"
               style={{
