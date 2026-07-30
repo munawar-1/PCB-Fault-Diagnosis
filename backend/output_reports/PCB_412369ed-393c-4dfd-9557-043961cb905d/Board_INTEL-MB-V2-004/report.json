@@ -1,0 +1,10 @@
+{
+  "boardId" : "INTEL-MB-V2-004",
+  "errors" : [ {
+    "testPoint" : "TP_PCH_CLK",
+    "errorCode" : "ERR_SIG_LOSS",
+    "symptom" : "PCH clock signal missing or heavily degraded",
+    "aiRecommendedFix" : "CPU socket bent pin. Carefully realigned pin 44 using tweezers under microscope.",
+    "aiMatchScore" : 0.30339031829040014
+  } ]
+}

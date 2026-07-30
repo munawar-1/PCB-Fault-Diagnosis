@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Diagnostics from './pages/Diagnostics';
 import KnowledgeBase from './pages/KnowledgeBase';
+import DiagnosisResults from './pages/DiagnosisResults';
 
 function App() {
   const [designs, setDesigns] = useState([]);
@@ -45,6 +46,7 @@ function App() {
             />
           } 
         />
+        <Route path="/diagnosis/results" element={<DiagnosisResults />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

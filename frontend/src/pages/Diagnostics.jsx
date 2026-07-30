@@ -4,7 +4,6 @@ import { useDropzone } from 'react-dropzone';
 
 export default function Diagnostics({ designs, selectedDesignId, setSelectedDesignId, refreshDesigns }) {
   const [errorCodeQuery, setErrorCodeQuery] = useState('');
-  const [recommendations, setRecommendations] = useState([]);
 
   // Batch processing state
   const [isBatchProcessing, setIsBatchProcessing] = useState(false);
@@ -14,7 +13,6 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
-    setRecommendations([]);
     setBatchReports({});
     setSelectedBoardReport(null);
     setSelectedBatchFile(null);
@@ -32,16 +30,27 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
   };
 
   const handleSingleSearch = (e) => {
-      e.preventDefault();
-      if (!selectedDesignId || !errorCodeQuery) {
-        alert("Please select a PCB Blueprint and enter an error code.");
-        return;
-      }
-      fetch(`http://localhost:8080/api/v1/ai/recommendations?pcbDesignId=${selectedDesignId}&errorCode=${errorCodeQuery}`)
-        .then(res => res.json())
-        .then(data => setRecommendations(data))
-        .catch(err => console.error(err));
-    };
+    e.preventDefault();
+    if (!selectedDesignId || !errorCodeQuery) {
+      alert("Please select a PCB Blueprint and enter an error code.");
+      return;
+    }
+    fetch(`http://localhost:8080/api/v1/ai/jobs/recommendations?pcbDesignId=${selectedDesignId}&errorCode=${errorCodeQuery}`, {
+      method: 'POST'
+    })
+      .then(res => res.json())
+      .then(data => {
+        if (data.jobId) {
+          window.open(`/diagnosis/results?jobId=${data.jobId}`, '_blank');
+        } else {
+          alert("Failed to create diagnostic job");
+        }
+      })
+      .catch(err => {
+        console.error(err);
+        alert("Failed to run diagnosis");
+      });
+  };
 
     const onDrop = useCallback(acceptedFiles => {
       if (acceptedFiles.length > 0) {
@@ -285,28 +294,6 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
           </div>
         )}
 
-        {recommendations.length > 0 && !selectedBoardReport && (
-          <div className="minimal-grid" style={{ marginTop: '32px' }}>
-            {recommendations.map((rec, i) => (
-              <div key={i} className="result-card">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-                  <div className="high-contrast-text">{rec.matchedErrorCode}</div>
-                  <div style={{ fontSize: '18px', fontWeight: '800' }}>{(rec.similarityScore * 100).toFixed(0)}%</div>
-                </div>
-
-                <div style={{ marginBottom: '32px' }}>
-                  <span style={{ color: '#666', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Test Point</span>
-                  <div style={{ fontSize: '20px', fontWeight: '600' }}>{rec.testPointName}</div>
-                </div>
-
-                <div>
-                  <span style={{ color: '#666', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Repair Step</span>
-                  <p style={{ fontSize: '18px', marginTop: '8px', lineHeight: '1.6' }}>{rec.recommendedRepair}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
       </div>
     );
   }

@@ -35,6 +35,8 @@ public class AiRecommendationController {
         this.boardGroupingService = boardGroupingService;
     }
 
+    private final Map<String, List<RecommendationResponseDto>> jobCache = new java.util.concurrent.ConcurrentHashMap<>();
+
     @PostMapping("/repair-notes")
     public ResponseEntity<Void> addHistoricalNote(@RequestBody RepairNoteDto dto) {
         recommendationService.saveRepairNote(dto);
@@ -59,6 +61,29 @@ public class AiRecommendationController {
             @RequestParam UUID pcbDesignId,
             @RequestParam String errorCode) {
         return ResponseEntity.ok(recommendationService.getRecommendations(pcbDesignId, errorCode));
+    }
+
+    @PostMapping("/jobs/recommendations")
+    public ResponseEntity<?> createRecommendationJob(
+            @RequestParam UUID pcbDesignId,
+            @RequestParam String errorCode) {
+        try {
+            List<RecommendationResponseDto> results = recommendationService.getRecommendations(pcbDesignId, errorCode);
+            String jobId = UUID.randomUUID().toString();
+            jobCache.put(jobId, results);
+            return ResponseEntity.ok(Map.of("jobId", jobId));
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.internalServerError().body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @GetMapping("/jobs/{jobId}")
+    public ResponseEntity<?> getJobResults(@PathVariable String jobId) {
+        if (!jobCache.containsKey(jobId)) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(jobCache.get(jobId));
     }
 
     @PostMapping("/batch-recommendations")

@@ -1,0 +1,10 @@
+{
+  "boardId" : "INTEL-MB-V2-008",
+  "errors" : [ {
+    "testPoint" : "TP_SATA_PORT1_RX",
+    "errorCode" : "ERR_NO_DEV_DETECT",
+    "symptom" : "SATA Port 1 fails to recognize connected storage drives",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.22455101783473558
+  } ]
+}

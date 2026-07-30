@@ -1,0 +1,10 @@
+{
+  "boardId" : "INTEL-MB-V2-007",
+  "errors" : [ {
+    "testPoint" : "TP_USB3_FRONT_VBUS",
+    "errorCode" : "ERR_SHORT_VBUS",
+    "symptom" : "Front panel USB 3.0 header VBUS shorted",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.32746579714419105
+  } ]
+}
