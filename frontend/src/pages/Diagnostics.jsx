@@ -9,6 +9,18 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
   const [isBatchProcessing, setIsBatchProcessing] = useState(false);
   const [selectedBatchFile, setSelectedBatchFile] = useState(null);
   const [batchJobId, setBatchJobId] = useState(null);
+  const [pastJobs, setPastJobs] = useState([]);
+
+  const fetchPastJobs = () => {
+    fetch('http://localhost:8080/api/v1/ai/batch/jobs')
+      .then(res => res.json())
+      .then(data => setPastJobs(data))
+      .catch(err => console.error(err));
+  };
+
+  useEffect(() => {
+    fetchPastJobs();
+  }, []);
 
   useEffect(() => {
     setSelectedBatchFile(null);
@@ -76,6 +88,7 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
         .then(data => {
           if (data.jobId) {
             setBatchJobId(data.jobId);
+            fetchPastJobs();
           } else {
             alert("Failed to create batch job.");
           }
@@ -206,6 +219,56 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
               >
                 View Master Report <ArrowRight size={18} style={{ marginLeft: '8px' }} />
               </button>
+            </div>
+          )}
+        </div>
+
+        <div className="minimal-section" style={{ marginTop: '32px' }}>
+          <h2 style={{ fontSize: '24px', marginBottom: '16px' }}>Previously Uploaded Reports</h2>
+          {pastJobs.length === 0 ? (
+            <p style={{ color: '#999' }}>No past diagnostic reports found.</p>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              {pastJobs.map((job) => (
+                <div 
+                  key={job.jobId} 
+                  style={{
+                    display: 'flex',
+                    justify: 'space-between',
+                    alignItems: 'center',
+                    padding: '20px 24px',
+                    backgroundColor: '#fafafa',
+                    border: '1px solid #eaeaea',
+                    borderRadius: '12px'
+                  }}
+                >
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                      <FileText size={20} color="#666" />
+                      <span style={{ fontWeight: '700', fontSize: '16px', color: '#111' }}>Job #{job.jobId.slice(0, 8)}...</span>
+                      <span style={{ fontSize: '13px', color: '#666', backgroundColor: '#eee', padding: '2px 8px', borderRadius: '4px' }}>
+                        {new Date(job.timestamp).toLocaleString()}
+                      </span>
+                    </div>
+                    <div style={{ display: 'flex', gap: '16px', marginTop: '8px', fontSize: '14px' }}>
+                      <span style={{ color: '#666' }}>Total Boards: <strong>{job.totalBoards}</strong></span>
+                      <span style={{ color: '#16a34a' }}>Healthy: <strong>{job.healthyBoards}</strong></span>
+                      <span style={{ color: '#dc2626' }}>Faulty: <strong>{job.faultyBoards}</strong></span>
+                    </div>
+                  </div>
+
+                  <button
+                    className="pill-button btn-secondary"
+                    onClick={() => {
+                      const newTab = window.open('about:blank', '_blank');
+                      newTab.location.href = `/reports/master?jobId=${job.jobId}`;
+                    }}
+                    style={{ padding: '10px 20px', display: 'flex', alignItems: 'center', gap: '8px' }}
+                  >
+                    View Report <ArrowRight size={16} />
+                  </button>
+                </div>
+              ))}
             </div>
           )}
         </div>

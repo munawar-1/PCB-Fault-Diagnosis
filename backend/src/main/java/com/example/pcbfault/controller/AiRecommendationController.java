@@ -100,6 +100,58 @@ public class AiRecommendationController {
         }
     }
 
+    @GetMapping("/batch/jobs")
+    public ResponseEntity<?> getAllBatchJobs() {
+        java.io.File dir = new java.io.File("./output_reports/");
+        if (!dir.exists() || !dir.isDirectory()) {
+            return ResponseEntity.ok(java.util.Collections.emptyList());
+        }
+
+        java.io.File[] jobDirs = dir.listFiles((current, name) -> name.startsWith("JOB_") && new java.io.File(current, name).isDirectory());
+        if (jobDirs == null) return ResponseEntity.ok(java.util.Collections.emptyList());
+
+        List<Map<String, Object>> jobList = new java.util.ArrayList<>();
+        com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+
+        for (java.io.File jobFolder : jobDirs) {
+            String jobId = jobFolder.getName().replace("JOB_", "");
+            long lastModified = jobFolder.lastModified();
+
+            java.io.File[] boardDirs = jobFolder.listFiles((current, name) -> name.startsWith("Board_") && new java.io.File(current, name).isDirectory());
+            int totalBoards = 0;
+            int faultyBoards = 0;
+
+            if (boardDirs != null) {
+                totalBoards = boardDirs.length;
+                for (java.io.File boardFolder : boardDirs) {
+                    java.io.File reportFile = new java.io.File(boardFolder, "report.json");
+                    if (reportFile.exists()) {
+                        try {
+                            com.example.pcbfault.dto.BoardReportDto report = mapper.readValue(reportFile, com.example.pcbfault.dto.BoardReportDto.class);
+                            for (com.example.pcbfault.dto.BoardErrorDto error : report.getErrors()) {
+                                if (!"NONE".equalsIgnoreCase(error.getErrorCode()) && !"N/A".equalsIgnoreCase(error.getErrorCode()) && !"OK".equalsIgnoreCase(error.getErrorCode())) {
+                                    faultyBoards++;
+                                    break;
+                                }
+                            }
+                        } catch (Exception ignored) {}
+                    }
+                }
+            }
+
+            Map<String, Object> jobSummary = new java.util.HashMap<>();
+            jobSummary.put("jobId", jobId);
+            jobSummary.put("timestamp", lastModified);
+            jobSummary.put("totalBoards", totalBoards);
+            jobSummary.put("faultyBoards", faultyBoards);
+            jobSummary.put("healthyBoards", totalBoards - faultyBoards);
+            jobList.add(jobSummary);
+        }
+
+        jobList.sort((a, b) -> Long.compare((Long) b.get("timestamp"), (Long) a.get("timestamp")));
+        return ResponseEntity.ok(jobList);
+    }
+
     @GetMapping("/batch/jobs/{jobId}")
     public ResponseEntity<?> getBatchMasterReport(@PathVariable String jobId) {
         java.io.File dir = new java.io.File("./output_reports/JOB_" + jobId + "/");
