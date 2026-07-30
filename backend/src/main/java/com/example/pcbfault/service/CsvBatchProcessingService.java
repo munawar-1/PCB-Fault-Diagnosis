@@ -26,8 +26,8 @@ public class CsvBatchProcessingService {
         this.recommendationService = recommendationService;
     }
 
-    public List<String> processBatchCsv(UUID pcbDesignId, MultipartFile file) throws IOException {
-        String baseDir = "./output_reports/PCB_" + pcbDesignId.toString() + "/";
+    public List<String> processBatchCsv(UUID pcbDesignId, String jobId, MultipartFile file) throws IOException {
+        String baseDir = "./output_reports/JOB_" + jobId + "/";
         Files.createDirectories(Paths.get(baseDir));
 
         CSVFormat inputFormat = CSVFormat.DEFAULT.builder()

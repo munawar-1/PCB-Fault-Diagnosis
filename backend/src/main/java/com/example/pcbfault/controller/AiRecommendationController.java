@@ -91,34 +91,53 @@ public class AiRecommendationController {
             @RequestParam("pcbDesignId") UUID pcbDesignId,
             @RequestParam("file") org.springframework.web.multipart.MultipartFile file) {
         try {
-            List<String> processedBoards = csvBatchProcessingService.processBatchCsv(pcbDesignId, file);
-            return ResponseEntity.ok(processedBoards);
+            String jobId = UUID.randomUUID().toString();
+            csvBatchProcessingService.processBatchCsv(pcbDesignId, jobId, file);
+            return ResponseEntity.ok(Map.of("jobId", jobId));
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.internalServerError().body("Failed to process batch CSV: " + e.getMessage());
         }
     }
 
-    @GetMapping("/reports")
-    public ResponseEntity<Map<String, List<String>>> getReportsList(@RequestParam UUID pcbDesignId) {
-        java.io.File dir = new java.io.File("./output_reports/PCB_" + pcbDesignId.toString() + "/");
+    @GetMapping("/batch/jobs/{jobId}")
+    public ResponseEntity<?> getBatchMasterReport(@PathVariable String jobId) {
+        java.io.File dir = new java.io.File("./output_reports/JOB_" + jobId + "/");
         if (!dir.exists() || !dir.isDirectory()) {
-            return ResponseEntity.ok(java.util.Collections.emptyMap());
+            return ResponseEntity.notFound().build();
         }
-        String[] directories = dir.list((current, name) -> new java.io.File(current, name).isDirectory());
-        if (directories == null) return ResponseEntity.ok(java.util.Collections.emptyMap());
         
-        List<String> boardIds = java.util.Arrays.stream(directories)
-                .map(d -> d.replace("Board_", ""))
-                .collect(java.util.stream.Collectors.toList());
-                
-        Map<String, List<String>> groupedBoards = boardGroupingService.groupAndSortBoards(boardIds);
-        return ResponseEntity.ok(groupedBoards);
+        String[] directories = dir.list((current, name) -> new java.io.File(current, name).isDirectory());
+        if (directories == null) return ResponseEntity.ok(java.util.Collections.emptyList());
+        
+        List<Map<String, Object>> masterReport = new java.util.ArrayList<>();
+        com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        
+        for (String d : directories) {
+            String boardId = d.replace("Board_", "");
+            java.io.File reportFile = new java.io.File(dir, d + "/report.json");
+            if (reportFile.exists()) {
+                try {
+                    com.example.pcbfault.dto.BoardReportDto report = objectMapper.readValue(reportFile, com.example.pcbfault.dto.BoardReportDto.class);
+                    boolean isFaulty = false;
+                    for (com.example.pcbfault.dto.BoardErrorDto error : report.getErrors()) {
+                        if (!"NONE".equalsIgnoreCase(error.getErrorCode()) && !"N/A".equalsIgnoreCase(error.getErrorCode()) && !"OK".equalsIgnoreCase(error.getErrorCode())) {
+                            isFaulty = true;
+                            break;
+                        }
+                    }
+                    masterReport.add(Map.of("boardId", boardId, "isFaulty", isFaulty));
+                } catch (java.io.IOException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+        return ResponseEntity.ok(masterReport);
     }
 
-    @GetMapping("/reports/{boardId}")
-    public ResponseEntity<?> getBoardReport(@RequestParam UUID pcbDesignId, @PathVariable String boardId) {
-        java.io.File reportFile = new java.io.File("./output_reports/PCB_" + pcbDesignId.toString() + "/Board_" + boardId + "/report.json");
+    @GetMapping("/batch/jobs/{jobId}/pcb/{boardId}")
+    public ResponseEntity<?> getBatchDetailReport(@PathVariable String jobId, @PathVariable String boardId) {
+        java.io.File reportFile = new java.io.File("./output_reports/JOB_" + jobId + "/Board_" + boardId + "/report.json");
         if (!reportFile.exists()) {
             return ResponseEntity.notFound().build();
         }

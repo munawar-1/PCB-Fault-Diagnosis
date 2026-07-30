@@ -4,6 +4,8 @@ import Navbar from './components/Navbar';
 import Diagnostics from './pages/Diagnostics';
 import KnowledgeBase from './pages/KnowledgeBase';
 import DiagnosisResults from './pages/DiagnosisResults';
+import MasterReport from './pages/MasterReport';
+import DetailReport from './pages/DetailReport';
 
 function App() {
   const [designs, setDesigns] = useState([]);
@@ -47,6 +49,8 @@ function App() {
           } 
         />
         <Route path="/diagnosis/results" element={<DiagnosisResults />} />
+        <Route path="/reports/master" element={<MasterReport />} />
+        <Route path="/reports/detail" element={<DetailReport />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
