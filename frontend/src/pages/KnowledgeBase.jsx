@@ -90,7 +90,7 @@ export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDe
         {/* Section A */}
         <div>
           <h2 style={{ fontSize: '24px' }}>Add Blueprint</h2>
-          <p style={{ color: '#666', marginBottom: '32px' }}>Create a new context to silo machine data.</p>
+          <p style={{ color: 'var(--text-secondary)', marginBottom: '32px' }}>Create a new context to silo machine data.</p>
           
           <form onSubmit={handleCreate} className="flex-col">
             <input 
@@ -109,7 +109,7 @@ export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDe
         {/* Section B */}
         <div>
           <h2 style={{ fontSize: '24px' }}>Bulk Upload</h2>
-          <p style={{ color: '#666', marginBottom: '32px' }}>Train the vector database using historical CSV data.</p>
+          <p style={{ color: 'var(--text-secondary)', marginBottom: '32px' }}>Train the vector database using historical CSV data.</p>
           
           <div {...getRootProps()} className={`massive-dropzone ${isDragActive ? 'active' : ''}`}>
             <input {...getInputProps()} />
@@ -118,11 +118,11 @@ export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDe
             ) : (
               <h3>Drag & Drop Machine Logs</h3>
             )}
-            <p style={{ color: '#666' }}>or click to browse files</p>
+            <p style={{ color: 'var(--text-secondary)' }}>or click to browse files</p>
           </div>
           
           {historyResult && (
-            <div style={{ marginTop: '24px', fontWeight: '600' }}>
+            <div style={{ marginTop: '24px', fontWeight: '600', color: 'var(--text-primary)' }}>
               {historyResult}
             </div>
           )}
@@ -134,12 +134,12 @@ export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDe
         <h2 style={{ fontSize: '24px', marginBottom: '16px' }}>Manage Blueprints (Admin)</h2>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           {designs.map(d => (
-            <div key={d.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px', backgroundColor: '#f9f9f9', borderRadius: '12px', border: '1px solid #eaeaea' }}>
-              <span style={{ fontSize: '18px', fontWeight: '500' }}>{d.name}</span>
+            <div key={d.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 24px', backgroundColor: 'var(--bg-card)', borderRadius: '12px', border: '1px solid var(--border-color)' }}>
+              <span style={{ fontSize: '18px', fontWeight: '600', color: 'var(--text-primary)' }}>{d.name}</span>
               <button 
                 onClick={() => handleDeleteDesign(d.id)}
                 className="pill-button btn-secondary"
-                style={{ padding: '8px 16px', color: '#d32f2f', border: '1px solid #ffcdd2', backgroundColor: '#fff5f5' }}
+                style={{ padding: '8px 16px', color: '#f87171', border: '1px solid #7f1d1d', backgroundColor: 'rgba(127, 29, 29, 0.2)' }}
               >
                 <Trash2 size={18} style={{ marginRight: '8px' }} />
                 Delete
@@ -147,7 +147,7 @@ export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDe
             </div>
           ))}
           {designs.length === 0 && (
-            <p style={{ color: '#999' }}>No PCB Blueprints exist.</p>
+            <p style={{ color: 'var(--text-secondary)' }}>No PCB Blueprints exist.</p>
           )}
         </div>
       </div>

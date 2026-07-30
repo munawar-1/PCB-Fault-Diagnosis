@@ -61,7 +61,7 @@ export default function DetailReport() {
     <div className="page-container">
       <div className="action-bar">
         <div>
-          <div style={{ fontSize: '14px', color: '#666', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+          <div style={{ fontSize: '14px', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
             Detail Report {batchNum ? `(Batch #${batchNum})` : ''}
           </div>
           <h1 style={{ margin: 0 }}>Board {report.boardId}</h1>
@@ -75,34 +75,34 @@ export default function DetailReport() {
               const isHealthy = err.errorCode.toUpperCase() === 'NONE' || err.errorCode.toUpperCase() === 'N/A' || err.errorCode.toUpperCase() === 'OK';
               
               return (
-                <div key={i} className="result-card" style={{ backgroundColor: '#fff', border: isHealthy ? '1px solid #bbf7d0' : '1px solid #fca5a5' }}>
+                <div key={i} className="result-card" style={{ backgroundColor: 'var(--bg-card)', border: `1px solid ${isHealthy ? '#059669' : '#b91c1c'}` }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-                    <div className="high-contrast-text">{err.errorCode}</div>
-                    <div style={{ fontSize: '18px', fontWeight: '800', color: err.aiMatchScore > 0.8 ? '#4caf50' : '#ff9800' }}>
+                    <div className="high-contrast-text" style={{ color: isHealthy ? '#34d399' : '#f87171' }}>{err.errorCode}</div>
+                    <div style={{ fontSize: '18px', fontWeight: '800', color: err.aiMatchScore > 0.8 ? '#34d399' : '#fbbf24' }}>
                       {err.aiMatchScore > 0 ? `${(err.aiMatchScore * 100).toFixed(0)}% Match` : ''}
                     </div>
                   </div>
 
                   <div style={{ marginBottom: '16px' }}>
-                    <span style={{ color: '#666', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Test Point</span>
-                    <div style={{ fontSize: '20px', fontWeight: '600', marginTop: '4px' }}>{err.testPoint}</div>
+                    <span style={{ color: 'var(--text-secondary)', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Test Point</span>
+                    <div style={{ fontSize: '20px', fontWeight: '600', marginTop: '4px', color: 'var(--text-primary)' }}>{err.testPoint}</div>
                   </div>
 
                   <div style={{ marginBottom: '16px' }}>
-                    <span style={{ color: '#666', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Symptom</span>
-                    <div style={{ fontSize: '16px', marginTop: '4px', color: '#444' }}>{err.symptom}</div>
+                    <span style={{ color: 'var(--text-secondary)', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Symptom</span>
+                    <div style={{ fontSize: '16px', marginTop: '4px', color: 'var(--text-secondary)' }}>{err.symptom}</div>
                   </div>
 
-                  <div style={{ marginTop: '24px', paddingTop: '24px', borderTop: '1px solid #eaeaea' }}>
-                    <span style={{ color: '#666', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: '600' }}>Recommended Repair</span>
-                    <p style={{ fontSize: '18px', marginTop: '12px', lineHeight: '1.6', color: isHealthy ? '#16a34a' : '#111' }}>{err.aiRecommendedFix}</p>
+                  <div style={{ marginTop: '24px', paddingTop: '24px', borderTop: '1px solid var(--border-color)' }}>
+                    <span style={{ color: 'var(--text-secondary)', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: '600' }}>Recommended Repair</span>
+                    <p style={{ fontSize: '18px', marginTop: '12px', lineHeight: '1.6', color: isHealthy ? '#34d399' : 'var(--text-primary)' }}>{err.aiRecommendedFix}</p>
                   </div>
                 </div>
               );
             })}
           </div>
         ) : (
-          <p style={{ fontSize: '18px', color: '#666' }}>No records found for this board.</p>
+          <p style={{ fontSize: '18px', color: 'var(--text-secondary)' }}>No records found for this board.</p>
         )}
       </div>
     </div>

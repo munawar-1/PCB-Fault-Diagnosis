@@ -137,10 +137,10 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
 
         <div className="minimal-section" style={{ marginTop: '32px' }}>
           <h2 style={{ fontSize: '24px', marginBottom: '16px' }}>Batch Diagnosis (CSV)</h2>
-          <p style={{ color: '#666', marginBottom: '24px' }}>Upload a CSV file containing logs of faulty PCBs to generate repair suggestions for all of them at once.</p>
+          <p style={{ color: 'var(--text-secondary)', marginBottom: '24px' }}>Upload a CSV file containing logs of faulty PCBs to generate repair suggestions for all of them at once.</p>
 
           {!selectedDesignId ? (
-            <div style={{ padding: '48px', border: '2px dashed #ddd', borderRadius: '16px', textAlign: 'center', backgroundColor: '#f9f9f9', color: '#999' }}>
+            <div style={{ padding: '48px', border: '2px dashed var(--border-color)', borderRadius: '16px', textAlign: 'center', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}>
               Please select a PCB Blueprint first to enable batch uploading.
             </div>
           ) : (
@@ -148,35 +148,35 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
               <div
                 {...getRootProps()}
                 style={{
-                  border: `2px dashed ${isDragActive ? '#000' : '#ccc'}`,
+                  border: `2px dashed ${isDragActive ? 'var(--text-primary)' : 'var(--border-color)'}`,
                   borderRadius: '16px',
                   padding: '48px',
                   textAlign: 'center',
-                  backgroundColor: isDragActive ? '#f0f0f0' : '#fafafa',
+                  backgroundColor: isDragActive ? 'var(--bg-card-hover)' : 'var(--bg-card)',
                   cursor: isBatchProcessing ? 'not-allowed' : 'pointer',
                   transition: 'all 0.2s ease',
                   opacity: isBatchProcessing ? 0.6 : 1
                 }}
               >
                 <input {...getInputProps()} />
-                <FileUp size={48} color={isDragActive ? '#000' : '#999'} style={{ marginBottom: '16px' }} />
+                <FileUp size={48} color={isDragActive ? 'var(--text-primary)' : 'var(--text-secondary)'} style={{ marginBottom: '16px' }} />
                 {isDragActive ? (
-                  <p style={{ fontSize: '18px', fontWeight: '500', margin: 0 }}>Drop the CSV file here...</p>
+                  <p style={{ fontSize: '18px', fontWeight: '500', margin: 0, color: 'var(--text-primary)' }}>Drop the CSV file here...</p>
                 ) : (
                   <div>
-                    <p style={{ fontSize: '18px', fontWeight: '500', margin: '0 0 8px 0' }}>Drag & drop your CSV file here</p>
-                    <p style={{ fontSize: '14px', color: '#666', margin: 0 }}>or click to browse from your computer</p>
+                    <p style={{ fontSize: '18px', fontWeight: '500', margin: '0 0 8px 0', color: 'var(--text-primary)' }}>Drag & drop your CSV file here</p>
+                    <p style={{ fontSize: '14px', color: 'var(--text-secondary)', margin: 0 }}>or click to browse from your computer</p>
                   </div>
                 )}
               </div>
 
               {selectedBatchFile && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 24px', backgroundColor: '#f5f5f5', borderRadius: '12px', border: '1px solid #e0e0e0' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 24px', backgroundColor: 'var(--bg-card)', borderRadius: '12px', border: '1px solid var(--border-color)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <File size={24} color="#666" />
+                    <File size={24} color="var(--text-secondary)" />
                     <div>
-                      <div style={{ fontWeight: '600' }}>{selectedBatchFile.name}</div>
-                      <div style={{ fontSize: '14px', color: '#666' }}>{(selectedBatchFile.size / 1024).toFixed(1)} KB</div>
+                      <div style={{ fontWeight: '600', color: 'var(--text-primary)' }}>{selectedBatchFile.name}</div>
+                      <div style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>{(selectedBatchFile.size / 1024).toFixed(1)} KB</div>
                     </div>
                   </div>
 
@@ -204,10 +204,10 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
           )}
 
           {batchJobId && (
-            <div style={{ marginTop: '24px', padding: '24px', backgroundColor: '#f0fdf4', borderRadius: '12px', border: '1px solid #bbf7d0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ marginTop: '24px', padding: '24px', backgroundColor: '#064e3b', borderRadius: '12px', border: '1px solid #059669', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
-                <h3 style={{ margin: '0 0 8px 0', color: '#166534' }}>Batch Processing Complete!</h3>
-                <p style={{ margin: 0, color: '#15803d' }}>Your batch diagnosis report is ready to view.</p>
+                <h3 style={{ margin: '0 0 8px 0', color: '#6ee7b7' }}>Batch Processing Complete!</h3>
+                <p style={{ margin: 0, color: '#a7f3d0' }}>Your batch diagnosis report is ready to view.</p>
               </div>
               <button 
                 className="pill-button btn-primary"
@@ -215,7 +215,7 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
                   const newTab = window.open('about:blank', '_blank');
                   newTab.location.href = `/reports/master?jobId=${batchJobId}`;
                 }}
-                style={{ backgroundColor: '#16a34a', color: 'white', border: 'none', padding: '12px 24px', fontWeight: 'bold' }}
+                style={{ backgroundColor: '#10b981', color: '#064e3b', border: 'none', padding: '12px 24px', fontWeight: 'bold' }}
               >
                 View Master Report <ArrowRight size={18} style={{ marginLeft: '8px' }} />
               </button>
@@ -226,7 +226,7 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
         <div className="minimal-section" style={{ marginTop: '32px' }}>
           <h2 style={{ fontSize: '24px', marginBottom: '16px' }}>Previously Uploaded Reports</h2>
           {pastJobs.length === 0 ? (
-            <p style={{ color: '#999' }}>No past diagnostic reports found.</p>
+            <p style={{ color: 'var(--text-secondary)' }}>No past diagnostic reports found.</p>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               {pastJobs.map((job, index) => {
@@ -239,23 +239,23 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
                       justify: 'space-between',
                       alignItems: 'center',
                       padding: '20px 24px',
-                      backgroundColor: '#fafafa',
-                      border: '1px solid #eaeaea',
+                      backgroundColor: 'var(--bg-card)',
+                      border: '1px solid var(--border-color)',
                       borderRadius: '12px'
                     }}
                   >
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                        <FileText size={20} color="#666" />
-                        <span style={{ fontWeight: '700', fontSize: '18px', color: '#111' }}>Batch #{batchNum}</span>
-                        <span style={{ fontSize: '13px', color: '#666', backgroundColor: '#eee', padding: '2px 8px', borderRadius: '4px' }}>
+                        <FileText size={20} color="var(--text-secondary)" />
+                        <span style={{ fontWeight: '700', fontSize: '18px', color: 'var(--text-primary)' }}>Batch #{batchNum}</span>
+                        <span style={{ fontSize: '13px', color: 'var(--text-secondary)', backgroundColor: 'var(--border-color)', padding: '2px 8px', borderRadius: '4px' }}>
                           {new Date(job.timestamp).toLocaleString()}
                         </span>
                       </div>
                       <div style={{ display: 'flex', gap: '16px', marginTop: '8px', fontSize: '14px' }}>
-                        <span style={{ color: '#666' }}>Total Boards: <strong>{job.totalBoards}</strong></span>
-                        <span style={{ color: '#16a34a' }}>Healthy: <strong>{job.healthyBoards}</strong></span>
-                        <span style={{ color: '#dc2626' }}>Faulty: <strong>{job.faultyBoards}</strong></span>
+                        <span style={{ color: 'var(--text-secondary)' }}>Total Boards: <strong style={{ color: 'var(--text-primary)' }}>{job.totalBoards}</strong></span>
+                        <span style={{ color: '#34d399' }}>Healthy: <strong>{job.healthyBoards}</strong></span>
+                        <span style={{ color: '#f87171' }}>Faulty: <strong>{job.faultyBoards}</strong></span>
                       </div>
                     </div>
 

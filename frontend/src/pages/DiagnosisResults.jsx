@@ -37,7 +37,7 @@ export default function DiagnosisResults() {
   if (loading) {
     return (
       <div className="page-container" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '50vh' }}>
-        <Loader2 className="animate-spin" size={48} color="#000" />
+        <Loader2 className="animate-spin" size={48} color="var(--text-primary)" />
       </div>
     );
   }
@@ -48,7 +48,7 @@ export default function DiagnosisResults() {
         <div className="action-bar">
           <h1>Diagnosis Results</h1>
         </div>
-        <div className="minimal-section" style={{ color: '#d32f2f', backgroundColor: '#fff5f5', border: '1px solid #ffcdd2', padding: '24px', borderRadius: '12px' }}>
+        <div className="minimal-section" style={{ color: '#f87171', backgroundColor: 'rgba(127, 29, 29, 0.2)', border: '1px solid #7f1d1d', padding: '24px', borderRadius: '12px' }}>
           {error}
         </div>
       </div>
@@ -59,7 +59,7 @@ export default function DiagnosisResults() {
     <div className="page-container">
       <div className="action-bar">
         <h1>Diagnosis Results</h1>
-        <div style={{ color: '#666' }}>Job ID: {jobId}</div>
+        <div style={{ color: 'var(--text-secondary)' }}>Ref: {jobId ? jobId.slice(0, 8) : ''}</div>
       </div>
 
       <div className="minimal-grid" style={{ marginTop: '32px' }}>
@@ -68,22 +68,22 @@ export default function DiagnosisResults() {
             <div key={i} className="result-card">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
                 <div className="high-contrast-text">{rec.matchedErrorCode}</div>
-                <div style={{ fontSize: '18px', fontWeight: '800' }}>{(rec.similarityScore * 100).toFixed(0)}%</div>
+                <div style={{ fontSize: '18px', fontWeight: '800', color: rec.similarityScore > 0.8 ? '#34d399' : '#fbbf24' }}>{(rec.similarityScore * 100).toFixed(0)}%</div>
               </div>
 
               <div style={{ marginBottom: '32px' }}>
-                <span style={{ color: '#666', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Test Point</span>
-                <div style={{ fontSize: '20px', fontWeight: '600' }}>{rec.testPointName}</div>
+                <span style={{ color: 'var(--text-secondary)', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Test Point</span>
+                <div style={{ fontSize: '20px', fontWeight: '600', color: 'var(--text-primary)', marginTop: '4px' }}>{rec.testPointName}</div>
               </div>
 
               <div>
-                <span style={{ color: '#666', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Repair Step</span>
-                <p style={{ fontSize: '18px', marginTop: '8px', lineHeight: '1.6' }}>{rec.recommendedRepair}</p>
+                <span style={{ color: 'var(--text-secondary)', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Repair Step</span>
+                <p style={{ fontSize: '18px', marginTop: '8px', lineHeight: '1.6', color: 'var(--text-primary)' }}>{rec.recommendedRepair}</p>
               </div>
             </div>
           ))
         ) : (
-          <div className="minimal-section" style={{ padding: '32px', textAlign: 'center', color: '#666' }}>
+          <div className="minimal-section" style={{ padding: '32px', textAlign: 'center', color: 'var(--text-secondary)' }}>
             No relevant historical repair recommendations found for this error code.
           </div>
         )}

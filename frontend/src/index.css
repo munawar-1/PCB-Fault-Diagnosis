@@ -1,11 +1,16 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
 
 :root {
-  --bg-primary: #FFFFFF;
-  --bg-alt: #111111;
-  --text-primary: #000000;
-  --text-inverse: #FFFFFF;
-  --border-color: #E5E5E5;
+  --bg-primary: #0A0E17;
+  --bg-card: #141B2D;
+  --bg-card-hover: #1E293D;
+  --bg-alt: #F8FAFC;
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-inverse: #0A0E17;
+  --border-color: #26334D;
+  --accent-green: #10B981;
+  --accent-red: #EF4444;
 }
 
 * {
@@ -31,6 +36,7 @@ h1, h2, h3 {
   margin: 0;
   font-weight: 800;
   letter-spacing: -0.02em;
+  color: var(--text-primary);
 }
 
 h1 { font-size: 48px; }
@@ -43,6 +49,7 @@ p, label {
   line-height: 1.5;
   margin-top: 0;
   margin-bottom: 8px;
+  color: var(--text-secondary);
 }
 
 /* Layout */
@@ -73,19 +80,22 @@ p, label {
 .nav-link {
   font-weight: 600;
   text-decoration: none;
-  color: var(--text-primary);
+  color: var(--text-secondary);
   padding: 8px 16px;
   border-radius: 9999px;
   border: 1px solid transparent;
-  transition: border-color 0.2s;
+  transition: all 0.2s;
 }
 
 .nav-link:hover {
   border-color: var(--border-color);
+  color: var(--text-primary);
 }
 
 .nav-link.active {
   border-color: var(--text-primary);
+  color: var(--text-primary);
+  background-color: var(--bg-card);
 }
 
 .page-container {
@@ -113,7 +123,12 @@ p, label {
   font-family: inherit;
   outline: none;
   transition: border-color 0.2s;
-  background: transparent;
+  background: var(--bg-card);
+  color: var(--text-primary);
+}
+
+.pill-input::placeholder {
+  color: var(--text-secondary);
 }
 
 .pill-input:focus {
@@ -122,7 +137,8 @@ p, label {
 
 .pill-select {
   appearance: none;
-  background: transparent;
+  background: var(--bg-card);
+  color: var(--text-primary);
   padding: 16px 48px 16px 24px;
   border: 1px solid var(--border-color);
   border-radius: 9999px;
@@ -132,6 +148,11 @@ p, label {
   outline: none;
 }
 
+.pill-select option {
+  background: var(--bg-card);
+  color: var(--text-primary);
+}
+
 .pill-button {
   padding: 16px 32px;
   border-radius: 9999px;
@@ -139,7 +160,7 @@ p, label {
   font-weight: 600;
   cursor: pointer;
   border: none;
-  transition: opacity 0.2s;
+  transition: all 0.2s;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -147,7 +168,8 @@ p, label {
 }
 
 .pill-button:hover:not(:disabled) {
-  opacity: 0.8;
+  opacity: 0.9;
+  transform: translateY(-1px);
 }
 
 .pill-button:disabled {
@@ -161,9 +183,13 @@ p, label {
 }
 
 .btn-secondary {
-  background: transparent;
+  background: var(--bg-card);
   color: var(--text-primary);
   border: 1px solid var(--border-color);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--bg-card-hover);
 }
 
 /* Containers */
@@ -179,6 +205,7 @@ p, label {
 
 .result-card {
   border: 1px solid var(--border-color);
+  background: var(--bg-card);
   padding: 32px;
   border-radius: 24px;
 }
@@ -187,16 +214,19 @@ p, label {
   font-weight: 800;
   font-size: 24px;
   margin-bottom: 16px;
+  color: var(--text-primary);
 }
 
 .high-contrast-text {
   font-weight: 800;
   font-size: 32px;
+  color: var(--text-primary);
 }
 
 /* Dropzone */
 .massive-dropzone {
   border: 2px dashed var(--border-color);
+  background: var(--bg-card);
   border-radius: 24px;
   padding: 96px 48px;
   text-align: center;
@@ -206,6 +236,7 @@ p, label {
 
 .massive-dropzone:hover, .massive-dropzone.active {
   border-color: var(--text-primary);
+  background: var(--bg-card-hover);
 }
 
 .massive-dropzone h3 {
@@ -230,3 +261,13 @@ p, label {
 .mt-48 { margin-top: 48px; }
 .mb-24 { margin-bottom: 24px; }
 .mb-48 { margin-bottom: 48px; }
+
+/* Animations */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
