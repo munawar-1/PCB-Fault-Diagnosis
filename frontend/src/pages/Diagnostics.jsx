@@ -28,7 +28,10 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
     fetch(`http://localhost:8080/api/v1/ai/reports?pcbDesignId=${selectedDesignId}`)
       .then(res => res.json())
       .then(data => setBatchReports(data))
-    const handleSingleSearch = (e) => {
+      .catch(err => console.error(err));
+  };
+
+  const handleSingleSearch = (e) => {
       e.preventDefault();
       if (!selectedDesignId || !errorCodeQuery) {
         alert("Please select a PCB Blueprint and enter an error code.");
