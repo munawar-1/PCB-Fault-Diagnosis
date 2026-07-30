@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/pcb-designs")
@@ -27,5 +28,11 @@ public class PcbDesignController {
     @PostMapping
     public ResponseEntity<PcbDesignDto> createPcbDesign(@RequestBody PcbDesignDto pcbDesignDto) {
         return new ResponseEntity<>(blueprintService.createPcbDesign(pcbDesignDto), HttpStatus.CREATED);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deletePcbDesign(@PathVariable UUID id) {
+        blueprintService.deletePcbDesign(id);
+        return ResponseEntity.noContent().build();
     }
 }
