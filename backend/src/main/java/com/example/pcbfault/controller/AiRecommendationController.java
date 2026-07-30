@@ -202,4 +202,15 @@ public class AiRecommendationController {
             return ResponseEntity.internalServerError().body("Failed to read report: " + e.getMessage());
         }
     }
+
+    @PostMapping("/feedback")
+    public ResponseEntity<?> submitFeedback(@RequestBody com.example.pcbfault.dto.RepairFeedbackDto feedbackDto) {
+        try {
+            ingestionService.processFeedback(feedbackDto);
+            return ResponseEntity.ok(Map.of("message", "Feedback recorded successfully. AI has ingested the fix."));
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.internalServerError().body("Failed to record feedback: " + e.getMessage());
+        }
+    }
 }
