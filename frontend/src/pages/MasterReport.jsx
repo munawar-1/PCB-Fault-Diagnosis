@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Loader2, ArrowRight, CheckCircle2, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { useSearchParams, Link, useNavigate } from 'react-router-dom';
+import { Loader2, ArrowRight, ArrowLeft, CheckCircle2, AlertTriangle, ShieldCheck } from 'lucide-react';
 
 export default function MasterReport() {
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const jobId = searchParams.get('jobId');
   const batchNum = searchParams.get('batchNum');
-  
+
   const [boards, setBoards] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -42,11 +43,11 @@ export default function MasterReport() {
   useEffect(() => {
     fetchReportData(true);
 
-    // 1. Refetch when window regains focus (switching back from detail tab)
+    // 1. Refetch when window regains focus (switching back from detail page)
     const handleFocus = () => fetchReportData(false);
     window.addEventListener('focus', handleFocus);
 
-    // 2. Refetch when repair broadcast message is received across tabs
+    // 2. Refetch when repair broadcast message is received
     let channel;
     try {
       channel = new BroadcastChannel('pcb_repair_channel');
@@ -104,6 +105,13 @@ export default function MasterReport() {
 
   return (
     <div className="page-container">
+      {/* Back Button */}
+      <div style={{ marginBottom: '24px' }}>
+        <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary)', textDecoration: 'none', fontSize: '14px', fontWeight: '600' }}>
+          <ArrowLeft size={18} /> Back to Diagnostics Hub
+        </Link>
+      </div>
+
       {/* Header with Stats */}
       <div className="action-bar" style={{ flexWrap: 'wrap', gap: '24px' }}>
         <div>
@@ -198,11 +206,9 @@ export default function MasterReport() {
             }
 
             return (
-              <a 
+              <Link 
                 key={i}
-                href={`/reports/detail?jobId=${jobId}&boardId=${board.boardId}${batchNum ? `&batchNum=${batchNum}` : ''}`}
-                target="_blank"
-                rel="noopener noreferrer"
+                to={`/reports/detail?jobId=${jobId}&boardId=${board.boardId}${batchNum ? `&batchNum=${batchNum}` : ''}`}
                 style={{
                   display: 'block',
                   textDecoration: 'none',
@@ -236,7 +242,7 @@ export default function MasterReport() {
                     View Details <ArrowRight size={16} style={{ marginLeft: '4px' }} />
                   </span>
                 </div>
-              </a>
+              </Link>
             );
           })}
         </div>

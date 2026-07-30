@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
+import { useSearchParams, Link } from 'react-router-dom';
+import { Loader2, ArrowLeft } from 'lucide-react';
 
 function FeedbackCard({ jobId, boardId, testPoint, errorCode, symptom }) {
   const [feedbackSubmitted, setFeedbackSubmitted] = useState(false);
@@ -171,6 +171,16 @@ export default function DetailReport() {
 
   return (
     <div className="page-container">
+      {/* Back Button */}
+      <div style={{ marginBottom: '24px' }}>
+        <Link 
+          to={`/reports/master?jobId=${jobId}${batchNum ? `&batchNum=${batchNum}` : ''}`} 
+          style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary)', textDecoration: 'none', fontSize: '14px', fontWeight: '600' }}
+        >
+          <ArrowLeft size={18} /> Back to Master Report
+        </Link>
+      </div>
+
       <div className="action-bar">
         <div>
           <div style={{ fontSize: '14px', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>

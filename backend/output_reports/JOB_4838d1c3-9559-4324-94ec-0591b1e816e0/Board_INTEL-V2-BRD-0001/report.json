@@ -1,5 +1,6 @@
 {
   "boardId" : "INTEL-V2-BRD-0001",
+  "status" : "FIXED",
   "errors" : [ {
     "testPoint" : "TP_SPI_CS0",
     "errorCode" : "BIOS_CHK_10",
