@@ -30,6 +30,7 @@ function App() {
               designs={designs} 
               selectedDesignId={selectedDesignId} 
               setSelectedDesignId={setSelectedDesignId} 
+              refreshDesigns={fetchDesigns}
             />
           } 
         />
@@ -39,6 +40,7 @@ function App() {
             <KnowledgeBase 
               designs={designs} 
               selectedDesignId={selectedDesignId} 
+              setSelectedDesignId={setSelectedDesignId}
               refreshDesigns={fetchDesigns}
             />
           } 

@@ -1,7 +1,8 @@
 import React, { useState, useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
+import { Trash2 } from 'lucide-react';
 
-export default function KnowledgeBase({ designs, selectedDesignId, refreshDesigns }) {
+export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDesignId, refreshDesigns }) {
   const [newName, setNewName] = useState('');
   
   const [isHistoryUploading, setIsHistoryUploading] = useState(false);
@@ -22,6 +23,25 @@ export default function KnowledgeBase({ designs, selectedDesignId, refreshDesign
       refreshDesigns();
     })
     .catch(err => console.error(err));
+  };
+
+  const handleDeleteDesign = (designId) => {
+    if (window.confirm("Are you sure you want to delete this PCB Blueprint? This will also permanently delete all associated test points, historical repair notes, and batch reports.")) {
+      fetch(`http://localhost:8080/api/v1/pcb-designs/${designId}`, {
+        method: 'DELETE'
+      })
+      .then(res => {
+        if (!res.ok) throw new Error("Failed to delete design");
+        if (selectedDesignId === designId) {
+          setSelectedDesignId('');
+        }
+        refreshDesigns();
+      })
+      .catch(err => {
+        console.error(err);
+        alert("Failed to delete PCB Blueprint.");
+      });
+    }
   };
 
   const onDrop = useCallback((acceptedFiles) => {
@@ -105,6 +125,29 @@ export default function KnowledgeBase({ designs, selectedDesignId, refreshDesign
             <div style={{ marginTop: '24px', fontWeight: '600' }}>
               {historyResult}
             </div>
+          )}
+        </div>
+      </div>
+
+      {/* Section C (Admin) */}
+      <div className="minimal-section" style={{ marginTop: '32px' }}>
+        <h2 style={{ fontSize: '24px', marginBottom: '16px' }}>Manage Blueprints (Admin)</h2>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          {designs.map(d => (
+            <div key={d.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px', backgroundColor: '#f9f9f9', borderRadius: '12px', border: '1px solid #eaeaea' }}>
+              <span style={{ fontSize: '18px', fontWeight: '500' }}>{d.name}</span>
+              <button 
+                onClick={() => handleDeleteDesign(d.id)}
+                className="pill-button btn-secondary"
+                style={{ padding: '8px 16px', color: '#d32f2f', border: '1px solid #ffcdd2', backgroundColor: '#fff5f5' }}
+              >
+                <Trash2 size={18} style={{ marginRight: '8px' }} />
+                Delete
+              </button>
+            </div>
+          ))}
+          {designs.length === 0 && (
+            <p style={{ color: '#999' }}>No PCB Blueprints exist.</p>
           )}
         </div>
       </div>

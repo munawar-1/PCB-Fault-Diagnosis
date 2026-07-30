@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Search, ArrowRight, Upload, FileText, X, File, FileUp } from 'lucide-react';
+import { Search, ArrowRight, Upload, FileText, X, File, FileUp, Trash2 } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
 
-export default function Diagnostics({ designs, selectedDesignId, setSelectedDesignId }) {
+export default function Diagnostics({ designs, selectedDesignId, setSelectedDesignId, refreshDesigns }) {
   const [errorCodeQuery, setErrorCodeQuery] = useState('');
   const [recommendations, setRecommendations] = useState([]);
 
@@ -28,9 +28,6 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
     fetch(`http://localhost:8080/api/v1/ai/reports?pcbDesignId=${selectedDesignId}`)
       .then(res => res.json())
       .then(data => setBatchReports(data))
-      .catch(err => console.error(err));
-  };
-
   const handleSingleSearch = (e) => {
     e.preventDefault();
     if (!selectedDesignId || !errorCodeQuery) {
