@@ -1,0 +1,10 @@
+{
+  "boardId" : "INTEL-V2-BRD-0018",
+  "errors" : [ {
+    "testPoint" : "TP_CPU_VCORE",
+    "errorCode" : "0x124_WHEA",
+    "symptom" : "Machine Check Exception (BSOD)",
+    "aiRecommendedFix" : "Reflowed AM5 socket pins and replaced buck converter controller U401. Board successfully re-tested and passed QC inspection.",
+    "aiMatchScore" : 0.4636467314097103
+  } ]
+}

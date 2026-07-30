@@ -1,0 +1,10 @@
+{
+  "boardId" : "INTEL-V2-BRD-0023",
+  "errors" : [ {
+    "testPoint" : "TP_PCH_1V05",
+    "errorCode" : "PCH_THRM_08",
+    "symptom" : "PCH Thermal Trip",
+    "aiRecommendedFix" : "Re-applied thermal compound under VRM heatsink and replaced sensor RT2. Board successfully re-tested and passed QC inspection.",
+    "aiMatchScore" : 0.6532177244583356
+  } ]
+}

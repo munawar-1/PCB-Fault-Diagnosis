@@ -1,0 +1,10 @@
+{
+  "boardId" : "INTEL-V2-BRD-0027",
+  "errors" : [ {
+    "testPoint" : "TP_SPI_CS0",
+    "errorCode" : "BIOS_CHK_10",
+    "symptom" : "Firmware Load Failure (PEI Core)",
+    "aiRecommendedFix" : "Technician repair notes: Replaced corrupted SPI flash IC U22 and reprogrammed firmware image. Passed post-repair automated loop.",
+    "aiMatchScore" : 0.5491234202544156
+  } ]
+}

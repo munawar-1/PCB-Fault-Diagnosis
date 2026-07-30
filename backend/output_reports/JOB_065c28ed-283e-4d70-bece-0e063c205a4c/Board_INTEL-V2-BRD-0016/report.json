@@ -1,0 +1,10 @@
+{
+  "boardId" : "INTEL-V2-BRD-0016",
+  "errors" : [ {
+    "testPoint" : "TP_VRM_PHASE1",
+    "errorCode" : "VRM_OV_04",
+    "symptom" : "Voltage Regulator Overvoltage",
+    "aiRecommendedFix" : "Replaced burned current-limit switch IC U801 and cleared trace bridge. Verified stable operation for 2 hours.",
+    "aiMatchScore" : 0.5355343242309363
+  } ]
+}
