@@ -1,5 +1,6 @@
 {
   "boardId" : "INTEL-V2-BRD-0008",
+  "status" : "FIXED",
   "errors" : [ {
     "testPoint" : "TP_CPU_VTT",
     "errorCode" : "CATERR_01",

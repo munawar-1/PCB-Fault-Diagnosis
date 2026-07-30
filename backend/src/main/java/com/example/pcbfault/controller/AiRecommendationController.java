@@ -171,14 +171,26 @@ public class AiRecommendationController {
             if (reportFile.exists()) {
                 try {
                     com.example.pcbfault.dto.BoardReportDto report = objectMapper.readValue(reportFile, com.example.pcbfault.dto.BoardReportDto.class);
-                    boolean isFaulty = false;
-                    for (com.example.pcbfault.dto.BoardErrorDto error : report.getErrors()) {
-                        if (!"NONE".equalsIgnoreCase(error.getErrorCode()) && !"N/A".equalsIgnoreCase(error.getErrorCode()) && !"OK".equalsIgnoreCase(error.getErrorCode())) {
-                            isFaulty = true;
-                            break;
+                    
+                    String status = "NO_FAULT";
+                    if (report.getStatus() != null && "FIXED".equalsIgnoreCase(report.getStatus())) {
+                        status = "FIXED";
+                    } else {
+                        boolean isFaulty = false;
+                        for (com.example.pcbfault.dto.BoardErrorDto error : report.getErrors()) {
+                            if (!"NONE".equalsIgnoreCase(error.getErrorCode()) && !"N/A".equalsIgnoreCase(error.getErrorCode()) && !"OK".equalsIgnoreCase(error.getErrorCode())) {
+                                isFaulty = true;
+                                break;
+                            }
                         }
+                        status = isFaulty ? "FAULTY" : "NO_FAULT";
                     }
-                    masterReport.add(Map.of("boardId", boardId, "isFaulty", isFaulty));
+                    
+                    masterReport.add(Map.of(
+                        "boardId", boardId,
+                        "status", status,
+                        "isFaulty", "FAULTY".equalsIgnoreCase(status)
+                    ));
                 } catch (java.io.IOException e) {
                     e.printStackTrace();
                 }
@@ -200,6 +212,17 @@ public class AiRecommendationController {
         } catch (java.io.IOException e) {
             e.printStackTrace();
             return ResponseEntity.internalServerError().body("Failed to read report: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/feedback")
+    public ResponseEntity<?> submitFeedback(@RequestBody com.example.pcbfault.dto.RepairFeedbackDto feedbackDto) {
+        try {
+            ingestionService.processFeedback(feedbackDto);
+            return ResponseEntity.ok(Map.of("message", "Feedback recorded successfully. AI has ingested the fix."));
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.internalServerError().body("Failed to record feedback: " + e.getMessage());
         }
     }
 }

@@ -102,6 +102,86 @@ public class HistoricalDataIngestionService {
         return processedCount;
     }
 
+    @Transactional
+    public void processFeedback(com.example.pcbfault.dto.RepairFeedbackDto dto) {
+        // Mark status as FIXED in report.json if jobId & boardId are present
+        if (dto.getJobId() != null && dto.getBoardId() != null) {
+            markBoardAsFixed(dto.getJobId(), dto.getBoardId());
+        }
+
+        if (dto.isWasHelpful()) {
+            System.out.println("[AI Learning] Confirmed successful repair for Board " + dto.getBoardId() + " (Error: " + dto.getErrorCode() + ")");
+            return;
+        }
+
+        if (dto.getActualRepairAction() == null || dto.getActualRepairAction().trim().isEmpty()) {
+            return;
+        }
+
+        // 1. Locate Target PCB Blueprint
+        PcbDesign pcbDesign = null;
+        if (dto.getPcbDesignId() != null) {
+            pcbDesign = pcbDesignRepository.findById(dto.getPcbDesignId()).orElse(null);
+        }
+        if (pcbDesign == null) {
+            List<PcbDesign> designs = pcbDesignRepository.findAll();
+            if (!designs.isEmpty()) {
+                pcbDesign = designs.get(0);
+            }
+        }
+        if (pcbDesign == null) {
+            throw new RuntimeException("No PCB Design found to associate feedback with.");
+        }
+
+        final PcbDesign targetDesign = pcbDesign;
+        final String tpName = (dto.getTestPoint() != null && !dto.getTestPoint().trim().isEmpty()) ? dto.getTestPoint() : "UNKNOWN_TP";
+
+        // 2. Get or create TestPoint
+        TestPoint testPoint = testPointRepository.findByNameAndPcbDesignId(tpName, targetDesign.getId())
+                .orElseGet(() -> {
+                    TestPoint tp = new TestPoint();
+                    tp.setName(tpName);
+                    tp.setPcbDesign(targetDesign);
+                    return testPointRepository.save(tp);
+                });
+
+        // 3. Combine original error context + newly submitted human fix
+        String textToEmbed = "Error: " + dto.getErrorCode() + " at " + tpName + 
+                             ". Symptom: " + (dto.getSymptom() != null ? dto.getSymptom() : "") + 
+                             ". Fix: " + dto.getActualRepairAction();
+
+        // 4. Generate new vector embedding via AiEmbeddingService
+        float[] vector = embeddingService.generateEmbedding(textToEmbed);
+        String embeddingJson = embeddingService.vectorToJson(vector);
+
+        // 5. Ingest into Vector Database / Repository for future searches
+        HistoricalRepairNote note = new HistoricalRepairNote();
+        note.setTestPoint(testPoint);
+        note.setBoardId(dto.getBoardId());
+        note.setErrorCode(dto.getErrorCode());
+        note.setSymptom(dto.getSymptom());
+        note.setRepairText(dto.getActualRepairAction());
+        note.setEmbeddingJson(embeddingJson);
+
+        repairNoteRepository.save(note);
+        System.out.println("[AI Continuous Learning] Ingested new human fix vector for Error " + dto.getErrorCode() + " on Board " + dto.getBoardId());
+    }
+
+    private void markBoardAsFixed(String jobId, String boardId) {
+        try {
+            java.io.File reportFile = new java.io.File("./output_reports/JOB_" + jobId + "/Board_" + boardId + "/report.json");
+            if (reportFile.exists()) {
+                com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+                com.example.pcbfault.dto.BoardReportDto report = mapper.readValue(reportFile, com.example.pcbfault.dto.BoardReportDto.class);
+                report.setStatus("FIXED");
+                mapper.writerWithDefaultPrettyPrinter().writeValue(reportFile, report);
+                System.out.println("[Board Status] Marked Board " + boardId + " in Job " + jobId + " as FIXED.");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
     private String extractValue(CSVRecord record, List<String> headers, String... possibleNames) {
         for (String name : possibleNames) {
             for (String header : headers) {

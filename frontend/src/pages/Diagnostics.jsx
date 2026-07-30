@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Search, ArrowRight, Upload, FileText, X, File, FileUp, Trash2 } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
 
 export default function Diagnostics({ designs, selectedDesignId, setSelectedDesignId, refreshDesigns }) {
+  const navigate = useNavigate();
   const [errorCodeQuery, setErrorCodeQuery] = useState('');
 
   // Batch processing state
@@ -34,24 +36,19 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
       return;
     }
 
-    // Open tab synchronously to bypass popup blocker
-    const newTab = window.open('about:blank', '_blank');
-
     fetch(`http://localhost:8080/api/v1/ai/jobs/recommendations?pcbDesignId=${selectedDesignId}&errorCode=${errorCodeQuery}`, {
       method: 'POST'
     })
       .then(res => res.json())
       .then(data => {
         if (data.jobId) {
-          newTab.location.href = `/diagnosis/results?jobId=${data.jobId}`;
+          navigate(`/diagnosis/results?jobId=${data.jobId}`);
         } else {
-          newTab.close();
           alert("Failed to create diagnostic job");
         }
       })
       .catch(err => {
         console.error(err);
-        newTab.close();
         alert("Failed to run diagnosis");
       });
   };
@@ -211,10 +208,7 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
               </div>
               <button 
                 className="pill-button btn-primary"
-                onClick={() => {
-                  const newTab = window.open('about:blank', '_blank');
-                  newTab.location.href = `/reports/master?jobId=${batchJobId}`;
-                }}
+                onClick={() => navigate(`/reports/master?jobId=${batchJobId}`)}
                 style={{ backgroundColor: '#10b981', color: '#064e3b', border: 'none', padding: '12px 24px', fontWeight: 'bold' }}
               >
                 View Master Report <ArrowRight size={18} style={{ marginLeft: '8px' }} />
@@ -261,10 +255,7 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
 
                     <button
                       className="pill-button btn-secondary"
-                      onClick={() => {
-                        const newTab = window.open('about:blank', '_blank');
-                        newTab.location.href = `/reports/master?jobId=${job.jobId}&batchNum=${batchNum}`;
-                      }}
+                      onClick={() => navigate(`/reports/master?jobId=${job.jobId}&batchNum=${batchNum}`)}
                       style={{ padding: '10px 20px', display: 'flex', alignItems: 'center', gap: '8px' }}
                     >
                       View Report <ArrowRight size={16} />
