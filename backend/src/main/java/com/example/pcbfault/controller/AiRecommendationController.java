@@ -5,11 +5,13 @@ import com.example.pcbfault.dto.RecommendationResponseDto;
 import com.example.pcbfault.service.CsvBatchProcessingService;
 import com.example.pcbfault.service.HistoricalDataIngestionService;
 import com.example.pcbfault.service.RepairRecommendationService;
+import com.example.pcbfault.service.BoardGroupingService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -20,14 +22,17 @@ public class AiRecommendationController {
     private final RepairRecommendationService recommendationService;
     private final CsvBatchProcessingService csvBatchProcessingService;
     private final HistoricalDataIngestionService ingestionService;
+    private final BoardGroupingService boardGroupingService;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     public AiRecommendationController(RepairRecommendationService recommendationService,
                                       CsvBatchProcessingService csvBatchProcessingService,
-                                      HistoricalDataIngestionService ingestionService) {
+                                      HistoricalDataIngestionService ingestionService,
+                                      BoardGroupingService boardGroupingService) {
         this.recommendationService = recommendationService;
         this.csvBatchProcessingService = csvBatchProcessingService;
         this.ingestionService = ingestionService;
+        this.boardGroupingService = boardGroupingService;
     }
 
     @PostMapping("/repair-notes")
@@ -70,18 +75,20 @@ public class AiRecommendationController {
     }
 
     @GetMapping("/reports")
-    public ResponseEntity<List<String>> getReportsList(@RequestParam UUID pcbDesignId) {
+    public ResponseEntity<Map<String, List<String>>> getReportsList(@RequestParam UUID pcbDesignId) {
         java.io.File dir = new java.io.File("./output_reports/PCB_" + pcbDesignId.toString() + "/");
         if (!dir.exists() || !dir.isDirectory()) {
-            return ResponseEntity.ok(java.util.List.of());
+            return ResponseEntity.ok(java.util.Collections.emptyMap());
         }
         String[] directories = dir.list((current, name) -> new java.io.File(current, name).isDirectory());
-        if (directories == null) return ResponseEntity.ok(java.util.List.of());
+        if (directories == null) return ResponseEntity.ok(java.util.Collections.emptyMap());
         
         List<String> boardIds = java.util.Arrays.stream(directories)
                 .map(d -> d.replace("Board_", ""))
                 .collect(java.util.stream.Collectors.toList());
-        return ResponseEntity.ok(boardIds);
+                
+        Map<String, List<String>> groupedBoards = boardGroupingService.groupAndSortBoards(boardIds);
+        return ResponseEntity.ok(groupedBoards);
     }
 
     @GetMapping("/reports/{boardId}")

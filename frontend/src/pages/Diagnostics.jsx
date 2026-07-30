@@ -8,15 +8,17 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
 
   // Batch processing state
   const [isBatchProcessing, setIsBatchProcessing] = useState(false);
-  const [batchReports, setBatchReports] = useState([]);
+  const [batchReports, setBatchReports] = useState({});
   const [selectedBoardReport, setSelectedBoardReport] = useState(null);
   const [selectedBatchFile, setSelectedBatchFile] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     setRecommendations([]);
-    setBatchReports([]);
+    setBatchReports({});
     setSelectedBoardReport(null);
     setSelectedBatchFile(null);
+    setSearchQuery('');
     if (selectedDesignId) {
       fetchReports();
     }
@@ -194,21 +196,48 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
         )}
       </div>
 
-      {batchReports.length > 0 && (
+      {Object.keys(batchReports).length > 0 && (
         <div className="minimal-section" style={{ marginTop: '32px' }}>
-          <h2 style={{ fontSize: '24px', marginBottom: '16px' }}>Batch Reports</h2>
-          <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
-            {batchReports.map(boardId => (
-              <button 
-                key={boardId}
-                className="pill-button btn-secondary"
-                style={{ padding: '12px 24px', display: 'flex', alignItems: 'center', gap: '8px' }}
-                onClick={() => fetchBoardReport(boardId)}
-              >
-                <FileText size={18} />
-                Board {boardId}
-              </button>
-            ))}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', position: 'sticky', top: '20px', zIndex: 10, padding: '16px 24px', backgroundColor: '#fff', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', border: '1px solid #eaeaea' }}>
+            <h2 style={{ fontSize: '24px', margin: 0 }}>Batch Reports Dashboard</h2>
+            <div style={{ display: 'flex', alignItems: 'center', backgroundColor: '#f5f5f5', borderRadius: '24px', padding: '10px 20px', border: '1px solid #e0e0e0' }}>
+              <Search size={20} color="#666" style={{ marginRight: '10px' }} />
+              <input
+                type="text"
+                placeholder="Search boards..."
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                style={{ border: 'none', background: 'transparent', outline: 'none', fontSize: '16px', width: '200px' }}
+              />
+            </div>
+          </div>
+          
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '40px' }}>
+            {Object.keys(batchReports).map(category => {
+              const boards = batchReports[category];
+              const filteredBoards = boards.filter(boardId => boardId.toLowerCase().includes(searchQuery.toLowerCase()));
+              
+              if (filteredBoards.length === 0) return null;
+              
+              return (
+                <div key={category}>
+                  <h3 style={{ fontSize: '20px', marginBottom: '16px', color: '#333', borderBottom: '2px solid #eee', paddingBottom: '8px' }}>{category} <span style={{ fontSize: '14px', color: '#999', fontWeight: 'normal', marginLeft: '8px' }}>({filteredBoards.length})</span></h3>
+                  <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
+                    {filteredBoards.map(boardId => (
+                      <button 
+                        key={boardId}
+                        className="pill-button btn-secondary"
+                        style={{ padding: '12px 24px', display: 'flex', alignItems: 'center', gap: '8px' }}
+                        onClick={() => fetchBoardReport(boardId)}
+                      >
+                        <FileText size={18} />
+                        Board {boardId}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
