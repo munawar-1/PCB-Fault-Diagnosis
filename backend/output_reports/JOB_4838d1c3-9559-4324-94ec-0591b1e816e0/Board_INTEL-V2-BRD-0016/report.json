@@ -1,0 +1,10 @@
+{
+  "boardId" : "INTEL-V2-BRD-0016",
+  "errors" : [ {
+    "testPoint" : "TP_VRM_PHASE1",
+    "errorCode" : "VRM_OV_04",
+    "symptom" : "Voltage Regulator Overvoltage",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.40565173766900037
+  } ]
+}
