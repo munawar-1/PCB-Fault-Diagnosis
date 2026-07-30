@@ -1,13 +1,33 @@
-import React, { useState, useEffect } from 'react';
-import { Search, ArrowRight } from 'lucide-react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Search, ArrowRight, Upload, FileText, X, File, FileUp } from 'lucide-react';
+import { useDropzone } from 'react-dropzone';
 
 export default function Diagnostics({ designs, selectedDesignId, setSelectedDesignId }) {
   const [errorCodeQuery, setErrorCodeQuery] = useState('');
   const [recommendations, setRecommendations] = useState([]);
 
+  // Batch processing state
+  const [isBatchProcessing, setIsBatchProcessing] = useState(false);
+  const [batchReports, setBatchReports] = useState([]);
+  const [selectedBoardReport, setSelectedBoardReport] = useState(null);
+  const [selectedBatchFile, setSelectedBatchFile] = useState(null);
+
   useEffect(() => {
     setRecommendations([]);
+    setBatchReports([]);
+    setSelectedBoardReport(null);
+    setSelectedBatchFile(null);
+    if (selectedDesignId) {
+      fetchReports();
+    }
   }, [selectedDesignId]);
+
+  const fetchReports = () => {
+    fetch(`http://localhost:8080/api/v1/ai/reports?pcbDesignId=${selectedDesignId}`)
+      .then(res => res.json())
+      .then(data => setBatchReports(data))
+      .catch(err => console.error(err));
+  };
 
   const handleSingleSearch = (e) => {
     e.preventDefault();
@@ -19,6 +39,58 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
       .then(res => res.json())
       .then(data => setRecommendations(data))
       .catch(err => console.error(err));
+  };
+
+  const onDrop = useCallback(acceptedFiles => {
+    if (acceptedFiles.length > 0) {
+      setSelectedBatchFile(acceptedFiles[0]);
+    }
+  }, []);
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({ 
+    onDrop,
+    accept: { 'text/csv': ['.csv'], 'application/vnd.ms-excel': ['.csv'] },
+    multiple: false,
+    disabled: !selectedDesignId || isBatchProcessing
+  });
+
+  const handleProcessBatch = () => {
+    if (!selectedBatchFile || !selectedDesignId) return;
+
+    setIsBatchProcessing(true);
+    const formData = new FormData();
+    formData.append('file', selectedBatchFile);
+    formData.append('pcbDesignId', selectedDesignId);
+
+    fetch('http://localhost:8080/api/v1/ai/batch-recommendations', {
+      method: 'POST',
+      body: formData,
+    })
+      .then(res => {
+        if (!res.ok) throw new Error("Batch processing failed");
+        return res.json();
+      })
+      .then(data => {
+        fetchReports();
+        setSelectedBatchFile(null); // Clear selected file after success
+      })
+      .catch(err => {
+        console.error(err);
+        alert("Failed to process batch CSV.");
+      })
+      .finally(() => {
+        setIsBatchProcessing(false);
+      });
+  };
+
+  const fetchBoardReport = (boardId) => {
+    fetch(`http://localhost:8080/api/v1/ai/reports/${boardId}?pcbDesignId=${selectedDesignId}`)
+      .then(res => res.json())
+      .then(data => setSelectedBoardReport(data))
+      .catch(err => {
+        console.error(err);
+        alert("Failed to load report for board " + boardId);
+      });
   };
 
   return (
@@ -53,8 +125,139 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
         </form>
       </div>
 
-      {recommendations.length > 0 && (
-        <div className="minimal-grid">
+      <div className="minimal-section" style={{ marginTop: '32px' }}>
+        <h2 style={{ fontSize: '24px', marginBottom: '16px' }}>Batch Diagnosis (CSV)</h2>
+        <p style={{ color: '#666', marginBottom: '24px' }}>Upload a CSV file containing logs of faulty PCBs to generate repair suggestions for all of them at once.</p>
+        
+        {!selectedDesignId ? (
+          <div style={{ padding: '48px', border: '2px dashed #ddd', borderRadius: '16px', textAlign: 'center', backgroundColor: '#f9f9f9', color: '#999' }}>
+            Please select a PCB Blueprint first to enable batch uploading.
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+            <div 
+              {...getRootProps()} 
+              style={{ 
+                border: `2px dashed ${isDragActive ? '#000' : '#ccc'}`,
+                borderRadius: '16px',
+                padding: '48px',
+                textAlign: 'center',
+                backgroundColor: isDragActive ? '#f0f0f0' : '#fafafa',
+                cursor: isBatchProcessing ? 'not-allowed' : 'pointer',
+                transition: 'all 0.2s ease',
+                opacity: isBatchProcessing ? 0.6 : 1
+              }}
+            >
+              <input {...getInputProps()} />
+              <FileUp size={48} color={isDragActive ? '#000' : '#999'} style={{ marginBottom: '16px' }} />
+              {isDragActive ? (
+                <p style={{ fontSize: '18px', fontWeight: '500', margin: 0 }}>Drop the CSV file here...</p>
+              ) : (
+                <div>
+                  <p style={{ fontSize: '18px', fontWeight: '500', margin: '0 0 8px 0' }}>Drag & drop your CSV file here</p>
+                  <p style={{ fontSize: '14px', color: '#666', margin: 0 }}>or click to browse from your computer</p>
+                </div>
+              )}
+            </div>
+
+            {selectedBatchFile && (
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 24px', backgroundColor: '#f5f5f5', borderRadius: '12px', border: '1px solid #e0e0e0' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <File size={24} color="#666" />
+                  <div>
+                    <div style={{ fontWeight: '600' }}>{selectedBatchFile.name}</div>
+                    <div style={{ fontSize: '14px', color: '#666' }}>{(selectedBatchFile.size / 1024).toFixed(1)} KB</div>
+                  </div>
+                </div>
+                
+                <div style={{ display: 'flex', gap: '12px' }}>
+                  <button 
+                    onClick={() => setSelectedBatchFile(null)} 
+                    className="pill-button btn-secondary" 
+                    disabled={isBatchProcessing}
+                    style={{ padding: '12px 24px' }}
+                  >
+                    Cancel
+                  </button>
+                  <button 
+                    onClick={handleProcessBatch} 
+                    className="pill-button btn-primary" 
+                    disabled={isBatchProcessing}
+                    style={{ padding: '12px 32px' }}
+                  >
+                    {isBatchProcessing ? "Processing..." : "Hit Batch Processing"}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {batchReports.length > 0 && (
+        <div className="minimal-section" style={{ marginTop: '32px' }}>
+          <h2 style={{ fontSize: '24px', marginBottom: '16px' }}>Batch Reports</h2>
+          <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
+            {batchReports.map(boardId => (
+              <button 
+                key={boardId}
+                className="pill-button btn-secondary"
+                style={{ padding: '12px 24px', display: 'flex', alignItems: 'center', gap: '8px' }}
+                onClick={() => fetchBoardReport(boardId)}
+              >
+                <FileText size={18} />
+                Board {boardId}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {selectedBoardReport && (
+        <div className="minimal-section" style={{ marginTop: '32px', border: '1px solid #eaeaea', padding: '32px', borderRadius: '16px', backgroundColor: '#fafafa' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px' }}>
+            <h2 style={{ fontSize: '28px', margin: 0 }}>Report: Board {selectedBoardReport.boardId}</h2>
+            <button onClick={() => setSelectedBoardReport(null)} className="pill-button btn-secondary" style={{ padding: '12px 24px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <X size={20} /> Close Report
+            </button>
+          </div>
+          
+          {selectedBoardReport.errors && selectedBoardReport.errors.length > 0 ? (
+            <div className="minimal-grid">
+              {selectedBoardReport.errors.map((err, i) => (
+                <div key={i} className="result-card" style={{ backgroundColor: '#fff' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+                    <div className="high-contrast-text">{err.errorCode}</div>
+                    <div style={{ fontSize: '18px', fontWeight: '800', color: err.aiMatchScore > 0.8 ? '#4caf50' : '#ff9800' }}>
+                      {(err.aiMatchScore * 100).toFixed(0)}% Match
+                    </div>
+                  </div>
+                  
+                  <div style={{ marginBottom: '16px' }}>
+                    <span style={{ color: '#666', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Test Point</span>
+                    <div style={{ fontSize: '20px', fontWeight: '600', marginTop: '4px' }}>{err.testPoint}</div>
+                  </div>
+
+                  <div style={{ marginBottom: '16px' }}>
+                    <span style={{ color: '#666', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Symptom</span>
+                    <div style={{ fontSize: '16px', marginTop: '4px', color: '#444' }}>{err.symptom}</div>
+                  </div>
+
+                  <div style={{ marginTop: '24px', paddingTop: '24px', borderTop: '1px solid #eaeaea' }}>
+                    <span style={{ color: '#666', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: '600' }}>Recommended Repair</span>
+                    <p style={{ fontSize: '18px', marginTop: '12px', lineHeight: '1.6', color: '#111' }}>{err.aiRecommendedFix}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p style={{ fontSize: '18px', color: '#666' }}>No errors found on this board. It appears to be functioning correctly.</p>
+          )}
+        </div>
+      )}
+
+      {recommendations.length > 0 && !selectedBoardReport && (
+        <div className="minimal-grid" style={{ marginTop: '32px' }}>
           {recommendations.map((rec, i) => (
             <div key={i} className="result-card">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>

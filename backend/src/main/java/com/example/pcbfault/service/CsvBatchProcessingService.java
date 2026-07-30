@@ -48,29 +48,49 @@ public class CsvBatchProcessingService {
 
             for (CSVRecord record : csvParser) {
                 String boardId = extractValue(record, headers, "Board_ID", "BoardID", "Serial_Number", "SN");
-                if (boardId.isEmpty()) boardId = "UNKNOWN_BOARD";
+                if (boardId.trim().isEmpty()) boardId = "UNKNOWN_BOARD";
 
-                String errorCode = extractValue(record, headers, "Error_Code", "ErrorCode", "Error Code");
-                String symptom = extractValue(record, headers, "Symptom", "Description");
-                String testPoint = extractValue(record, headers, "Test_Point", "TestPoint", "TP");
-
-                String query = (errorCode + " " + symptom).trim();
-                if (query.isEmpty()) query = "Unknown Error";
-
-                List<RecommendationResponseDto> recs = recommendationService.getRecommendations(pcbDesignId, query);
+                String errorCode = extractValue(record, headers, "Error_Code", "ErrorCode", "Error Code").trim();
+                String symptom = extractValue(record, headers, "Symptom", "Description").trim();
+                String testPoint = extractValue(record, headers, "Test_Point", "TestPoint", "TP").trim();
                 
                 com.example.pcbfault.dto.BoardErrorDto errorDto = new com.example.pcbfault.dto.BoardErrorDto();
                 errorDto.setErrorCode(errorCode);
                 errorDto.setSymptom(symptom);
                 errorDto.setTestPoint(testPoint);
 
-                if (recs != null && !recs.isEmpty()) {
-                    RecommendationResponseDto bestMatch = recs.get(0);
-                    errorDto.setAiRecommendedFix(bestMatch.getRecommendedRepair());
-                    errorDto.setAiMatchScore(bestMatch.getSimilarityScore());
+                boolean isHealthy = false;
+                if (errorCode.equalsIgnoreCase("NONE") || errorCode.equalsIgnoreCase("N/A") || errorCode.equalsIgnoreCase("OK")) {
+                    isHealthy = true;
+                } else if (symptom.toLowerCase().contains("normal operation") || symptom.toLowerCase().contains("success")) {
+                    isHealthy = true;
+                }
+
+                if (isHealthy) {
+                    errorDto.setAiRecommendedFix("No repair needed - Board is healthy.");
+                    errorDto.setAiMatchScore(1.0); // 100% certainty
                 } else {
-                    errorDto.setAiRecommendedFix("No similar historical fix found.");
-                    errorDto.setAiMatchScore(0.0);
+                    String query = (errorCode + " " + symptom).trim();
+                    if (query.isEmpty()) query = "Unknown Error";
+
+                    List<RecommendationResponseDto> recs = recommendationService.getRecommendations(pcbDesignId, query);
+                    
+                    if (recs != null && !recs.isEmpty()) {
+                        RecommendationResponseDto bestMatch = recs.get(0);
+                        
+                        // If similarity score is very low, we might not want to suggest a random fix
+                        if (bestMatch.getSimilarityScore() < 0.20) { // lowered threshold just in case
+                            errorDto.setAiRecommendedFix("No confident historical fix found. Please investigate manually.");
+                            errorDto.setAiMatchScore(bestMatch.getSimilarityScore());
+                        } else {
+                            errorDto.setAiRecommendedFix(bestMatch.getRecommendedRepair());
+                            errorDto.setAiMatchScore(bestMatch.getSimilarityScore());
+                        }
+                    } else {
+                        // This happens when there is NO history available in the DB for this PCB Blueprint
+                        errorDto.setAiRecommendedFix("No similar historical fix found (Empty Knowledge Base for this PCB Blueprint).");
+                        errorDto.setAiMatchScore(0.0);
+                    }
                 }
 
                 groupedErrors.computeIfAbsent(boardId, k -> new ArrayList<>()).add(errorDto);
