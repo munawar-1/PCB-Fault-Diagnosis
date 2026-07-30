@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 
-function FeedbackCard({ boardId, testPoint, errorCode, symptom }) {
+function FeedbackCard({ jobId, boardId, testPoint, errorCode, symptom }) {
   const [feedbackSubmitted, setFeedbackSubmitted] = useState(false);
   const [showFixInput, setShowFixInput] = useState(false);
   const [customFix, setCustomFix] = useState('');
@@ -15,6 +15,7 @@ function FeedbackCard({ boardId, testPoint, errorCode, symptom }) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
+        jobId,
         boardId,
         testPoint,
         errorCode,
@@ -30,9 +31,9 @@ function FeedbackCard({ boardId, testPoint, errorCode, symptom }) {
     .then(() => {
       setFeedbackSubmitted(true);
       if (wasHelpful) {
-        setSuccessMsg("Ticket closed! Repair confirmed and logged successfully.");
+        setSuccessMsg("Ticket closed! Repair confirmed and marked as FIXED.");
       } else {
-        setSuccessMsg("Thank you! Your new fix has been vectorized & saved to the Vector DB for future AI queries.");
+        setSuccessMsg("Thank you! Board marked as FIXED and your custom fix has been vectorized for future AI queries.");
       }
     })
     .catch(err => {
@@ -206,6 +207,7 @@ export default function DetailReport() {
 
                   {!isHealthy && (
                     <FeedbackCard 
+                      jobId={jobId}
                       boardId={report.boardId}
                       testPoint={err.testPoint}
                       errorCode={err.errorCode}

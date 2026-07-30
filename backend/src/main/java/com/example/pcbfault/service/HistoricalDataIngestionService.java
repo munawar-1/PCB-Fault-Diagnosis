@@ -104,6 +104,11 @@ public class HistoricalDataIngestionService {
 
     @Transactional
     public void processFeedback(com.example.pcbfault.dto.RepairFeedbackDto dto) {
+        // Mark status as FIXED in report.json if jobId & boardId are present
+        if (dto.getJobId() != null && dto.getBoardId() != null) {
+            markBoardAsFixed(dto.getJobId(), dto.getBoardId());
+        }
+
         if (dto.isWasHelpful()) {
             System.out.println("[AI Learning] Confirmed successful repair for Board " + dto.getBoardId() + " (Error: " + dto.getErrorCode() + ")");
             return;
@@ -160,6 +165,21 @@ public class HistoricalDataIngestionService {
 
         repairNoteRepository.save(note);
         System.out.println("[AI Continuous Learning] Ingested new human fix vector for Error " + dto.getErrorCode() + " on Board " + dto.getBoardId());
+    }
+
+    private void markBoardAsFixed(String jobId, String boardId) {
+        try {
+            java.io.File reportFile = new java.io.File("./output_reports/JOB_" + jobId + "/Board_" + boardId + "/report.json");
+            if (reportFile.exists()) {
+                com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+                com.example.pcbfault.dto.BoardReportDto report = mapper.readValue(reportFile, com.example.pcbfault.dto.BoardReportDto.class);
+                report.setStatus("FIXED");
+                mapper.writerWithDefaultPrettyPrinter().writeValue(reportFile, report);
+                System.out.println("[Board Status] Marked Board " + boardId + " in Job " + jobId + " as FIXED.");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     private String extractValue(CSVRecord record, List<String> headers, String... possibleNames) {

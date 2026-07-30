@@ -4,6 +4,7 @@ import java.util.UUID;
 
 public class RepairFeedbackDto {
     private UUID pcbDesignId;
+    private String jobId;
     private String boardId;
     private String testPoint;
     private String errorCode;
@@ -12,6 +13,9 @@ public class RepairFeedbackDto {
     private String actualRepairAction;
 
     public RepairFeedbackDto() {}
+
+    public String getJobId() { return jobId; }
+    public void setJobId(String jobId) { this.jobId = jobId; }
 
     public UUID getPcbDesignId() { return pcbDesignId; }
     public void setPcbDesignId(UUID pcbDesignId) { this.pcbDesignId = pcbDesignId; }
