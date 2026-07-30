@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Loader2, ArrowRight, CheckCircle2, AlertTriangle, ShieldCheck } from 'lucide-react';
 
@@ -12,12 +12,14 @@ export default function MasterReport() {
   const [error, setError] = useState('');
   const [activeFilter, setActiveFilter] = useState('ALL'); // 'ALL', 'FAULTY', 'FIXED', 'NO_FAULT'
 
-  useEffect(() => {
+  const fetchReportData = useCallback((showLoader = false) => {
     if (!jobId) {
       setError('No Job ID provided.');
       setLoading(false);
       return;
     }
+
+    if (showLoader) setLoading(true);
 
     fetch(`http://localhost:8080/api/v1/ai/batch/jobs/${jobId}`)
       .then(res => {
@@ -36,6 +38,36 @@ export default function MasterReport() {
         setLoading(false);
       });
   }, [jobId]);
+
+  useEffect(() => {
+    fetchReportData(true);
+
+    // 1. Refetch when window regains focus (switching back from detail tab)
+    const handleFocus = () => fetchReportData(false);
+    window.addEventListener('focus', handleFocus);
+
+    // 2. Refetch when repair broadcast message is received across tabs
+    let channel;
+    try {
+      channel = new BroadcastChannel('pcb_repair_channel');
+      channel.onmessage = (event) => {
+        if (event.data?.type === 'BOARD_REPAIRED') {
+          fetchReportData(false);
+        }
+      };
+    } catch (e) {}
+
+    // 3. Fallback background polling every 3 seconds
+    const interval = setInterval(() => {
+      fetchReportData(false);
+    }, 3000);
+
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+      if (channel) channel.close();
+      clearInterval(interval);
+    };
+  }, [fetchReportData]);
 
   if (loading) {
     return (

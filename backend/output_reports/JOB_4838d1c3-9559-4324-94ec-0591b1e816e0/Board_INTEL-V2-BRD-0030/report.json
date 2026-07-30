@@ -1,5 +1,6 @@
 {
   "boardId" : "INTEL-V2-BRD-0030",
+  "status" : "FIXED",
   "errors" : [ {
     "testPoint" : "TP_PCH_1V05",
     "errorCode" : "PCH_THRM_08",

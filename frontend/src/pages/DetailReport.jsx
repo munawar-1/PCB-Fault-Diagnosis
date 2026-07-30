@@ -35,6 +35,11 @@ function FeedbackCard({ jobId, boardId, testPoint, errorCode, symptom }) {
       } else {
         setSuccessMsg("Thank you! Board marked as FIXED and your custom fix has been vectorized for future AI queries.");
       }
+      try {
+        const channel = new BroadcastChannel('pcb_repair_channel');
+        channel.postMessage({ type: 'BOARD_REPAIRED', boardId, jobId });
+        channel.close();
+      } catch (e) {}
     })
     .catch(err => {
       console.error(err);
