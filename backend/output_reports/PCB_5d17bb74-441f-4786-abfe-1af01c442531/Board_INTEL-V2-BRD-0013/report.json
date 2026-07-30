@@ -1,0 +1,10 @@
+{
+  "boardId" : "INTEL-V2-BRD-0013",
+  "errors" : [ {
+    "testPoint" : "TP_PCH_1V05",
+    "errorCode" : "PCH_THRM_08",
+    "symptom" : "PCH Thermal Trip",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.4792945798902503
+  } ]
+}

@@ -1,0 +1,10 @@
+{
+  "boardId" : "INTEL-V2-BRD-0017",
+  "errors" : [ {
+    "testPoint" : "TP_CPU_VCORE",
+    "errorCode" : "0x124_WHEA",
+    "symptom" : "Machine Check Exception (BSOD)",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.43943721134259184
+  } ]
+}

@@ -1,0 +1,610 @@
+{
+  "boardId" : "NV-RTX4080-GPU-V3",
+  "errors" : [ {
+    "testPoint" : "TP_12VHPWR_SENSE0",
+    "errorCode" : "ERR_CABLE_FAULT",
+    "symptom" : "Automated test script failed at TP_12VHPWR_SENSE0. Symptom: Sense signal open circuit; GPU limits power draw to 75W.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3161434974536639
+  }, {
+    "testPoint" : "TP_PCIE_12V_IN",
+    "errorCode" : "ERR_CABLE_FAULT",
+    "symptom" : "Automated test script failed at TP_PCIE_12V_IN. Symptom: Sense signal open circuit; GPU limits power draw to 75W.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.32423954781208875
+  }, {
+    "testPoint" : "TP_PCIE_12V_IN",
+    "errorCode" : "ERR_CABLE_FAULT",
+    "symptom" : "Automated test script failed at TP_PCIE_12V_IN. Symptom: Sense signal open circuit; GPU limits power draw to 75W.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.32423954781208875
+  }, {
+    "testPoint" : "TP_PCIE_12V_IN",
+    "errorCode" : "ERR_DP_BLACK_SCRN",
+    "symptom" : "DisplayPort outputs black screen on monitor plug-in (Measured at PCIe Slot 12V Input Connector).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.2613506204356424
+  }, {
+    "testPoint" : "TP_GPU_MSVDD",
+    "errorCode" : "ERR_CABLE_FAULT",
+    "symptom" : "Sense signal open circuit; GPU limits power draw to 75W (Measured at GPU Core Secondary Power Rail).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3754935326333324
+  }, {
+    "testPoint" : "TP_GPU_MSVDD",
+    "errorCode" : "ERR_VRAM_CORRUPT",
+    "symptom" : "Diagnostic check at TP_GPU_MSVDD returned: Memory power rail noise exceeding 150mV peak-to-peak.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.40326049911931366
+  }, {
+    "testPoint" : "TP_12VHPWR_SENSE0",
+    "errorCode" : "ERR_FUSE_BLOWN",
+    "symptom" : "Automated test script failed at TP_12VHPWR_SENSE0. Symptom: 12V main power input fuse open-circuit due to current spike.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.4370379462467706
+  }, {
+    "testPoint" : "TP_VRAM_NVVDD",
+    "errorCode" : "ERR_VRAM_CORRUPT",
+    "symptom" : "Diagnostic check at TP_VRAM_NVVDD returned: Memory power rail noise exceeding 150mV peak-to-peak.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.42192588647001433
+  }, {
+    "testPoint" : "TP_DISPLAYPORT_1",
+    "errorCode" : "ERR_DP_BLACK_SCRN",
+    "symptom" : "Automated test script failed at TP_DISPLAYPORT_1. Symptom: DisplayPort outputs black screen on monitor plug-in.",
+    "aiRecommendedFix" : "Replaced blown capacitor C45 near the main voltage regulator.",
+    "aiMatchScore" : 0.24580750107029864
+  }, {
+    "testPoint" : "TP_PCIE_12V_IN",
+    "errorCode" : "ERR_CORE_DEAD",
+    "symptom" : "Automated test script failed at TP_PCIE_12V_IN. Symptom: GPU core secondary voltage rail shorted to ground (0.02 Ohm).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.39747267514122103
+  }, {
+    "testPoint" : "TP_DISPLAYPORT_1",
+    "errorCode" : "ERR_CABLE_FAULT",
+    "symptom" : "Sense signal open circuit; GPU limits power draw to 75W (Measured at DisplayPort Transmitter Lane 0).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3493840628222622
+  }, {
+    "testPoint" : "TP_12VHPWR_SENSE0",
+    "errorCode" : "ERR_DP_BLACK_SCRN",
+    "symptom" : "Diagnostic check at TP_12VHPWR_SENSE0 returned: DisplayPort outputs black screen on monitor plug-in.",
+    "aiRecommendedFix" : "Replaced blown capacitor C45 near the main voltage regulator.",
+    "aiMatchScore" : 0.28623133178885235
+  }, {
+    "testPoint" : "TP_12VHPWR_SENSE0",
+    "errorCode" : "ERR_CORE_DEAD",
+    "symptom" : "Automated test script failed at TP_12VHPWR_SENSE0. Symptom: GPU core secondary voltage rail shorted to ground (0.02 Ohm).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.39855027376994595
+  }, {
+    "testPoint" : "TP_VRAM_NVVDD",
+    "errorCode" : "ERR_VRAM_CORRUPT",
+    "symptom" : "Diagnostic check at TP_VRAM_NVVDD returned: Memory power rail noise exceeding 150mV peak-to-peak.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.42192588647001433
+  }, {
+    "testPoint" : "TP_PCIE_12V_IN",
+    "errorCode" : "ERR_CABLE_FAULT",
+    "symptom" : "Automated test script failed at TP_PCIE_12V_IN. Symptom: Sense signal open circuit; GPU limits power draw to 75W.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.32423954781208875
+  }, {
+    "testPoint" : "TP_GPU_MSVDD",
+    "errorCode" : "ERR_DP_BLACK_SCRN",
+    "symptom" : "Automated test script failed at TP_GPU_MSVDD. Symptom: DisplayPort outputs black screen on monitor plug-in.",
+    "aiRecommendedFix" : "CPU socket bent pin. Carefully realigned pin 44 using tweezers under microscope.",
+    "aiMatchScore" : 0.23735830451437503
+  }, {
+    "testPoint" : "TP_VRAM_NVVDD",
+    "errorCode" : "ERR_FUSE_BLOWN",
+    "symptom" : "12V main power input fuse open-circuit due to current spike (Measured at GDDR6X Memory Voltage Rail).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.48719787629954375
+  }, {
+    "testPoint" : "TP_VRAM_NVVDD",
+    "errorCode" : "ERR_FUSE_BLOWN",
+    "symptom" : "Automated test script failed at TP_VRAM_NVVDD. Symptom: 12V main power input fuse open-circuit due to current spike.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.45374797184212834
+  }, {
+    "testPoint" : "TP_12VHPWR_SENSE0",
+    "errorCode" : "ERR_CABLE_FAULT",
+    "symptom" : "Diagnostic check at TP_12VHPWR_SENSE0 returned: Sense signal open circuit; GPU limits power draw to 75W.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.31851752482676227
+  }, {
+    "testPoint" : "TP_DISPLAYPORT_1",
+    "errorCode" : "ERR_VRAM_CORRUPT",
+    "symptom" : "Diagnostic check at TP_DISPLAYPORT_1 returned: Memory power rail noise exceeding 150mV peak-to-peak.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3910270635204625
+  }, {
+    "testPoint" : "TP_12VHPWR_SENSE0",
+    "errorCode" : "ERR_CABLE_FAULT",
+    "symptom" : "Automated test script failed at TP_12VHPWR_SENSE0. Symptom: Sense signal open circuit; GPU limits power draw to 75W.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3161434974536639
+  }, {
+    "testPoint" : "TP_DISPLAYPORT_1",
+    "errorCode" : "ERR_VRAM_CORRUPT",
+    "symptom" : "Memory power rail noise exceeding 150mV peak-to-peak (Measured at DisplayPort Transmitter Lane 0).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.421437631928213
+  }, {
+    "testPoint" : "TP_DISPLAYPORT_1",
+    "errorCode" : "ERR_FUSE_BLOWN",
+    "symptom" : "Automated test script failed at TP_DISPLAYPORT_1. Symptom: 12V main power input fuse open-circuit due to current spike.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3802833339136021
+  }, {
+    "testPoint" : "TP_12VHPWR_SENSE0",
+    "errorCode" : "ERR_VRAM_CORRUPT",
+    "symptom" : "Diagnostic check at TP_12VHPWR_SENSE0 returned: Memory power rail noise exceeding 150mV peak-to-peak.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.4162926939823852
+  }, {
+    "testPoint" : "TP_VRAM_NVVDD",
+    "errorCode" : "ERR_FUSE_BLOWN",
+    "symptom" : "Automated test script failed at TP_VRAM_NVVDD. Symptom: 12V main power input fuse open-circuit due to current spike.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.45374797184212834
+  }, {
+    "testPoint" : "TP_12VHPWR_SENSE0",
+    "errorCode" : "ERR_DP_BLACK_SCRN",
+    "symptom" : "Automated test script failed at TP_12VHPWR_SENSE0. Symptom: DisplayPort outputs black screen on monitor plug-in.",
+    "aiRecommendedFix" : "Replaced blown capacitor C45 near the main voltage regulator.",
+    "aiMatchScore" : 0.2591191635746114
+  }, {
+    "testPoint" : "TP_PCIE_12V_IN",
+    "errorCode" : "ERR_CORE_DEAD",
+    "symptom" : "Diagnostic check at TP_PCIE_12V_IN returned: GPU core secondary voltage rail shorted to ground (0.02 Ohm).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.40908088956264443
+  }, {
+    "testPoint" : "TP_GPU_MSVDD",
+    "errorCode" : "ERR_VRAM_CORRUPT",
+    "symptom" : "Diagnostic check at TP_GPU_MSVDD returned: Memory power rail noise exceeding 150mV peak-to-peak.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.40326049911931366
+  }, {
+    "testPoint" : "TP_12VHPWR_SENSE0",
+    "errorCode" : "ERR_CABLE_FAULT",
+    "symptom" : "Automated test script failed at TP_12VHPWR_SENSE0. Symptom: Sense signal open circuit; GPU limits power draw to 75W.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3161434974536639
+  }, {
+    "testPoint" : "TP_GPU_MSVDD",
+    "errorCode" : "ERR_VRAM_CORRUPT",
+    "symptom" : "Diagnostic check at TP_GPU_MSVDD returned: Memory power rail noise exceeding 150mV peak-to-peak.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.40326049911931366
+  }, {
+    "testPoint" : "TP_GPU_MSVDD",
+    "errorCode" : "ERR_FUSE_BLOWN",
+    "symptom" : "Automated test script failed at TP_GPU_MSVDD. Symptom: 12V main power input fuse open-circuit due to current spike.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3950515317822423
+  }, {
+    "testPoint" : "TP_PCIE_12V_IN",
+    "errorCode" : "ERR_VRAM_CORRUPT",
+    "symptom" : "Diagnostic check at TP_PCIE_12V_IN returned: Memory power rail noise exceeding 150mV peak-to-peak.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.43160645690036176
+  }, {
+    "testPoint" : "TP_VRAM_NVVDD",
+    "errorCode" : "ERR_CORE_DEAD",
+    "symptom" : "GPU core secondary voltage rail shorted to ground (0.02 Ohm) (Measured at GDDR6X Memory Voltage Rail).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3863132446740264
+  }, {
+    "testPoint" : "TP_GPU_MSVDD",
+    "errorCode" : "ERR_FUSE_BLOWN",
+    "symptom" : "Diagnostic check at TP_GPU_MSVDD returned: 12V main power input fuse open-circuit due to current spike.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.41756468220521287
+  }, {
+    "testPoint" : "TP_VRAM_NVVDD",
+    "errorCode" : "ERR_DP_BLACK_SCRN",
+    "symptom" : "DisplayPort outputs black screen on monitor plug-in (Measured at GDDR6X Memory Voltage Rail).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.2999268763406613
+  }, {
+    "testPoint" : "TP_VRAM_NVVDD",
+    "errorCode" : "ERR_CABLE_FAULT",
+    "symptom" : "Diagnostic check at TP_VRAM_NVVDD returned: Sense signal open circuit; GPU limits power draw to 75W.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3241312205739033
+  }, {
+    "testPoint" : "TP_PCIE_12V_IN",
+    "errorCode" : "ERR_DP_BLACK_SCRN",
+    "symptom" : "Automated test script failed at TP_PCIE_12V_IN. Symptom: DisplayPort outputs black screen on monitor plug-in.",
+    "aiRecommendedFix" : "Replaced blown capacitor C45 near the main voltage regulator.",
+    "aiMatchScore" : 0.253635881511194
+  }, {
+    "testPoint" : "TP_GPU_MSVDD",
+    "errorCode" : "ERR_CABLE_FAULT",
+    "symptom" : "Sense signal open circuit; GPU limits power draw to 75W (Measured at GPU Core Secondary Power Rail).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3754935326333324
+  }, {
+    "testPoint" : "TP_12VHPWR_SENSE0",
+    "errorCode" : "ERR_DP_BLACK_SCRN",
+    "symptom" : "Automated test script failed at TP_12VHPWR_SENSE0. Symptom: DisplayPort outputs black screen on monitor plug-in.",
+    "aiRecommendedFix" : "Replaced blown capacitor C45 near the main voltage regulator.",
+    "aiMatchScore" : 0.2591191635746114
+  }, {
+    "testPoint" : "TP_VRAM_NVVDD",
+    "errorCode" : "ERR_CORE_DEAD",
+    "symptom" : "Diagnostic check at TP_VRAM_NVVDD returned: GPU core secondary voltage rail shorted to ground (0.02 Ohm).",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.410294022829623
+  }, {
+    "testPoint" : "TP_GPU_MSVDD",
+    "errorCode" : "ERR_FUSE_BLOWN",
+    "symptom" : "Diagnostic check at TP_GPU_MSVDD returned: 12V main power input fuse open-circuit due to current spike.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.41756468220521287
+  }, {
+    "testPoint" : "TP_DISPLAYPORT_1",
+    "errorCode" : "ERR_CORE_DEAD",
+    "symptom" : "Diagnostic check at TP_DISPLAYPORT_1 returned: GPU core secondary voltage rail shorted to ground (0.02 Ohm).",
+    "aiRecommendedFix" : "CPU socket bent pin. Carefully realigned pin 44 using tweezers under microscope.",
+    "aiMatchScore" : 0.38548503825015107
+  }, {
+    "testPoint" : "TP_PCIE_12V_IN",
+    "errorCode" : "ERR_CORE_DEAD",
+    "symptom" : "Diagnostic check at TP_PCIE_12V_IN returned: GPU core secondary voltage rail shorted to ground (0.02 Ohm).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.40908088956264443
+  }, {
+    "testPoint" : "TP_12VHPWR_SENSE0",
+    "errorCode" : "ERR_CORE_DEAD",
+    "symptom" : "Automated test script failed at TP_12VHPWR_SENSE0. Symptom: GPU core secondary voltage rail shorted to ground (0.02 Ohm).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.39855027376994595
+  }, {
+    "testPoint" : "TP_PCIE_12V_IN",
+    "errorCode" : "ERR_CORE_DEAD",
+    "symptom" : "GPU core secondary voltage rail shorted to ground (0.02 Ohm) (Measured at PCIe Slot 12V Input Connector).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.40148719961079843
+  }, {
+    "testPoint" : "TP_GPU_MSVDD",
+    "errorCode" : "ERR_VRAM_CORRUPT",
+    "symptom" : "Memory power rail noise exceeding 150mV peak-to-peak (Measured at GPU Core Secondary Power Rail).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3990543263992318
+  }, {
+    "testPoint" : "TP_PCIE_12V_IN",
+    "errorCode" : "ERR_DP_BLACK_SCRN",
+    "symptom" : "DisplayPort outputs black screen on monitor plug-in (Measured at PCIe Slot 12V Input Connector).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.2613506204356424
+  }, {
+    "testPoint" : "TP_PCIE_12V_IN",
+    "errorCode" : "ERR_FUSE_BLOWN",
+    "symptom" : "Automated test script failed at TP_PCIE_12V_IN. Symptom: 12V main power input fuse open-circuit due to current spike.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.43821083864465143
+  }, {
+    "testPoint" : "TP_DISPLAYPORT_1",
+    "errorCode" : "ERR_DP_BLACK_SCRN",
+    "symptom" : "DisplayPort outputs black screen on monitor plug-in (Measured at DisplayPort Transmitter Lane 0).",
+    "aiRecommendedFix" : "Replaced blown capacitor C45 near the main voltage regulator.",
+    "aiMatchScore" : 0.25922498390593135
+  }, {
+    "testPoint" : "TP_DISPLAYPORT_1",
+    "errorCode" : "ERR_VRAM_CORRUPT",
+    "symptom" : "Diagnostic check at TP_DISPLAYPORT_1 returned: Memory power rail noise exceeding 150mV peak-to-peak.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3910270635204625
+  }, {
+    "testPoint" : "TP_PCIE_12V_IN",
+    "errorCode" : "ERR_CABLE_FAULT",
+    "symptom" : "Diagnostic check at TP_PCIE_12V_IN returned: Sense signal open circuit; GPU limits power draw to 75W.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3284249564979614
+  }, {
+    "testPoint" : "TP_12VHPWR_SENSE0",
+    "errorCode" : "ERR_CABLE_FAULT",
+    "symptom" : "Automated test script failed at TP_12VHPWR_SENSE0. Symptom: Sense signal open circuit; GPU limits power draw to 75W.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3161434974536639
+  }, {
+    "testPoint" : "TP_12VHPWR_SENSE0",
+    "errorCode" : "ERR_CABLE_FAULT",
+    "symptom" : "Sense signal open circuit; GPU limits power draw to 75W (Measured at 12VHPWR Power Cable Sense Line 0).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.35461774244020133
+  }, {
+    "testPoint" : "TP_12VHPWR_SENSE0",
+    "errorCode" : "ERR_VRAM_CORRUPT",
+    "symptom" : "Diagnostic check at TP_12VHPWR_SENSE0 returned: Memory power rail noise exceeding 150mV peak-to-peak.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.4162926939823852
+  }, {
+    "testPoint" : "TP_12VHPWR_SENSE0",
+    "errorCode" : "ERR_CORE_DEAD",
+    "symptom" : "Automated test script failed at TP_12VHPWR_SENSE0. Symptom: GPU core secondary voltage rail shorted to ground (0.02 Ohm).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.39855027376994595
+  }, {
+    "testPoint" : "TP_VRAM_NVVDD",
+    "errorCode" : "ERR_CABLE_FAULT",
+    "symptom" : "Automated test script failed at TP_VRAM_NVVDD. Symptom: Sense signal open circuit; GPU limits power draw to 75W.",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.34137988128418917
+  }, {
+    "testPoint" : "TP_PCIE_12V_IN",
+    "errorCode" : "ERR_CABLE_FAULT",
+    "symptom" : "Automated test script failed at TP_PCIE_12V_IN. Symptom: Sense signal open circuit; GPU limits power draw to 75W.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.32423954781208875
+  }, {
+    "testPoint" : "TP_GPU_MSVDD",
+    "errorCode" : "ERR_CABLE_FAULT",
+    "symptom" : "Diagnostic check at TP_GPU_MSVDD returned: Sense signal open circuit; GPU limits power draw to 75W.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3171384227058744
+  }, {
+    "testPoint" : "TP_VRAM_NVVDD",
+    "errorCode" : "ERR_DP_BLACK_SCRN",
+    "symptom" : "DisplayPort outputs black screen on monitor plug-in (Measured at GDDR6X Memory Voltage Rail).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.2999268763406613
+  }, {
+    "testPoint" : "TP_GPU_MSVDD",
+    "errorCode" : "ERR_FUSE_BLOWN",
+    "symptom" : "Automated test script failed at TP_GPU_MSVDD. Symptom: 12V main power input fuse open-circuit due to current spike.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3950515317822423
+  }, {
+    "testPoint" : "TP_PCIE_12V_IN",
+    "errorCode" : "ERR_DP_BLACK_SCRN",
+    "symptom" : "Diagnostic check at TP_PCIE_12V_IN returned: DisplayPort outputs black screen on monitor plug-in.",
+    "aiRecommendedFix" : "Replaced blown capacitor C45 near the main voltage regulator.",
+    "aiMatchScore" : 0.26211983068246547
+  }, {
+    "testPoint" : "TP_GPU_MSVDD",
+    "errorCode" : "ERR_FUSE_BLOWN",
+    "symptom" : "12V main power input fuse open-circuit due to current spike (Measured at GPU Core Secondary Power Rail).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.45870547679846246
+  }, {
+    "testPoint" : "TP_PCIE_12V_IN",
+    "errorCode" : "ERR_CORE_DEAD",
+    "symptom" : "Diagnostic check at TP_PCIE_12V_IN returned: GPU core secondary voltage rail shorted to ground (0.02 Ohm).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.40908088956264443
+  }, {
+    "testPoint" : "TP_GPU_MSVDD",
+    "errorCode" : "ERR_DP_BLACK_SCRN",
+    "symptom" : "Automated test script failed at TP_GPU_MSVDD. Symptom: DisplayPort outputs black screen on monitor plug-in.",
+    "aiRecommendedFix" : "CPU socket bent pin. Carefully realigned pin 44 using tweezers under microscope.",
+    "aiMatchScore" : 0.23735830451437503
+  }, {
+    "testPoint" : "TP_DISPLAYPORT_1",
+    "errorCode" : "ERR_CORE_DEAD",
+    "symptom" : "Automated test script failed at TP_DISPLAYPORT_1. Symptom: GPU core secondary voltage rail shorted to ground (0.02 Ohm).",
+    "aiRecommendedFix" : "CPU socket bent pin. Carefully realigned pin 44 using tweezers under microscope.",
+    "aiMatchScore" : 0.3618706043134998
+  }, {
+    "testPoint" : "TP_PCIE_12V_IN",
+    "errorCode" : "ERR_CORE_DEAD",
+    "symptom" : "GPU core secondary voltage rail shorted to ground (0.02 Ohm) (Measured at PCIe Slot 12V Input Connector).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.40148719961079843
+  }, {
+    "testPoint" : "TP_GPU_MSVDD",
+    "errorCode" : "ERR_DP_BLACK_SCRN",
+    "symptom" : "Diagnostic check at TP_GPU_MSVDD returned: DisplayPort outputs black screen on monitor plug-in.",
+    "aiRecommendedFix" : "CPU socket bent pin. Carefully realigned pin 44 using tweezers under microscope.",
+    "aiMatchScore" : 0.23262478313824206
+  }, {
+    "testPoint" : "TP_12VHPWR_SENSE0",
+    "errorCode" : "ERR_VRAM_CORRUPT",
+    "symptom" : "Memory power rail noise exceeding 150mV peak-to-peak (Measured at 12VHPWR Power Cable Sense Line 0).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.42057807969782074
+  }, {
+    "testPoint" : "TP_VRAM_NVVDD",
+    "errorCode" : "ERR_CORE_DEAD",
+    "symptom" : "Automated test script failed at TP_VRAM_NVVDD. Symptom: GPU core secondary voltage rail shorted to ground (0.02 Ohm).",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.39671458801474013
+  }, {
+    "testPoint" : "TP_DISPLAYPORT_1",
+    "errorCode" : "ERR_CORE_DEAD",
+    "symptom" : "GPU core secondary voltage rail shorted to ground (0.02 Ohm) (Measured at DisplayPort Transmitter Lane 0).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3547711253771149
+  }, {
+    "testPoint" : "TP_VRAM_NVVDD",
+    "errorCode" : "ERR_CORE_DEAD",
+    "symptom" : "GPU core secondary voltage rail shorted to ground (0.02 Ohm) (Measured at GDDR6X Memory Voltage Rail).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3863132446740264
+  }, {
+    "testPoint" : "TP_GPU_MSVDD",
+    "errorCode" : "ERR_DP_BLACK_SCRN",
+    "symptom" : "DisplayPort outputs black screen on monitor plug-in (Measured at GPU Core Secondary Power Rail).",
+    "aiRecommendedFix" : "CPU socket bent pin. Carefully realigned pin 44 using tweezers under microscope.",
+    "aiMatchScore" : 0.27177430843331235
+  }, {
+    "testPoint" : "TP_GPU_MSVDD",
+    "errorCode" : "ERR_DP_BLACK_SCRN",
+    "symptom" : "Diagnostic check at TP_GPU_MSVDD returned: DisplayPort outputs black screen on monitor plug-in.",
+    "aiRecommendedFix" : "CPU socket bent pin. Carefully realigned pin 44 using tweezers under microscope.",
+    "aiMatchScore" : 0.23262478313824206
+  }, {
+    "testPoint" : "TP_DISPLAYPORT_1",
+    "errorCode" : "ERR_DP_BLACK_SCRN",
+    "symptom" : "DisplayPort outputs black screen on monitor plug-in (Measured at DisplayPort Transmitter Lane 0).",
+    "aiRecommendedFix" : "Replaced blown capacitor C45 near the main voltage regulator.",
+    "aiMatchScore" : 0.25922498390593135
+  }, {
+    "testPoint" : "TP_PCIE_12V_IN",
+    "errorCode" : "ERR_CABLE_FAULT",
+    "symptom" : "Automated test script failed at TP_PCIE_12V_IN. Symptom: Sense signal open circuit; GPU limits power draw to 75W.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.32423954781208875
+  }, {
+    "testPoint" : "TP_12VHPWR_SENSE0",
+    "errorCode" : "ERR_VRAM_CORRUPT",
+    "symptom" : "Diagnostic check at TP_12VHPWR_SENSE0 returned: Memory power rail noise exceeding 150mV peak-to-peak.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.4162926939823852
+  }, {
+    "testPoint" : "TP_DISPLAYPORT_1",
+    "errorCode" : "ERR_CORE_DEAD",
+    "symptom" : "GPU core secondary voltage rail shorted to ground (0.02 Ohm) (Measured at DisplayPort Transmitter Lane 0).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3547711253771149
+  }, {
+    "testPoint" : "TP_12VHPWR_SENSE0",
+    "errorCode" : "ERR_FUSE_BLOWN",
+    "symptom" : "Diagnostic check at TP_12VHPWR_SENSE0 returned: 12V main power input fuse open-circuit due to current spike.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.47300573729776224
+  }, {
+    "testPoint" : "TP_VRAM_NVVDD",
+    "errorCode" : "ERR_CORE_DEAD",
+    "symptom" : "Diagnostic check at TP_VRAM_NVVDD returned: GPU core secondary voltage rail shorted to ground (0.02 Ohm).",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.410294022829623
+  }, {
+    "testPoint" : "TP_GPU_MSVDD",
+    "errorCode" : "ERR_FUSE_BLOWN",
+    "symptom" : "Automated test script failed at TP_GPU_MSVDD. Symptom: 12V main power input fuse open-circuit due to current spike.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3950515317822423
+  }, {
+    "testPoint" : "TP_GPU_MSVDD",
+    "errorCode" : "ERR_CABLE_FAULT",
+    "symptom" : "Diagnostic check at TP_GPU_MSVDD returned: Sense signal open circuit; GPU limits power draw to 75W.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3171384227058744
+  }, {
+    "testPoint" : "TP_DISPLAYPORT_1",
+    "errorCode" : "ERR_CABLE_FAULT",
+    "symptom" : "Automated test script failed at TP_DISPLAYPORT_1. Symptom: Sense signal open circuit; GPU limits power draw to 75W.",
+    "aiRecommendedFix" : "CPU socket bent pin. Carefully realigned pin 44 using tweezers under microscope.",
+    "aiMatchScore" : 0.29849256210498204
+  }, {
+    "testPoint" : "TP_DISPLAYPORT_1",
+    "errorCode" : "ERR_CORE_DEAD",
+    "symptom" : "Automated test script failed at TP_DISPLAYPORT_1. Symptom: GPU core secondary voltage rail shorted to ground (0.02 Ohm).",
+    "aiRecommendedFix" : "CPU socket bent pin. Carefully realigned pin 44 using tweezers under microscope.",
+    "aiMatchScore" : 0.3618706043134998
+  }, {
+    "testPoint" : "TP_GPU_MSVDD",
+    "errorCode" : "ERR_VRAM_CORRUPT",
+    "symptom" : "Automated test script failed at TP_GPU_MSVDD. Symptom: Memory power rail noise exceeding 150mV peak-to-peak.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.4091233041058642
+  }, {
+    "testPoint" : "TP_GPU_MSVDD",
+    "errorCode" : "ERR_CABLE_FAULT",
+    "symptom" : "Sense signal open circuit; GPU limits power draw to 75W (Measured at GPU Core Secondary Power Rail).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3754935326333324
+  }, {
+    "testPoint" : "TP_VRAM_NVVDD",
+    "errorCode" : "ERR_VRAM_CORRUPT",
+    "symptom" : "Memory power rail noise exceeding 150mV peak-to-peak (Measured at GDDR6X Memory Voltage Rail).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.4357444186074975
+  }, {
+    "testPoint" : "TP_DISPLAYPORT_1",
+    "errorCode" : "ERR_FUSE_BLOWN",
+    "symptom" : "Automated test script failed at TP_DISPLAYPORT_1. Symptom: 12V main power input fuse open-circuit due to current spike.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3802833339136021
+  }, {
+    "testPoint" : "TP_GPU_MSVDD",
+    "errorCode" : "ERR_CORE_DEAD",
+    "symptom" : "GPU core secondary voltage rail shorted to ground (0.02 Ohm) (Measured at GPU Core Secondary Power Rail).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3775395728668396
+  }, {
+    "testPoint" : "TP_12VHPWR_SENSE0",
+    "errorCode" : "ERR_FUSE_BLOWN",
+    "symptom" : "Automated test script failed at TP_12VHPWR_SENSE0. Symptom: 12V main power input fuse open-circuit due to current spike.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.4370379462467706
+  }, {
+    "testPoint" : "TP_VRAM_NVVDD",
+    "errorCode" : "ERR_CABLE_FAULT",
+    "symptom" : "Automated test script failed at TP_VRAM_NVVDD. Symptom: Sense signal open circuit; GPU limits power draw to 75W.",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.34137988128418917
+  }, {
+    "testPoint" : "TP_DISPLAYPORT_1",
+    "errorCode" : "ERR_VRAM_CORRUPT",
+    "symptom" : "Memory power rail noise exceeding 150mV peak-to-peak (Measured at DisplayPort Transmitter Lane 0).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.421437631928213
+  }, {
+    "testPoint" : "TP_GPU_MSVDD",
+    "errorCode" : "ERR_FUSE_BLOWN",
+    "symptom" : "Automated test script failed at TP_GPU_MSVDD. Symptom: 12V main power input fuse open-circuit due to current spike.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3950515317822423
+  }, {
+    "testPoint" : "TP_GPU_MSVDD",
+    "errorCode" : "ERR_CABLE_FAULT",
+    "symptom" : "Diagnostic check at TP_GPU_MSVDD returned: Sense signal open circuit; GPU limits power draw to 75W.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3171384227058744
+  }, {
+    "testPoint" : "TP_GPU_MSVDD",
+    "errorCode" : "ERR_FUSE_BLOWN",
+    "symptom" : "Diagnostic check at TP_GPU_MSVDD returned: 12V main power input fuse open-circuit due to current spike.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.41756468220521287
+  }, {
+    "testPoint" : "TP_PCIE_12V_IN",
+    "errorCode" : "ERR_CORE_DEAD",
+    "symptom" : "Automated test script failed at TP_PCIE_12V_IN. Symptom: GPU core secondary voltage rail shorted to ground (0.02 Ohm).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.39747267514122103
+  }, {
+    "testPoint" : "TP_12VHPWR_SENSE0",
+    "errorCode" : "ERR_DP_BLACK_SCRN",
+    "symptom" : "Automated test script failed at TP_12VHPWR_SENSE0. Symptom: DisplayPort outputs black screen on monitor plug-in.",
+    "aiRecommendedFix" : "Replaced blown capacitor C45 near the main voltage regulator.",
+    "aiMatchScore" : 0.2591191635746114
+  }, {
+    "testPoint" : "TP_DISPLAYPORT_1",
+    "errorCode" : "ERR_CABLE_FAULT",
+    "symptom" : "Sense signal open circuit; GPU limits power draw to 75W (Measured at DisplayPort Transmitter Lane 0).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3493840628222622
+  }, {
+    "testPoint" : "TP_12VHPWR_SENSE0",
+    "errorCode" : "ERR_DP_BLACK_SCRN",
+    "symptom" : "Diagnostic check at TP_12VHPWR_SENSE0 returned: DisplayPort outputs black screen on monitor plug-in.",
+    "aiRecommendedFix" : "Replaced blown capacitor C45 near the main voltage regulator.",
+    "aiMatchScore" : 0.28623133178885235
+  }, {
+    "testPoint" : "TP_PCIE_12V_IN",
+    "errorCode" : "ERR_CABLE_FAULT",
+    "symptom" : "Diagnostic check at TP_PCIE_12V_IN returned: Sense signal open circuit; GPU limits power draw to 75W.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3284249564979614
+  }, {
+    "testPoint" : "TP_GPU_MSVDD",
+    "errorCode" : "ERR_DP_BLACK_SCRN",
+    "symptom" : "Automated test script failed at TP_GPU_MSVDD. Symptom: DisplayPort outputs black screen on monitor plug-in.",
+    "aiRecommendedFix" : "CPU socket bent pin. Carefully realigned pin 44 using tweezers under microscope.",
+    "aiMatchScore" : 0.23735830451437503
+  }, {
+    "testPoint" : "TP_GPU_MSVDD",
+    "errorCode" : "ERR_DP_BLACK_SCRN",
+    "symptom" : "Automated test script failed at TP_GPU_MSVDD. Symptom: DisplayPort outputs black screen on monitor plug-in.",
+    "aiRecommendedFix" : "CPU socket bent pin. Carefully realigned pin 44 using tweezers under microscope.",
+    "aiMatchScore" : 0.23735830451437503
+  } ]
+}

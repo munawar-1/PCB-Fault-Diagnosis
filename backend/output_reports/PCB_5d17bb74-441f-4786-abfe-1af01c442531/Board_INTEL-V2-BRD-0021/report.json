@@ -1,0 +1,10 @@
+{
+  "boardId" : "INTEL-V2-BRD-0021",
+  "errors" : [ {
+    "testPoint" : "TP_CPU_VTT",
+    "errorCode" : "CATERR_01",
+    "symptom" : "Catastrophic CPU Error / No POST",
+    "aiRecommendedFix" : "CPU socket bent pin. Carefully realigned pin 44 using tweezers under microscope.",
+    "aiMatchScore" : 0.48767902703122495
+  } ]
+}

@@ -1,0 +1,10 @@
+{
+  "boardId" : "INTEL-V2-BRD-0016",
+  "errors" : [ {
+    "testPoint" : "TP_VRM_PHASE1",
+    "errorCode" : "VRM_OV_04",
+    "symptom" : "Voltage Regulator Overvoltage",
+    "aiRecommendedFix" : "No similar historical fix found (Empty Knowledge Base for this PCB Blueprint).",
+    "aiMatchScore" : 0.0
+  } ]
+}

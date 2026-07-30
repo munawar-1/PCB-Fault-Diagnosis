@@ -1,0 +1,10 @@
+{
+  "boardId" : "INTEL-V2-BRD-0008",
+  "errors" : [ {
+    "testPoint" : "TP_CPU_VTT",
+    "errorCode" : "CATERR_01",
+    "symptom" : "Catastrophic CPU Error / No POST",
+    "aiRecommendedFix" : "No similar historical fix found (Empty Knowledge Base for this PCB Blueprint).",
+    "aiMatchScore" : 0.0
+  } ]
+}

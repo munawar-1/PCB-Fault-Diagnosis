@@ -1,0 +1,10 @@
+{
+  "boardId" : "INTEL-V2-BRD-0022",
+  "errors" : [ {
+    "testPoint" : "TP_PCH_1V05",
+    "errorCode" : "PCH_THRM_08",
+    "symptom" : "PCH Thermal Trip",
+    "aiRecommendedFix" : "No similar historical fix found (Empty Knowledge Base for this PCB Blueprint).",
+    "aiMatchScore" : 0.0
+  } ]
+}

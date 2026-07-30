@@ -1,0 +1,586 @@
+{
+  "boardId" : "AMD-AM5-MB-V1",
+  "errors" : [ {
+    "testPoint" : "TP_HDMI_TMDS_CLK",
+    "errorCode" : "ERR_FAN_MAX_RPM",
+    "symptom" : "CPU fan running permanently at 100% speed with no PWM control (Measured at HDMI Clock Differential Line).",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.5246766228238383
+  }, {
+    "testPoint" : "TP_DDR5_VPP",
+    "errorCode" : "ERR_VOLT_HIGH",
+    "symptom" : "Diagnostic check at TP_DDR5_VPP returned: VPP voltage reading 2.1V instead of standard 1.8V.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.43466811873876393
+  }, {
+    "testPoint" : "TP_HDMI_TMDS_CLK",
+    "errorCode" : "ERR_FAN_MAX_RPM",
+    "symptom" : "CPU fan running permanently at 100% speed with no PWM control (Measured at HDMI Clock Differential Line).",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.5246766228238383
+  }, {
+    "testPoint" : "TP_DDR5_VPP",
+    "errorCode" : "ERR_M2_READ_SLOW",
+    "symptom" : "Second M.2 slot operating only at PCIe Gen 2 speeds (Measured at DDR5 VPP 1.8V Rail).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3038912250272012
+  }, {
+    "testPoint" : "TP_HDMI_TMDS_CLK",
+    "errorCode" : "ERR_NO_LINK",
+    "symptom" : "Automated test script failed at TP_HDMI_TMDS_CLK. Symptom: Ethernet port LED inactive; network controller undetected.",
+    "aiRecommendedFix" : "Replaced blown capacitor C45 near the main voltage regulator.",
+    "aiMatchScore" : 0.2832786144864585
+  }, {
+    "testPoint" : "TP_LAN_RJG45",
+    "errorCode" : "ERR_DISP_NO_SIG",
+    "symptom" : "No display output over HDMI port; signal differential flat (Measured at Gigabit Ethernet PHY Line).",
+    "aiRecommendedFix" : "CPU socket bent pin. Carefully realigned pin 44 using tweezers under microscope.",
+    "aiMatchScore" : 0.24138855594196737
+  }, {
+    "testPoint" : "TP_PCIE_X4_M2_2",
+    "errorCode" : "ERR_DISP_NO_SIG",
+    "symptom" : "No display output over HDMI port; signal differential flat (Measured at PCIe x4 Slot 2 High Speed Line).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.2643665280099715
+  }, {
+    "testPoint" : "TP_FAN_CPU_PWM",
+    "errorCode" : "ERR_NO_POST",
+    "symptom" : "Automated test script failed at TP_FAN_CPU_PWM. Symptom: SoC power rail flat; board stuck in DRAM training loop.",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.47648075158232406
+  }, {
+    "testPoint" : "TP_DDR5_VPP",
+    "errorCode" : "ERR_FAN_MAX_RPM",
+    "symptom" : "Diagnostic check at TP_DDR5_VPP returned: CPU fan running permanently at 100% speed with no PWM control.",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.5967366122755232
+  }, {
+    "testPoint" : "TP_SOC_VDD",
+    "errorCode" : "ERR_FAN_MAX_RPM",
+    "symptom" : "Automated test script failed at TP_SOC_VDD. Symptom: CPU fan running permanently at 100% speed with no PWM control.",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.5730935707940124
+  }, {
+    "testPoint" : "TP_SOC_VDD",
+    "errorCode" : "ERR_VOLT_HIGH",
+    "symptom" : "Diagnostic check at TP_SOC_VDD returned: VPP voltage reading 2.1V instead of standard 1.8V.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.42956673492120456
+  }, {
+    "testPoint" : "TP_USB_C_CC1",
+    "errorCode" : "ERR_CC_SHORT",
+    "symptom" : "USB Type-C port fails orientation/power negotiation (Measured at USB-C Configuration Channel 1).",
+    "aiRecommendedFix" : "CPU socket bent pin. Carefully realigned pin 44 using tweezers under microscope.",
+    "aiMatchScore" : 0.2598410468944485
+  }, {
+    "testPoint" : "TP_USB_C_CC1",
+    "errorCode" : "ERR_NO_POST",
+    "symptom" : "Automated test script failed at TP_USB_C_CC1. Symptom: SoC power rail flat; board stuck in DRAM training loop.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3231262783533833
+  }, {
+    "testPoint" : "TP_DDR5_VPP",
+    "errorCode" : "ERR_NO_LINK",
+    "symptom" : "Ethernet port LED inactive; network controller undetected (Measured at DDR5 VPP 1.8V Rail).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.40696185867907797
+  }, {
+    "testPoint" : "TP_USB_C_CC1",
+    "errorCode" : "ERR_NO_LINK",
+    "symptom" : "Ethernet port LED inactive; network controller undetected (Measured at USB-C Configuration Channel 1).",
+    "aiRecommendedFix" : "Replaced blown capacitor C45 near the main voltage regulator.",
+    "aiMatchScore" : 0.32031767401491856
+  }, {
+    "testPoint" : "TP_USB_C_CC1",
+    "errorCode" : "ERR_NO_LINK",
+    "symptom" : "Diagnostic check at TP_USB_C_CC1 returned: Ethernet port LED inactive; network controller undetected.",
+    "aiRecommendedFix" : "Replaced blown capacitor C45 near the main voltage regulator.",
+    "aiMatchScore" : 0.3335947441929629
+  }, {
+    "testPoint" : "TP_FAN_CPU_PWM",
+    "errorCode" : "ERR_M2_READ_SLOW",
+    "symptom" : "Automated test script failed at TP_FAN_CPU_PWM. Symptom: Second M.2 slot operating only at PCIe Gen 2 speeds.",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.4374769260800327
+  }, {
+    "testPoint" : "TP_DDR5_VPP",
+    "errorCode" : "ERR_NO_POST",
+    "symptom" : "Diagnostic check at TP_DDR5_VPP returned: SoC power rail flat; board stuck in DRAM training loop.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3908114442258271
+  }, {
+    "testPoint" : "TP_BIOS_SPI_CS",
+    "errorCode" : "ERR_CC_SHORT",
+    "symptom" : "Automated test script failed at TP_BIOS_SPI_CS. Symptom: USB Type-C port fails orientation/power negotiation.",
+    "aiRecommendedFix" : "CPU socket bent pin. Carefully realigned pin 44 using tweezers under microscope.",
+    "aiMatchScore" : 0.3172878536381645
+  }, {
+    "testPoint" : "TP_SOC_VDD",
+    "errorCode" : "ERR_VOLT_HIGH",
+    "symptom" : "VPP voltage reading 2.1V instead of standard 1.8V (Measured at SoC Power Rail).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.42359260947192684
+  }, {
+    "testPoint" : "TP_HDMI_TMDS_CLK",
+    "errorCode" : "ERR_NO_POST",
+    "symptom" : "Diagnostic check at TP_HDMI_TMDS_CLK returned: SoC power rail flat; board stuck in DRAM training loop.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.34067040484362804
+  }, {
+    "testPoint" : "TP_BIOS_SPI_CS",
+    "errorCode" : "ERR_NO_LINK",
+    "symptom" : "Ethernet port LED inactive; network controller undetected (Measured at SPI Flash Chip Select Line).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3608731160223935
+  }, {
+    "testPoint" : "TP_SOC_VDD",
+    "errorCode" : "ERR_SPI_FAIL",
+    "symptom" : "Automated test script failed at TP_SOC_VDD. Symptom: SPI flash read error during BIOS initialization phase.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.36558434978863436
+  }, {
+    "testPoint" : "TP_LAN_RJG45",
+    "errorCode" : "ERR_FAN_MAX_RPM",
+    "symptom" : "CPU fan running permanently at 100% speed with no PWM control (Measured at Gigabit Ethernet PHY Line).",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.5003528983371013
+  }, {
+    "testPoint" : "TP_FAN_CPU_PWM",
+    "errorCode" : "ERR_VOLT_HIGH",
+    "symptom" : "Diagnostic check at TP_FAN_CPU_PWM returned: VPP voltage reading 2.1V instead of standard 1.8V.",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.4721737395172665
+  }, {
+    "testPoint" : "TP_SOC_VDD",
+    "errorCode" : "ERR_VOLT_HIGH",
+    "symptom" : "Diagnostic check at TP_SOC_VDD returned: VPP voltage reading 2.1V instead of standard 1.8V.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.42956673492120456
+  }, {
+    "testPoint" : "TP_HDMI_TMDS_CLK",
+    "errorCode" : "ERR_DISP_NO_SIG",
+    "symptom" : "Diagnostic check at TP_HDMI_TMDS_CLK returned: No display output over HDMI port; signal differential flat.",
+    "aiRecommendedFix" : "CPU socket bent pin. Carefully realigned pin 44 using tweezers under microscope.",
+    "aiMatchScore" : 0.24159473193597955
+  }, {
+    "testPoint" : "TP_SOC_VDD",
+    "errorCode" : "ERR_M2_READ_SLOW",
+    "symptom" : "Second M.2 slot operating only at PCIe Gen 2 speeds (Measured at SoC Power Rail).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.2829145689270786
+  }, {
+    "testPoint" : "TP_BIOS_SPI_CS",
+    "errorCode" : "ERR_NO_LINK",
+    "symptom" : "Diagnostic check at TP_BIOS_SPI_CS returned: Ethernet port LED inactive; network controller undetected.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.35398615698920105
+  }, {
+    "testPoint" : "TP_BIOS_SPI_CS",
+    "errorCode" : "ERR_FAN_MAX_RPM",
+    "symptom" : "Diagnostic check at TP_BIOS_SPI_CS returned: CPU fan running permanently at 100% speed with no PWM control.",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.5718249171696738
+  }, {
+    "testPoint" : "TP_LAN_RJG45",
+    "errorCode" : "ERR_CC_SHORT",
+    "symptom" : "Automated test script failed at TP_LAN_RJG45. Symptom: USB Type-C port fails orientation/power negotiation.",
+    "aiRecommendedFix" : "Replaced blown capacitor C45 near the main voltage regulator.",
+    "aiMatchScore" : 0.34579332080908376
+  }, {
+    "testPoint" : "TP_LAN_RJG45",
+    "errorCode" : "ERR_SPI_FAIL",
+    "symptom" : "Automated test script failed at TP_LAN_RJG45. Symptom: SPI flash read error during BIOS initialization phase.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.33804880405728815
+  }, {
+    "testPoint" : "TP_PCIE_X4_M2_2",
+    "errorCode" : "ERR_CC_SHORT",
+    "symptom" : "USB Type-C port fails orientation/power negotiation (Measured at PCIe x4 Slot 2 High Speed Line).",
+    "aiRecommendedFix" : "CPU socket bent pin. Carefully realigned pin 44 using tweezers under microscope.",
+    "aiMatchScore" : 0.28651021219152095
+  }, {
+    "testPoint" : "TP_USB_C_CC1",
+    "errorCode" : "ERR_FAN_MAX_RPM",
+    "symptom" : "CPU fan running permanently at 100% speed with no PWM control (Measured at USB-C Configuration Channel 1).",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.5389792203430422
+  }, {
+    "testPoint" : "TP_USB_C_CC1",
+    "errorCode" : "ERR_NO_LINK",
+    "symptom" : "Diagnostic check at TP_USB_C_CC1 returned: Ethernet port LED inactive; network controller undetected.",
+    "aiRecommendedFix" : "Replaced blown capacitor C45 near the main voltage regulator.",
+    "aiMatchScore" : 0.3335947441929629
+  }, {
+    "testPoint" : "TP_HDMI_TMDS_CLK",
+    "errorCode" : "ERR_VOLT_HIGH",
+    "symptom" : "VPP voltage reading 2.1V instead of standard 1.8V (Measured at HDMI Clock Differential Line).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3470531214691428
+  }, {
+    "testPoint" : "TP_PCIE_X4_M2_2",
+    "errorCode" : "ERR_NO_POST",
+    "symptom" : "Automated test script failed at TP_PCIE_X4_M2_2. Symptom: SoC power rail flat; board stuck in DRAM training loop.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.346104019036744
+  }, {
+    "testPoint" : "TP_SOC_VDD",
+    "errorCode" : "ERR_DISP_NO_SIG",
+    "symptom" : "Diagnostic check at TP_SOC_VDD returned: No display output over HDMI port; signal differential flat.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.30211744166654403
+  }, {
+    "testPoint" : "TP_LAN_RJG45",
+    "errorCode" : "ERR_CC_SHORT",
+    "symptom" : "USB Type-C port fails orientation/power negotiation (Measured at Gigabit Ethernet PHY Line).",
+    "aiRecommendedFix" : "CPU socket bent pin. Carefully realigned pin 44 using tweezers under microscope.",
+    "aiMatchScore" : 0.25916923999133473
+  }, {
+    "testPoint" : "TP_USB_C_CC1",
+    "errorCode" : "ERR_NO_POST",
+    "symptom" : "Diagnostic check at TP_USB_C_CC1 returned: SoC power rail flat; board stuck in DRAM training loop.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.34616736513875457
+  }, {
+    "testPoint" : "TP_HDMI_TMDS_CLK",
+    "errorCode" : "ERR_NO_LINK",
+    "symptom" : "Diagnostic check at TP_HDMI_TMDS_CLK returned: Ethernet port LED inactive; network controller undetected.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.292085839173378
+  }, {
+    "testPoint" : "TP_PCIE_X4_M2_2",
+    "errorCode" : "ERR_FAN_MAX_RPM",
+    "symptom" : "Diagnostic check at TP_PCIE_X4_M2_2 returned: CPU fan running permanently at 100% speed with no PWM control.",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.5537070922678977
+  }, {
+    "testPoint" : "TP_DDR5_VPP",
+    "errorCode" : "ERR_NO_LINK",
+    "symptom" : "Diagnostic check at TP_DDR5_VPP returned: Ethernet port LED inactive; network controller undetected.",
+    "aiRecommendedFix" : "Replaced blown capacitor C45 near the main voltage regulator.",
+    "aiMatchScore" : 0.38253508042878187
+  }, {
+    "testPoint" : "TP_HDMI_TMDS_CLK",
+    "errorCode" : "ERR_SPI_FAIL",
+    "symptom" : "Automated test script failed at TP_HDMI_TMDS_CLK. Symptom: SPI flash read error during BIOS initialization phase.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3151203501136657
+  }, {
+    "testPoint" : "TP_PCIE_X4_M2_2",
+    "errorCode" : "ERR_NO_LINK",
+    "symptom" : "Ethernet port LED inactive; network controller undetected (Measured at PCIe x4 Slot 2 High Speed Line).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.30179008309381583
+  }, {
+    "testPoint" : "TP_PCIE_X4_M2_2",
+    "errorCode" : "ERR_DISP_NO_SIG",
+    "symptom" : "No display output over HDMI port; signal differential flat (Measured at PCIe x4 Slot 2 High Speed Line).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.2643665280099715
+  }, {
+    "testPoint" : "TP_PCIE_X4_M2_2",
+    "errorCode" : "ERR_FAN_MAX_RPM",
+    "symptom" : "Diagnostic check at TP_PCIE_X4_M2_2 returned: CPU fan running permanently at 100% speed with no PWM control.",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.5537070922678977
+  }, {
+    "testPoint" : "TP_HDMI_TMDS_CLK",
+    "errorCode" : "ERR_SPI_FAIL",
+    "symptom" : "Diagnostic check at TP_HDMI_TMDS_CLK returned: SPI flash read error during BIOS initialization phase.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3189209650732556
+  }, {
+    "testPoint" : "TP_FAN_CPU_PWM",
+    "errorCode" : "ERR_DISP_NO_SIG",
+    "symptom" : "Diagnostic check at TP_FAN_CPU_PWM returned: No display output over HDMI port; signal differential flat.",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.40203691351374177
+  }, {
+    "testPoint" : "TP_LAN_RJG45",
+    "errorCode" : "ERR_CC_SHORT",
+    "symptom" : "Automated test script failed at TP_LAN_RJG45. Symptom: USB Type-C port fails orientation/power negotiation.",
+    "aiRecommendedFix" : "Replaced blown capacitor C45 near the main voltage regulator.",
+    "aiMatchScore" : 0.34579332080908376
+  }, {
+    "testPoint" : "TP_USB_C_CC1",
+    "errorCode" : "ERR_NO_POST",
+    "symptom" : "SoC power rail flat; board stuck in DRAM training loop (Measured at USB-C Configuration Channel 1).",
+    "aiRecommendedFix" : "CPU socket bent pin. Carefully realigned pin 44 using tweezers under microscope.",
+    "aiMatchScore" : 0.340834984315348
+  }, {
+    "testPoint" : "TP_HDMI_TMDS_CLK",
+    "errorCode" : "ERR_CC_SHORT",
+    "symptom" : "Diagnostic check at TP_HDMI_TMDS_CLK returned: USB Type-C port fails orientation/power negotiation.",
+    "aiRecommendedFix" : "CPU socket bent pin. Carefully realigned pin 44 using tweezers under microscope.",
+    "aiMatchScore" : 0.24908753240894993
+  }, {
+    "testPoint" : "TP_LAN_RJG45",
+    "errorCode" : "ERR_VOLT_HIGH",
+    "symptom" : "Automated test script failed at TP_LAN_RJG45. Symptom: VPP voltage reading 2.1V instead of standard 1.8V.",
+    "aiRecommendedFix" : "Replaced blown capacitor C45 near the main voltage regulator.",
+    "aiMatchScore" : 0.3434678085927295
+  }, {
+    "testPoint" : "TP_DDR5_VPP",
+    "errorCode" : "ERR_SPI_FAIL",
+    "symptom" : "SPI flash read error during BIOS initialization phase (Measured at DDR5 VPP 1.8V Rail).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.46102884978994524
+  }, {
+    "testPoint" : "TP_LAN_RJG45",
+    "errorCode" : "ERR_DISP_NO_SIG",
+    "symptom" : "No display output over HDMI port; signal differential flat (Measured at Gigabit Ethernet PHY Line).",
+    "aiRecommendedFix" : "CPU socket bent pin. Carefully realigned pin 44 using tweezers under microscope.",
+    "aiMatchScore" : 0.24138855594196737
+  }, {
+    "testPoint" : "TP_BIOS_SPI_CS",
+    "errorCode" : "ERR_NO_POST",
+    "symptom" : "Diagnostic check at TP_BIOS_SPI_CS returned: SoC power rail flat; board stuck in DRAM training loop.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3557212500414464
+  }, {
+    "testPoint" : "TP_DDR5_VPP",
+    "errorCode" : "ERR_NO_LINK",
+    "symptom" : "Ethernet port LED inactive; network controller undetected (Measured at DDR5 VPP 1.8V Rail).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.40696185867907797
+  }, {
+    "testPoint" : "TP_LAN_RJG45",
+    "errorCode" : "ERR_M2_READ_SLOW",
+    "symptom" : "Diagnostic check at TP_LAN_RJG45 returned: Second M.2 slot operating only at PCIe Gen 2 speeds.",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.2654686454204108
+  }, {
+    "testPoint" : "TP_PCIE_X4_M2_2",
+    "errorCode" : "ERR_FAN_MAX_RPM",
+    "symptom" : "Automated test script failed at TP_PCIE_X4_M2_2. Symptom: CPU fan running permanently at 100% speed with no PWM control.",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.545356036297366
+  }, {
+    "testPoint" : "TP_FAN_CPU_PWM",
+    "errorCode" : "ERR_CC_SHORT",
+    "symptom" : "USB Type-C port fails orientation/power negotiation (Measured at CPU Fan PWM Control Signal).",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.4081906586576883
+  }, {
+    "testPoint" : "TP_SOC_VDD",
+    "errorCode" : "ERR_VOLT_HIGH",
+    "symptom" : "VPP voltage reading 2.1V instead of standard 1.8V (Measured at SoC Power Rail).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.42359260947192684
+  }, {
+    "testPoint" : "TP_USB_C_CC1",
+    "errorCode" : "ERR_VOLT_HIGH",
+    "symptom" : "Diagnostic check at TP_USB_C_CC1 returned: VPP voltage reading 2.1V instead of standard 1.8V.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3373808941502607
+  }, {
+    "testPoint" : "TP_HDMI_TMDS_CLK",
+    "errorCode" : "ERR_DISP_NO_SIG",
+    "symptom" : "Automated test script failed at TP_HDMI_TMDS_CLK. Symptom: No display output over HDMI port; signal differential flat.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.225044958854468
+  }, {
+    "testPoint" : "TP_PCIE_X4_M2_2",
+    "errorCode" : "ERR_NO_POST",
+    "symptom" : "Diagnostic check at TP_PCIE_X4_M2_2 returned: SoC power rail flat; board stuck in DRAM training loop.",
+    "aiRecommendedFix" : "CPU socket bent pin. Carefully realigned pin 44 using tweezers under microscope.",
+    "aiMatchScore" : 0.3577201331464897
+  }, {
+    "testPoint" : "TP_FAN_CPU_PWM",
+    "errorCode" : "ERR_DISP_NO_SIG",
+    "symptom" : "No display output over HDMI port; signal differential flat (Measured at CPU Fan PWM Control Signal).",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.3694749140557252
+  }, {
+    "testPoint" : "TP_USB_C_CC1",
+    "errorCode" : "ERR_NO_POST",
+    "symptom" : "SoC power rail flat; board stuck in DRAM training loop (Measured at USB-C Configuration Channel 1).",
+    "aiRecommendedFix" : "CPU socket bent pin. Carefully realigned pin 44 using tweezers under microscope.",
+    "aiMatchScore" : 0.340834984315348
+  }, {
+    "testPoint" : "TP_DDR5_VPP",
+    "errorCode" : "ERR_NO_POST",
+    "symptom" : "Automated test script failed at TP_DDR5_VPP. Symptom: SoC power rail flat; board stuck in DRAM training loop.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.38116559546118634
+  }, {
+    "testPoint" : "TP_FAN_CPU_PWM",
+    "errorCode" : "ERR_FAN_MAX_RPM",
+    "symptom" : "Diagnostic check at TP_FAN_CPU_PWM returned: CPU fan running permanently at 100% speed with no PWM control.",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.5965567566105301
+  }, {
+    "testPoint" : "TP_LAN_RJG45",
+    "errorCode" : "ERR_CC_SHORT",
+    "symptom" : "Automated test script failed at TP_LAN_RJG45. Symptom: USB Type-C port fails orientation/power negotiation.",
+    "aiRecommendedFix" : "Replaced blown capacitor C45 near the main voltage regulator.",
+    "aiMatchScore" : 0.34579332080908376
+  }, {
+    "testPoint" : "TP_LAN_RJG45",
+    "errorCode" : "ERR_SPI_FAIL",
+    "symptom" : "SPI flash read error during BIOS initialization phase (Measured at Gigabit Ethernet PHY Line).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3264658505077196
+  }, {
+    "testPoint" : "TP_HDMI_TMDS_CLK",
+    "errorCode" : "ERR_FAN_MAX_RPM",
+    "symptom" : "CPU fan running permanently at 100% speed with no PWM control (Measured at HDMI Clock Differential Line).",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.5246766228238383
+  }, {
+    "testPoint" : "TP_BIOS_SPI_CS",
+    "errorCode" : "ERR_CC_SHORT",
+    "symptom" : "Automated test script failed at TP_BIOS_SPI_CS. Symptom: USB Type-C port fails orientation/power negotiation.",
+    "aiRecommendedFix" : "CPU socket bent pin. Carefully realigned pin 44 using tweezers under microscope.",
+    "aiMatchScore" : 0.3172878536381645
+  }, {
+    "testPoint" : "TP_HDMI_TMDS_CLK",
+    "errorCode" : "ERR_M2_READ_SLOW",
+    "symptom" : "Diagnostic check at TP_HDMI_TMDS_CLK returned: Second M.2 slot operating only at PCIe Gen 2 speeds.",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.2360977891338923
+  }, {
+    "testPoint" : "TP_PCIE_X4_M2_2",
+    "errorCode" : "ERR_M2_READ_SLOW",
+    "symptom" : "Automated test script failed at TP_PCIE_X4_M2_2. Symptom: Second M.2 slot operating only at PCIe Gen 2 speeds.",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.26593087651372016
+  }, {
+    "testPoint" : "TP_BIOS_SPI_CS",
+    "errorCode" : "ERR_VOLT_HIGH",
+    "symptom" : "Diagnostic check at TP_BIOS_SPI_CS returned: VPP voltage reading 2.1V instead of standard 1.8V.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.4212727337330193
+  }, {
+    "testPoint" : "TP_PCIE_X4_M2_2",
+    "errorCode" : "ERR_VOLT_HIGH",
+    "symptom" : "Diagnostic check at TP_PCIE_X4_M2_2 returned: VPP voltage reading 2.1V instead of standard 1.8V.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3770555487676397
+  }, {
+    "testPoint" : "TP_SOC_VDD",
+    "errorCode" : "ERR_VOLT_HIGH",
+    "symptom" : "VPP voltage reading 2.1V instead of standard 1.8V (Measured at SoC Power Rail).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.42359260947192684
+  }, {
+    "testPoint" : "TP_DDR5_VPP",
+    "errorCode" : "ERR_VOLT_HIGH",
+    "symptom" : "Diagnostic check at TP_DDR5_VPP returned: VPP voltage reading 2.1V instead of standard 1.8V.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.43466811873876393
+  }, {
+    "testPoint" : "TP_BIOS_SPI_CS",
+    "errorCode" : "ERR_NO_LINK",
+    "symptom" : "Diagnostic check at TP_BIOS_SPI_CS returned: Ethernet port LED inactive; network controller undetected.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.35398615698920105
+  }, {
+    "testPoint" : "TP_USB_C_CC1",
+    "errorCode" : "ERR_FAN_MAX_RPM",
+    "symptom" : "Automated test script failed at TP_USB_C_CC1. Symptom: CPU fan running permanently at 100% speed with no PWM control.",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.5435783254466512
+  }, {
+    "testPoint" : "TP_FAN_CPU_PWM",
+    "errorCode" : "ERR_SPI_FAIL",
+    "symptom" : "SPI flash read error during BIOS initialization phase (Measured at CPU Fan PWM Control Signal).",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.42919236016640405
+  }, {
+    "testPoint" : "TP_FAN_CPU_PWM",
+    "errorCode" : "ERR_M2_READ_SLOW",
+    "symptom" : "Automated test script failed at TP_FAN_CPU_PWM. Symptom: Second M.2 slot operating only at PCIe Gen 2 speeds.",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.4374769260800327
+  }, {
+    "testPoint" : "TP_FAN_CPU_PWM",
+    "errorCode" : "ERR_NO_LINK",
+    "symptom" : "Diagnostic check at TP_FAN_CPU_PWM returned: Ethernet port LED inactive; network controller undetected.",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.38050941403169464
+  }, {
+    "testPoint" : "TP_FAN_CPU_PWM",
+    "errorCode" : "ERR_NO_POST",
+    "symptom" : "Automated test script failed at TP_FAN_CPU_PWM. Symptom: SoC power rail flat; board stuck in DRAM training loop.",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.47648075158232406
+  }, {
+    "testPoint" : "TP_LAN_RJG45",
+    "errorCode" : "ERR_DISP_NO_SIG",
+    "symptom" : "No display output over HDMI port; signal differential flat (Measured at Gigabit Ethernet PHY Line).",
+    "aiRecommendedFix" : "CPU socket bent pin. Carefully realigned pin 44 using tweezers under microscope.",
+    "aiMatchScore" : 0.24138855594196737
+  }, {
+    "testPoint" : "TP_BIOS_SPI_CS",
+    "errorCode" : "ERR_VOLT_HIGH",
+    "symptom" : "Diagnostic check at TP_BIOS_SPI_CS returned: VPP voltage reading 2.1V instead of standard 1.8V.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.4212727337330193
+  }, {
+    "testPoint" : "TP_DDR5_VPP",
+    "errorCode" : "ERR_CC_SHORT",
+    "symptom" : "USB Type-C port fails orientation/power negotiation (Measured at DDR5 VPP 1.8V Rail).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3057294564775827
+  }, {
+    "testPoint" : "TP_DDR5_VPP",
+    "errorCode" : "ERR_CC_SHORT",
+    "symptom" : "Diagnostic check at TP_DDR5_VPP returned: USB Type-C port fails orientation/power negotiation.",
+    "aiRecommendedFix" : "Replaced blown capacitor C45 near the main voltage regulator.",
+    "aiMatchScore" : 0.31160954799572166
+  }, {
+    "testPoint" : "TP_DDR5_VPP",
+    "errorCode" : "ERR_NO_LINK",
+    "symptom" : "Diagnostic check at TP_DDR5_VPP returned: Ethernet port LED inactive; network controller undetected.",
+    "aiRecommendedFix" : "Replaced blown capacitor C45 near the main voltage regulator.",
+    "aiMatchScore" : 0.38253508042878187
+  }, {
+    "testPoint" : "TP_PCIE_X4_M2_2",
+    "errorCode" : "ERR_SPI_FAIL",
+    "symptom" : "Diagnostic check at TP_PCIE_X4_M2_2 returned: SPI flash read error during BIOS initialization phase.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.34869862723449463
+  }, {
+    "testPoint" : "TP_LAN_RJG45",
+    "errorCode" : "ERR_DISP_NO_SIG",
+    "symptom" : "No display output over HDMI port; signal differential flat (Measured at Gigabit Ethernet PHY Line).",
+    "aiRecommendedFix" : "CPU socket bent pin. Carefully realigned pin 44 using tweezers under microscope.",
+    "aiMatchScore" : 0.24138855594196737
+  }, {
+    "testPoint" : "TP_HDMI_TMDS_CLK",
+    "errorCode" : "ERR_NO_POST",
+    "symptom" : "Diagnostic check at TP_HDMI_TMDS_CLK returned: SoC power rail flat; board stuck in DRAM training loop.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.34067040484362804
+  }, {
+    "testPoint" : "TP_BIOS_SPI_CS",
+    "errorCode" : "ERR_VOLT_HIGH",
+    "symptom" : "Automated test script failed at TP_BIOS_SPI_CS. Symptom: VPP voltage reading 2.1V instead of standard 1.8V.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.39789489605865896
+  }, {
+    "testPoint" : "TP_SOC_VDD",
+    "errorCode" : "ERR_SPI_FAIL",
+    "symptom" : "Diagnostic check at TP_SOC_VDD returned: SPI flash read error during BIOS initialization phase.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.38443985509379597
+  }, {
+    "testPoint" : "TP_USB_C_CC1",
+    "errorCode" : "ERR_M2_READ_SLOW",
+    "symptom" : "Second M.2 slot operating only at PCIe Gen 2 speeds (Measured at USB-C Configuration Channel 1).",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.21769603767010998
+  }, {
+    "testPoint" : "TP_USB_C_CC1",
+    "errorCode" : "ERR_M2_READ_SLOW",
+    "symptom" : "Diagnostic check at TP_USB_C_CC1 returned: Second M.2 slot operating only at PCIe Gen 2 speeds.",
+    "aiRecommendedFix" : "CPU thermal throttling. Re-applied thermal paste and replaced cooling fan header.",
+    "aiMatchScore" : 0.2720677758855809
+  }, {
+    "testPoint" : "TP_HDMI_TMDS_CLK",
+    "errorCode" : "ERR_SPI_FAIL",
+    "symptom" : "Automated test script failed at TP_HDMI_TMDS_CLK. Symptom: SPI flash read error during BIOS initialization phase.",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3151203501136657
+  } ]
+}
