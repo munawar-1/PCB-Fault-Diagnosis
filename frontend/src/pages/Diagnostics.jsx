@@ -35,19 +35,25 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
       alert("Please select a PCB Blueprint and enter an error code.");
       return;
     }
+
+    // Open tab synchronously to bypass popup blocker
+    const newTab = window.open('about:blank', '_blank');
+
     fetch(`http://localhost:8080/api/v1/ai/jobs/recommendations?pcbDesignId=${selectedDesignId}&errorCode=${errorCodeQuery}`, {
       method: 'POST'
     })
       .then(res => res.json())
       .then(data => {
         if (data.jobId) {
-          window.open(`/diagnosis/results?jobId=${data.jobId}`, '_blank');
+          newTab.location.href = `/diagnosis/results?jobId=${data.jobId}`;
         } else {
+          newTab.close();
           alert("Failed to create diagnostic job");
         }
       })
       .catch(err => {
         console.error(err);
+        newTab.close();
         alert("Failed to run diagnosis");
       });
   };
