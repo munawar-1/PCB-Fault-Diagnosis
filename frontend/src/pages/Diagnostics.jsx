@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, ArrowRight, CloudUpload, FileText, CheckCircle2 } from 'lucide-react';
+import { Search, ArrowRight, CloudUpload, FileText, CheckCircle2, ChevronDown } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
 import { fetchWithAuth } from '../utils/api';
 
@@ -12,6 +12,20 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
   const [isBatchProcessing, setIsBatchProcessing] = useState(false);
   const [batchJobId, setBatchJobId] = useState(null);
   const [pastJobs, setPastJobs] = useState([]);
+  
+  // Custom Dropdown State
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsDropdownOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const fetchPastJobs = useCallback(() => {
     fetchWithAuth('http://localhost:8080/api/v1/ai/batch/jobs')
@@ -201,6 +215,66 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
         .bento-input:focus {
           border-color: #2ECC71;
         }
+        .custom-select-container {
+          position: relative;
+          width: 100%;
+        }
+        .custom-select-trigger {
+          width: 100%;
+          padding: 16px 24px;
+          border-radius: 9999px;
+          border: 1px solid #E5E7EB;
+          background-color: #FAFAFA;
+          font-size: 16px;
+          font-weight: 600;
+          color: #1C1C1C;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          cursor: pointer;
+          transition: border-color 0.2s, background-color 0.2s;
+        }
+        .custom-select-trigger:hover, .custom-select-container.open .custom-select-trigger {
+          border-color: #2ECC71;
+          background-color: #FFFFFF;
+        }
+        .custom-select-dropdown {
+          position: absolute;
+          top: calc(100% + 8px);
+          left: 0;
+          right: 0;
+          background-color: #FFFFFF;
+          border-radius: 24px;
+          box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+          border: 1px solid #E5E7EB;
+          overflow: hidden;
+          z-index: 50;
+          opacity: 0;
+          visibility: hidden;
+          transform: translateY(-10px);
+          transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .custom-select-container.open .custom-select-dropdown {
+          opacity: 1;
+          visibility: visible;
+          transform: translateY(0);
+        }
+        .custom-select-option {
+          padding: 16px 24px;
+          cursor: pointer;
+          font-weight: 500;
+          color: #6B6B6B;
+          transition: background-color 0.1s, color 0.1s;
+        }
+        .custom-select-option:hover {
+          background-color: #FAFAFA;
+          color: #1C1C1C;
+        }
+        .custom-select-option.selected {
+          background-color: #ECFDF5;
+          color: #059669;
+          font-weight: 600;
+        }
         .bento-card-title {
           font-size: 26px;
           font-weight: 700;
@@ -262,13 +336,18 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
         {/* Hero Section */}
         <div className="bento-hero">
           <h1>Intelligent PCB<br/>Diagnostics.</h1>
-          <button className="bento-btn-primary" onClick={() => document.getElementById('quick-scan').focus()}>
+          <button 
+            className="bento-btn-primary" 
+            onClick={() => {
+              document.getElementById('main-bento-grid').scrollIntoView({ behavior: 'smooth' });
+            }}
+          >
             Start Quick Scan <ArrowRight size={20} />
           </button>
         </div>
 
         {/* Main Content Area */}
-        <div className="bento-content">
+        <div className="bento-content" id="main-bento-grid">
           <div className="bento-grid">
             
             {/* Card 1: Quick Diagnosis */}
@@ -351,17 +430,44 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
               <p className="bento-card-desc">The AI is currently referencing this specific PCB blueprint for all diagnostic operations.</p>
               
               <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                <select
-                  className="bento-input"
-                  style={{ backgroundColor: '#FAFAFA', fontWeight: '600' }}
-                  value={selectedDesignId}
-                  onChange={e => setSelectedDesignId(e.target.value)}
-                >
-                  <option value="">Choose a PCB Blueprint...</option>
-                  {designs.map(d => (
-                    <option key={d.id} value={d.id}>{d.name}</option>
-                  ))}
-                </select>
+                <div className={`custom-select-container ${isDropdownOpen ? 'open' : ''}`} ref={dropdownRef}>
+                  <div 
+                    className="custom-select-trigger" 
+                    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                  >
+                    <span>
+                      {selectedDesignId 
+                        ? designs.find(d => d.id === selectedDesignId)?.name || 'Choose a PCB Blueprint...'
+                        : 'Choose a PCB Blueprint...'
+                      }
+                    </span>
+                    <ChevronDown size={20} color="#6B6B6B" style={{ transform: isDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }} />
+                  </div>
+                  
+                  <div className="custom-select-dropdown">
+                    <div 
+                      className={`custom-select-option ${!selectedDesignId ? 'selected' : ''}`}
+                      onClick={() => {
+                        setSelectedDesignId('');
+                        setIsDropdownOpen(false);
+                      }}
+                    >
+                      Choose a PCB Blueprint...
+                    </div>
+                    {designs.map(d => (
+                      <div 
+                        key={d.id} 
+                        className={`custom-select-option ${selectedDesignId === d.id ? 'selected' : ''}`}
+                        onClick={() => {
+                          setSelectedDesignId(d.id);
+                          setIsDropdownOpen(false);
+                        }}
+                      >
+                        {d.name}
+                      </div>
+                    ))}
+                  </div>
+                </div>
                 
                 {selectedDesignId && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 16px', backgroundColor: '#ECFDF5', borderRadius: '12px', color: '#059669', fontSize: '14px', fontWeight: '500' }}>

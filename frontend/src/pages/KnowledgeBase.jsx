@@ -1,6 +1,6 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { useDropzone } from 'react-dropzone';
-import { Trash2, FileUp } from 'lucide-react';
+import { Trash2, FileUp, ChevronDown } from 'lucide-react';
 import { fetchWithAuth } from '../utils/api';
 
 export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDesignId, refreshDesigns }) {
@@ -8,6 +8,20 @@ export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDe
   
   const [isHistoryUploading, setIsHistoryUploading] = useState(false);
   const [historyResult, setHistoryResult] = useState('');
+
+  // Custom Dropdown State
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsDropdownOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const handleCreate = (e) => {
     e.preventDefault();
@@ -121,6 +135,67 @@ export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDe
           border-color: #2ECC71;
           background-color: #FFFFFF;
         }
+        .custom-select-container {
+          position: relative;
+          width: 100%;
+          margin-bottom: 24px;
+        }
+        .custom-select-trigger {
+          width: 100%;
+          padding: 16px 24px;
+          border-radius: 9999px;
+          border: 1px solid #E5E7EB;
+          background-color: #FAFAFA;
+          font-size: 16px;
+          font-weight: 600;
+          color: #1C1C1C;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          cursor: pointer;
+          transition: border-color 0.2s, background-color 0.2s;
+        }
+        .custom-select-trigger:hover, .custom-select-container.open .custom-select-trigger {
+          border-color: #2ECC71;
+          background-color: #FFFFFF;
+        }
+        .custom-select-dropdown {
+          position: absolute;
+          top: calc(100% + 8px);
+          left: 0;
+          right: 0;
+          background-color: #FFFFFF;
+          border-radius: 24px;
+          box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+          border: 1px solid #E5E7EB;
+          overflow: hidden;
+          z-index: 50;
+          opacity: 0;
+          visibility: hidden;
+          transform: translateY(-10px);
+          transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .custom-select-container.open .custom-select-dropdown {
+          opacity: 1;
+          visibility: visible;
+          transform: translateY(0);
+        }
+        .custom-select-option {
+          padding: 16px 24px;
+          cursor: pointer;
+          font-weight: 500;
+          color: #6B6B6B;
+          transition: background-color 0.1s, color 0.1s;
+        }
+        .custom-select-option:hover {
+          background-color: #FAFAFA;
+          color: #1C1C1C;
+        }
+        .custom-select-option.selected {
+          background-color: #ECFDF5;
+          color: #059669;
+          font-weight: 600;
+        }
         .kb-btn-primary {
           width: 100%;
           padding: 16px 24px;
@@ -179,17 +254,44 @@ export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDe
             </p>
             
             <div style={{ marginTop: 'auto' }}>
-              <select
-                className="kb-input"
-                style={{ marginBottom: '24px', appearance: 'none', cursor: 'pointer' }}
-                value={selectedDesignId}
-                onChange={e => setSelectedDesignId(e.target.value)}
-              >
-                <option value="">Select Target PCB Blueprint...</option>
-                {designs.map(d => (
-                  <option key={d.id} value={d.id}>{d.name}</option>
-                ))}
-              </select>
+              <div className={`custom-select-container ${isDropdownOpen ? 'open' : ''}`} ref={dropdownRef}>
+                <div 
+                  className="custom-select-trigger" 
+                  onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                >
+                  <span>
+                    {selectedDesignId 
+                      ? designs.find(d => d.id === selectedDesignId)?.name || 'Select Target PCB Blueprint...'
+                      : 'Select Target PCB Blueprint...'
+                    }
+                  </span>
+                  <ChevronDown size={20} color="#6B6B6B" style={{ transform: isDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }} />
+                </div>
+                
+                <div className="custom-select-dropdown">
+                  <div 
+                    className={`custom-select-option ${!selectedDesignId ? 'selected' : ''}`}
+                    onClick={() => {
+                      setSelectedDesignId('');
+                      setIsDropdownOpen(false);
+                    }}
+                  >
+                    Select Target PCB Blueprint...
+                  </div>
+                  {designs.map(d => (
+                    <div 
+                      key={d.id} 
+                      className={`custom-select-option ${selectedDesignId === d.id ? 'selected' : ''}`}
+                      onClick={() => {
+                        setSelectedDesignId(d.id);
+                        setIsDropdownOpen(false);
+                      }}
+                    >
+                      {d.name}
+                    </div>
+                  ))}
+                </div>
+              </div>
 
               <div 
                 {...getRootProps()} 
