@@ -42,6 +42,12 @@ public class BlueprintService {
                 .collect(Collectors.toList());
     }
 
+    public PcbDesignDto getPcbDesign(UUID pcbDesignId) {
+        PcbDesign pcbDesign = pcbDesignRepository.findById(pcbDesignId)
+                .orElseThrow(() -> new RuntimeException("PCB Design not found"));
+        return mapToDto(pcbDesign);
+    }
+
     public PcbDesignDto createPcbDesign(PcbDesignDto dto) {
         PcbDesign pcbDesign = new PcbDesign();
         pcbDesign.setName(dto.getName());
@@ -49,6 +55,14 @@ public class BlueprintService {
         
         PcbDesign saved = pcbDesignRepository.save(pcbDesign);
         return mapToDto(saved);
+    }
+
+    @Transactional
+    public PcbDesignDto saveArBlueprint(UUID pcbDesignId, String arBlueprintJson) {
+        PcbDesign pcbDesign = pcbDesignRepository.findById(pcbDesignId)
+                .orElseThrow(() -> new RuntimeException("PCB Design not found"));
+        pcbDesign.setArBlueprint(arBlueprintJson);
+        return mapToDto(pcbDesignRepository.save(pcbDesign));
     }
 
     @Transactional
@@ -84,6 +98,7 @@ public class BlueprintService {
         dto.setId(entity.getId());
         dto.setName(entity.getName());
         dto.setDescription(entity.getDescription());
+        dto.setArBlueprint(entity.getArBlueprint());
         dto.setCreatedAt(entity.getCreatedAt());
         return dto;
     }

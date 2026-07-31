@@ -1,31 +1,54 @@
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { useDropzone } from 'react-dropzone';
-import { Image as ImageIcon, MapPin, Trash2, ArrowRight, Download, CheckCircle2 } from 'lucide-react';
+import { Image as ImageIcon, MapPin, Trash2, ArrowRight, Save, CheckCircle2, ChevronDown } from 'lucide-react';
+import { fetchWithAuth } from '../utils/api';
 
-export default function InteractiveMapper() {
+export default function InteractiveMapper({ designs, refreshDesigns }) {
   const [step, setStep] = useState(1);
   
-  // Project State
-  const [projectName, setProjectName] = useState('');
+  const [selectedDesignId, setSelectedDesignId] = useState('');
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  
   const [imageUrl, setImageUrl] = useState(null);
   const [imageFile, setImageFile] = useState(null);
+  const [imageBase64, setImageBase64] = useState(null);
   
   // Mapping State
   const [testPoints, setTestPoints] = useState([]);
   const [currentClick, setCurrentClick] = useState(null); // { x, y, pctX, pctY }
   const [tempLabel, setTempLabel] = useState('');
   const [tempDesc, setTempDesc] = useState('');
+  
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveResult, setSaveResult] = useState('');
+
+  const [naturalSize, setNaturalSize] = useState({ w: 0, h: 0 });
 
   const imageRef = useRef(null);
+  const dropdownRef = useRef(null);
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsDropdownOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const onDrop = useCallback(acceptedFiles => {
     if (acceptedFiles.length === 0) return;
     const file = acceptedFiles[0];
     setImageFile(file);
     setImageUrl(URL.createObjectURL(file));
+
+    const reader = new FileReader();
+    reader.onload = (e) => setImageBase64(e.target.result);
+    reader.readAsDataURL(file);
   }, []);
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+  const { getRootProps, getInputProps } = useDropzone({
     onDrop,
     accept: { 'image/*': ['.png', '.jpg', '.jpeg'] },
     multiple: false
@@ -76,14 +99,46 @@ export default function InteractiveMapper() {
     setTempDesc('');
   };
 
+  const handleSelectDesign = (id) => {
+    setSelectedDesignId(id);
+    setIsDropdownOpen(false);
+    
+    const design = designs.find(d => d.id === id);
+    if (design && design.arBlueprint) {
+      try {
+        const bp = JSON.parse(design.arBlueprint);
+        setImageBase64(bp.board_image_base64);
+        setImageUrl(bp.board_image_base64 || bp.board_image);
+        // Map existing points to state
+        const loadedPoints = (bp.test_points || []).map((tp, idx) => ({
+          id: `loaded-${idx}-${Date.now()}`,
+          label: tp.label,
+          description: tp.description,
+          x_coord: tp.x_coord,
+          y_coord: tp.y_coord
+        }));
+        setTestPoints(loadedPoints);
+      } catch (e) {
+        console.error(e);
+      }
+    } else {
+      setImageUrl(null);
+      setImageFile(null);
+      setImageBase64(null);
+      setTestPoints([]);
+    }
+  };
+
   const removePoint = (id) => {
     setTestPoints(testPoints.filter(p => p.id !== id));
   };
 
   const generateJson = () => {
+    const selectedDesign = designs.find(d => d.id === selectedDesignId);
     const config = {
-      project_name: projectName || "Untitled_Project",
+      project_name: selectedDesign ? selectedDesign.name : "Untitled",
       board_image: imageFile ? imageFile.name : "unknown.png",
+      board_image_base64: imageBase64,
       test_points: testPoints.map(tp => ({
         label: tp.label,
         description: tp.description,
@@ -94,17 +149,28 @@ export default function InteractiveMapper() {
     return JSON.stringify(config, null, 2);
   };
 
-  const downloadJson = () => {
-    const jsonString = generateJson();
-    const blob = new Blob([jsonString], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${projectName || 'project'}_config.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+  const saveToDatabase = async () => {
+    if (!selectedDesignId) return;
+    setIsSaving(true);
+    setSaveResult('');
+    
+    try {
+      const jsonContent = generateJson();
+      const res = await fetchWithAuth(`http://localhost:8080/api/v1/pcb-designs/${selectedDesignId}/blueprint`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ arBlueprint: jsonContent })
+      });
+      
+      if (!res.ok) throw new Error("Failed to save to database");
+      setSaveResult("Success! Blueprint saved directly to the database.");
+      if (refreshDesigns) refreshDesigns();
+    } catch (err) {
+      console.error(err);
+      setSaveResult("Error: " + err.message);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -296,12 +362,70 @@ export default function InteractiveMapper() {
           overflow-x: auto;
           line-height: 1.5;
         }
+
+        /* Custom Dropdown for Mapper */
+        .custom-select-container {
+          position: relative;
+          width: 100%;
+          margin-bottom: 32px;
+        }
+        .custom-select-trigger {
+          width: 100%;
+          padding: 16px 24px;
+          border-radius: 9999px;
+          border: 1px solid #E5E7EB;
+          background-color: #FAFAFA;
+          font-size: 16px;
+          font-weight: 600;
+          color: #1C1C1C;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          cursor: pointer;
+          transition: border-color 0.2s, background-color 0.2s;
+        }
+        .custom-select-trigger:hover, .custom-select-container.open .custom-select-trigger {
+          border-color: #2ECC71;
+          background-color: #FFFFFF;
+        }
+        .custom-select-dropdown {
+          position: absolute;
+          top: calc(100% + 8px);
+          left: 0;
+          right: 0;
+          background-color: #FFFFFF;
+          border-radius: 24px;
+          box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+          border: 1px solid #E5E7EB;
+          overflow: hidden;
+          z-index: 50;
+          display: none;
+        }
+        .custom-select-container.open .custom-select-dropdown {
+          display: block;
+        }
+        .custom-select-option {
+          padding: 16px 24px;
+          font-size: 15px;
+          font-weight: 500;
+          color: #1C1C1C;
+          cursor: pointer;
+          transition: background-color 0.2s;
+        }
+        .custom-select-option:hover {
+          background-color: #F9F9F9;
+        }
+        .custom-select-option.selected {
+          background-color: #F0FDF4;
+          color: #059669;
+          font-weight: 600;
+        }
       `}</style>
 
       <div className="mapper-container">
         <div className="mapper-hero">
           <h1>Interactive Mapper</h1>
-          <p>Visually define PCB test points to auto-generate JSON configuration profiles for firmware integration.</p>
+          <p>Visually define PCB test points and sync the visual blueprint directly to the database.</p>
         </div>
 
         <div className="mapper-content">
@@ -316,24 +440,51 @@ export default function InteractiveMapper() {
               2. Interactive Mapping
             </div>
             <div className={`step-bubble ${step === 3 ? 'active' : 'inactive'}`}>
-              3. Export JSON
+              3. Save Blueprint
             </div>
           </div>
 
           {/* STEP 1: SETUP */}
           {step === 1 && (
             <div className="bento-card" style={{ maxWidth: '700px', margin: '0 auto' }}>
-              <h2 style={{ fontSize: '24px', fontWeight: '700', marginBottom: '24px', color: '#1C1C1C' }}>Project Details</h2>
+              <h2 style={{ fontSize: '24px', fontWeight: '700', marginBottom: '24px', color: '#1C1C1C' }}>Select Project</h2>
               
-              <div style={{ marginBottom: '32px' }}>
-                <label style={{ display: 'block', fontWeight: '600', marginBottom: '8px', color: '#1C1C1C' }}>Board/Project Name</label>
-                <input 
-                  type="text" 
-                  className="mapper-input"
-                  placeholder="e.g. Satellite_Power_Board_v2"
-                  value={projectName}
-                  onChange={e => setProjectName(e.target.value)}
-                />
+              <label style={{ display: 'block', fontWeight: '600', marginBottom: '8px', color: '#1C1C1C' }}>Target PCB Design</label>
+              <div className={`custom-select-container ${isDropdownOpen ? 'open' : ''}`} ref={dropdownRef}>
+                <div 
+                  className="custom-select-trigger" 
+                  onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                >
+                  <span>
+                    {selectedDesignId 
+                      ? designs.find(d => d.id === selectedDesignId)?.name || 'Select PCB Design...'
+                      : 'Select PCB Design...'
+                    }
+                  </span>
+                  <ChevronDown size={20} color="#6B6B6B" style={{ transform: isDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }} />
+                </div>
+                
+                <div className="custom-select-dropdown">
+                  <div 
+                    className={`custom-select-option ${!selectedDesignId ? 'selected' : ''}`}
+                    onClick={() => {
+                      setSelectedDesignId('');
+                      setIsDropdownOpen(false);
+                    }}
+                  >
+                    Select PCB Design...
+                  </div>
+                  {designs.map(d => (
+                    <div 
+                      key={d.id} 
+                      className={`custom-select-option ${selectedDesignId === d.id ? 'selected' : ''}`}
+                      onClick={() => handleSelectDesign(d.id)}
+                      style={{ padding: '12px 16px', cursor: 'pointer', borderBottom: '1px solid #F3F4F6' }}
+                    >
+                      {d.name}
+                    </div>
+                  ))}
+                </div>
               </div>
 
               <div style={{ marginBottom: '40px' }}>
@@ -363,7 +514,7 @@ export default function InteractiveMapper() {
               <button 
                 className="mapper-btn-primary" 
                 style={{ width: '100%' }}
-                disabled={!projectName || !imageUrl}
+                disabled={!selectedDesignId || !imageUrl}
                 onClick={() => setStep(2)}
               >
                 Begin Mapping <ArrowRight size={20} />
@@ -384,17 +535,23 @@ export default function InteractiveMapper() {
                       src={imageUrl} 
                       alt="PCB Blueprint" 
                       onClick={handleImageClick}
+                      onLoad={(e) => setNaturalSize({ w: e.target.naturalWidth, h: e.target.naturalHeight })}
                     />
                     
                     {/* Render saved points */}
-                    {testPoints.map(tp => (
-                      <div 
-                        key={tp.id} 
-                        className="marker" 
-                        style={{ left: `${tp.pctX}%`, top: `${tp.pctY}%` }}
-                        title={tp.label}
-                      />
-                    ))}
+                    {naturalSize.w > 0 && testPoints.map(tp => {
+                      const pctX = tp.pctX ?? ((tp.x_coord / naturalSize.w) * 100);
+                      const pctY = tp.pctY ?? ((tp.y_coord / naturalSize.h) * 100);
+                      
+                      return (
+                        <div 
+                          key={tp.id} 
+                          className="marker" 
+                          style={{ left: `${pctX}%`, top: `${pctY}%` }}
+                          title={tp.label}
+                        />
+                      );
+                    })}
 
                     {/* Render active click point */}
                     {currentClick && (
@@ -480,27 +637,38 @@ export default function InteractiveMapper() {
                   onClick={() => setStep(3)}
                   disabled={testPoints.length === 0}
                 >
-                  Generate Configuration <ArrowRight size={20} />
+                  Review & Save <ArrowRight size={20} />
                 </button>
               </div>
             </div>
           )}
 
 
-          {/* STEP 3: EXPORT */}
+          {/* STEP 3: SAVE */}
           {step === 3 && (
             <div className="bento-card" style={{ maxWidth: '800px', margin: '0 auto' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
                 <div>
-                  <h2 style={{ fontSize: '24px', fontWeight: '700', color: '#1C1C1C', margin: '0 0 8px 0' }}>Configuration Ready</h2>
-                  <p style={{ color: '#6B6B6B', margin: 0 }}>JSON payload generated with {testPoints.length} test points.</p>
+                  <h2 style={{ fontSize: '24px', fontWeight: '700', color: '#1C1C1C', margin: '0 0 8px 0' }}>Save to Database</h2>
+                  <p style={{ color: '#6B6B6B', margin: 0 }}>Sync {testPoints.length} mapped test points and the image to the selected PCB Profile.</p>
                 </div>
-                <button className="mapper-btn-primary" onClick={downloadJson}>
-                  <Download size={20} /> Download JSON
+                <button 
+                  className="mapper-btn-primary" 
+                  onClick={saveToDatabase}
+                  disabled={isSaving}
+                  style={{ backgroundColor: isSaving ? '#9CA3AF' : '#3B82F6' }}
+                >
+                  <Save size={20} /> {isSaving ? "Saving..." : "Save Blueprint"}
                 </button>
               </div>
               
-              <pre className="json-preview">
+              {saveResult && (
+                <div style={{ marginBottom: '24px', padding: '16px', borderRadius: '16px', backgroundColor: saveResult.startsWith('Success') ? '#ECFDF5' : '#FEF2F2', border: `1px solid ${saveResult.startsWith('Success') ? '#10B981' : '#EF4444'}`, color: saveResult.startsWith('Success') ? '#059669' : '#DC2626', fontWeight: '600' }}>
+                  {saveResult}
+                </div>
+              )}
+
+              <pre className="json-preview" style={{ maxHeight: '300px' }}>
                 {generateJson()}
               </pre>
 

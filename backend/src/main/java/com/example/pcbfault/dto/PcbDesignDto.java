@@ -7,14 +7,16 @@ public class PcbDesignDto {
     private UUID id;
     private String name;
     private String description;
+    private String arBlueprint;
     private LocalDateTime createdAt;
 
     public PcbDesignDto() {}
 
-    public PcbDesignDto(UUID id, String name, String description, LocalDateTime createdAt) {
+    public PcbDesignDto(UUID id, String name, String description, String arBlueprint, LocalDateTime createdAt) {
         this.id = id;
         this.name = name;
         this.description = description;
+        this.arBlueprint = arBlueprint;
         this.createdAt = createdAt;
     }
 
@@ -24,6 +26,8 @@ public class PcbDesignDto {
     public void setName(String name) { this.name = name; }
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
+    public String getArBlueprint() { return arBlueprint; }
+    public void setArBlueprint(String arBlueprint) { this.arBlueprint = arBlueprint; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 }

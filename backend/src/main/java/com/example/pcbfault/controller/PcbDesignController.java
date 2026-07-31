@@ -25,9 +25,20 @@ public class PcbDesignController {
         return ResponseEntity.ok(blueprintService.getAllPcbDesigns());
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<PcbDesignDto> getPcbDesign(@PathVariable UUID id) {
+        return ResponseEntity.ok(blueprintService.getPcbDesign(id));
+    }
+
     @PostMapping
     public ResponseEntity<PcbDesignDto> createPcbDesign(@RequestBody PcbDesignDto pcbDesignDto) {
         return new ResponseEntity<>(blueprintService.createPcbDesign(pcbDesignDto), HttpStatus.CREATED);
+    }
+
+    @PostMapping("/{id}/blueprint")
+    public ResponseEntity<PcbDesignDto> saveArBlueprint(@PathVariable UUID id, @RequestBody java.util.Map<String, String> payload) {
+        String arBlueprintJson = payload.get("arBlueprint");
+        return ResponseEntity.ok(blueprintService.saveArBlueprint(id, arBlueprintJson));
     }
 
     @DeleteMapping("/{id}")

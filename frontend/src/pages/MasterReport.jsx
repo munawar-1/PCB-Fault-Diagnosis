@@ -8,6 +8,7 @@ export default function MasterReport() {
   const [searchParams] = useSearchParams();
   const jobId = searchParams.get('jobId');
   const batchNum = searchParams.get('batchNum');
+  const pcbDesignId = searchParams.get('pcbDesignId');
 
   const [boards, setBoards] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -209,7 +210,7 @@ export default function MasterReport() {
             return (
               <Link 
                 key={i}
-                to={`/reports/detail?jobId=${jobId}&boardId=${board.boardId}${batchNum ? `&batchNum=${batchNum}` : ''}`}
+                to={`/reports/detail?jobId=${jobId}&boardId=${board.boardId}${batchNum ? `&batchNum=${batchNum}` : ''}${pcbDesignId ? `&pcbDesignId=${pcbDesignId}` : ''}`}
                 style={{
                   display: 'block',
                   textDecoration: 'none',

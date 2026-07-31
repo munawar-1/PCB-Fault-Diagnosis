@@ -90,10 +90,12 @@ export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDe
     .finally(() => setIsHistoryUploading(false));
   }, [selectedDesignId]);
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({ 
+  const { getRootProps: getHistoryProps, getInputProps: getHistoryInputProps, isDragActive: isHistoryDragActive } = useDropzone({ 
     onDrop,
     accept: { 'text/csv': ['.csv'], 'application/vnd.ms-excel': ['.csv'] }
   });
+
+
 
   return (
     <>
@@ -294,13 +296,13 @@ export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDe
               </div>
 
               <div 
-                {...getRootProps()} 
+                {...getHistoryProps()} 
                 style={{
-                  border: !selectedDesignId ? '2px dashed #D1D5DB' : `2px dashed ${isDragActive ? '#2ECC71' : '#E5E7EB'}`,
+                  border: !selectedDesignId ? '2px dashed #D1D5DB' : `2px dashed ${isHistoryDragActive ? '#2ECC71' : '#E5E7EB'}`,
                   borderRadius: '20px',
                   padding: '40px 24px',
                   textAlign: 'center',
-                  backgroundColor: !selectedDesignId ? '#F8F6F3' : (isDragActive ? '#F0FDF4' : '#FAFAFA'),
+                  backgroundColor: !selectedDesignId ? '#F8F6F3' : (isHistoryDragActive ? '#F0FDF4' : '#FAFAFA'),
                   cursor: !selectedDesignId ? 'not-allowed' : 'pointer',
                   transition: 'all 0.2s ease',
                   display: 'flex',
@@ -310,7 +312,7 @@ export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDe
                   gap: '12px'
                 }}
               >
-                <input {...getInputProps()} disabled={!selectedDesignId} />
+                <input {...getHistoryInputProps()} disabled={!selectedDesignId} />
                 
                 {!selectedDesignId ? (
                   <>
@@ -327,7 +329,7 @@ export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDe
                   <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#1C1C1C', margin: 0 }}>Processing...</h3>
                 ) : (
                   <>
-                    <FileUp size={32} color={isDragActive ? '#2ECC71' : '#6B6B6B'} />
+                    <FileUp size={32} color={isHistoryDragActive ? '#2ECC71' : '#6B6B6B'} />
                     <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#1C1C1C', margin: 0 }}>Drag & Drop Machine Logs</h3>
                     <p style={{ fontSize: '14px', color: '#6B6B6B', margin: 0 }}>or click to browse CSV files</p>
                   </>

@@ -49,7 +49,7 @@ function App() {
 
           <Route element={<ProtectedRoute allowedRoles={['ROLE_ADMIN']} />}>
             <Route path="/training" element={<><Navbar /><KnowledgeBase designs={designs} selectedDesignId={selectedDesignId} setSelectedDesignId={setSelectedDesignId} refreshDesigns={fetchDesigns}/></>} />
-            <Route path="/mapper" element={<><Navbar /><InteractiveMapper /></>} />
+            <Route path="/mapper" element={<><Navbar /><InteractiveMapper designs={designs} refreshDesigns={fetchDesigns} /></>} />
           </Route>
 
           <Route path="*" element={<Navigate to="/login" replace />} />

@@ -111,6 +111,8 @@ export default function Navbar() {
             </>
           )}
 
+
+
           {user && (
             <button
               onClick={logout}

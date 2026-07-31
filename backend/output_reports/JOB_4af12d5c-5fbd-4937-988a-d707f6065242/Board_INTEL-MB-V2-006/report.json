@@ -1,0 +1,11 @@
+{
+  "boardId" : "INTEL-MB-V2-006",
+  "status" : null,
+  "errors" : [ {
+    "testPoint" : "TP_CMOS_BATT",
+    "errorCode" : "ERR_BATT_DEAD",
+    "symptom" : "CMOS battery voltage below 2.0V; BIOS settings reset",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.45830274894395384
+  } ]
+}
