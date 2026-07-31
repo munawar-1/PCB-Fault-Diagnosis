@@ -6,14 +6,25 @@ import KnowledgeBase from './pages/KnowledgeBase';
 import DiagnosisResults from './pages/DiagnosisResults';
 import MasterReport from './pages/MasterReport';
 import DetailReport from './pages/DetailReport';
+import Login from './pages/Login';
+import ProtectedRoute from './components/ProtectedRoute';
+import { AuthProvider } from './context/AuthContext';
 
 function App() {
   const [designs, setDesigns] = useState([]);
   const [selectedDesignId, setSelectedDesignId] = useState('');
 
   const fetchDesigns = () => {
-    fetch('http://localhost:8080/api/v1/pcb-designs')
-      .then(response => response.json())
+    const token = JSON.parse(localStorage.getItem('pcb_auth_user'))?.token;
+    fetch('http://localhost:8080/api/v1/pcb-designs', {
+      headers: {
+        ...(token && { 'Authorization': `Bearer ${token}` })
+      }
+    })
+      .then(response => {
+        if (!response.ok) throw new Error('Failed to fetch designs');
+        return response.json();
+      })
       .then(data => setDesigns(data))
       .catch(error => console.error(error));
   };
@@ -23,36 +34,25 @@ function App() {
   }, []);
 
   return (
-    <BrowserRouter>
-      <Navbar />
-      <Routes>
-        <Route 
-          path="/" 
-          element={
-            <Diagnostics 
-              designs={designs} 
-              selectedDesignId={selectedDesignId} 
-              setSelectedDesignId={setSelectedDesignId} 
-              refreshDesigns={fetchDesigns}
-            />
-          } 
-        />
-        <Route 
-          path="/training" 
-          element={
-            <KnowledgeBase 
-              designs={designs} 
-              selectedDesignId={selectedDesignId} 
-              setSelectedDesignId={setSelectedDesignId}
-              refreshDesigns={fetchDesigns}
-            />
-          } 
-        />
-        <Route path="/diagnosis/results" element={<DiagnosisResults />} />
-        <Route path="/reports/master" element={<MasterReport />} />
-        <Route path="/reports/detail" element={<DetailReport />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <AuthProvider>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          
+          <Route element={<ProtectedRoute allowedRoles={['ROLE_TECHNICIAN', 'ROLE_ADMIN']} />}>
+            <Route path="/" element={<><Navbar /><Diagnostics designs={designs} selectedDesignId={selectedDesignId} setSelectedDesignId={setSelectedDesignId} refreshDesigns={fetchDesigns}/></>} />
+            <Route path="/diagnosis/results" element={<><Navbar /><DiagnosisResults /></>} />
+            <Route path="/reports/master" element={<><Navbar /><MasterReport /></>} />
+            <Route path="/reports/detail" element={<><Navbar /><DetailReport /></>} />
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={['ROLE_ADMIN']} />}>
+            <Route path="/training" element={<><Navbar /><KnowledgeBase designs={designs} selectedDesignId={selectedDesignId} setSelectedDesignId={setSelectedDesignId} refreshDesigns={fetchDesigns}/></>} />
+          </Route>
+
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
+      </AuthProvider>
     </BrowserRouter>
   );
 }

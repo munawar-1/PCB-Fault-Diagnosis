@@ -1,6 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Trash2, FileUp } from 'lucide-react';
+import { fetchWithAuth } from '../utils/api';
 
 export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDesignId, refreshDesigns }) {
   const [newName, setNewName] = useState('');
@@ -12,7 +13,7 @@ export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDe
     e.preventDefault();
     if (!newName) return;
     
-    fetch('http://localhost:8080/api/v1/pcb-designs', {
+    fetchWithAuth('http://localhost:8080/api/v1/pcb-designs', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: newName, description: 'Added via Minimalist UI' })
@@ -27,8 +28,8 @@ export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDe
 
   const handleDeleteDesign = (designId) => {
     if (window.confirm("Are you sure you want to delete this PCB Blueprint? This will also permanently delete all associated test points, historical repair notes, and batch reports.")) {
-      fetch(`http://localhost:8080/api/v1/pcb-designs/${designId}`, {
-        method: 'DELETE'
+      fetchWithAuth(`http://localhost:8080/api/v1/pcb-designs/${designId}`, {
+        method: 'DELETE',
       })
       .then(res => {
         if (!res.ok) throw new Error("Failed to delete design");
@@ -59,7 +60,7 @@ export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDe
     formData.append('file', file);
     formData.append('pcbDesignId', selectedDesignId);
     
-    fetch('http://localhost:8080/api/v1/ai/historical-upload', {
+    fetchWithAuth('http://localhost:8080/api/v1/ai/historical-upload', {
       method: 'POST',
       body: formData
     })

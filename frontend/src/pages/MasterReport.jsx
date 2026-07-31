@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams, Link, useNavigate } from 'react-router-dom';
 import { Loader2, ArrowRight, ArrowLeft, CheckCircle2, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { fetchWithAuth } from '../utils/api';
 
 export default function MasterReport() {
   const navigate = useNavigate();
@@ -22,7 +23,7 @@ export default function MasterReport() {
 
     if (showLoader) setLoading(true);
 
-    fetch(`http://localhost:8080/api/v1/ai/batch/jobs/${jobId}`)
+    fetchWithAuth(`http://localhost:8080/api/v1/ai/batch/jobs/${jobId}`)
       .then(res => {
         if (!res.ok) {
           throw new Error('Failed to load master report. Job may have expired.');

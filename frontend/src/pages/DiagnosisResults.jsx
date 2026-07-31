@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
+import { useSearchParams, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Loader2, CheckCircle, AlertTriangle } from 'lucide-react';
+import { fetchWithAuth } from '../utils/api';
 
 function FeedbackCard({ boardId, testPoint, errorCode, symptom }) {
   const [feedbackSubmitted, setFeedbackSubmitted] = useState(false);
@@ -9,37 +10,36 @@ function FeedbackCard({ boardId, testPoint, errorCode, symptom }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
 
-  const submitFeedback = (wasHelpful, actualRepairAction = null) => {
+  const submitFeedback = async (wasHelpful, actualRepairAction = null) => {
     setIsSubmitting(true);
-    fetch('http://localhost:8080/api/v1/ai/feedback', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        boardId: boardId || 'SINGLE_DIAGNOSIS',
-        testPoint,
-        errorCode,
-        symptom,
-        wasHelpful,
-        actualRepairAction
-      })
-    })
-    .then(res => {
-      if (!res.ok) throw new Error("Failed to submit feedback");
-      return res.json();
-    })
-    .then(() => {
+    try {
+      const response = await fetchWithAuth('http://localhost:8080/api/v1/ai/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          boardId: boardId || 'SINGLE_DIAGNOSIS',
+          testPoint,
+          errorCode,
+          symptom,
+          wasHelpful,
+          actualRepairAction
+        })
+      });
+      
+      if (!response.ok) throw new Error("Failed to submit feedback");
+      
       setFeedbackSubmitted(true);
       if (wasHelpful) {
         setSuccessMsg("Ticket closed! Repair confirmed and logged successfully.");
       } else {
         setSuccessMsg("Thank you! Your new fix has been vectorized & saved to the Vector DB for future AI queries.");
       }
-    })
-    .catch(err => {
+    } catch (err) {
       console.error(err);
       alert("Failed to submit feedback: " + err.message);
-    })
-    .finally(() => setIsSubmitting(false));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (feedbackSubmitted) {
@@ -122,7 +122,7 @@ export default function DiagnosisResults() {
       return;
     }
 
-    fetch(`http://localhost:8080/api/v1/ai/jobs/${jobId}`)
+    fetchWithAuth(`http://localhost:8080/api/v1/ai/jobs/${jobId}`)
       .then(res => {
         if (!res.ok) {
           throw new Error('Failed to load diagnosis results. Job may have expired or does not exist.');

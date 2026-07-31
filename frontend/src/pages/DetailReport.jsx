@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
-import { Loader2, ArrowLeft } from 'lucide-react';
+import { useSearchParams, Link, useNavigate } from 'react-router-dom';
+import { Loader2, ArrowLeft, CheckCircle, AlertTriangle } from 'lucide-react';
+import { fetchWithAuth } from '../utils/api';
 
 function FeedbackCard({ jobId, boardId, testPoint, errorCode, symptom }) {
   const [feedbackSubmitted, setFeedbackSubmitted] = useState(false);
@@ -9,26 +10,24 @@ function FeedbackCard({ jobId, boardId, testPoint, errorCode, symptom }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
 
-  const submitFeedback = (wasHelpful, actualRepairAction = null) => {
+  const submitFeedback = async (wasHelpful, actualRepairAction = null) => {
     setIsSubmitting(true);
-    fetch('http://localhost:8080/api/v1/ai/feedback', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        jobId,
-        boardId,
-        testPoint,
-        errorCode,
-        symptom,
-        wasHelpful,
-        actualRepairAction
-      })
-    })
-    .then(res => {
+    try {
+      const res = await fetchWithAuth('http://localhost:8080/api/v1/ai/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          jobId,
+          boardId,
+          testPoint,
+          errorCode,
+          symptom,
+          wasHelpful,
+          actualRepairAction
+        })
+      });
       if (!res.ok) throw new Error("Failed to submit feedback");
-      return res.json();
-    })
-    .then(() => {
+      
       setFeedbackSubmitted(true);
       if (wasHelpful) {
         setSuccessMsg("Ticket closed! Repair confirmed and marked as FIXED.");
@@ -40,12 +39,12 @@ function FeedbackCard({ jobId, boardId, testPoint, errorCode, symptom }) {
         channel.postMessage({ type: 'BOARD_REPAIRED', boardId, jobId });
         channel.close();
       } catch (e) {}
-    })
-    .catch(err => {
+    } catch (err) {
       console.error(err);
       alert("Failed to submit feedback: " + err.message);
-    })
-    .finally(() => setIsSubmitting(false));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (feedbackSubmitted) {
@@ -130,7 +129,7 @@ export default function DetailReport() {
       return;
     }
 
-    fetch(`http://localhost:8080/api/v1/ai/batch/jobs/${jobId}/pcb/${boardId}`)
+    fetchWithAuth(`http://localhost:8080/api/v1/ai/batch/jobs/${jobId}/pcb/${boardId}`)
       .then(res => {
         if (!res.ok) throw new Error("Failed to load details. They may have expired.");
         return res.json();

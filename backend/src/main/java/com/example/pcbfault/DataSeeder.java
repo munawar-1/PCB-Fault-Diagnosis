@@ -16,18 +16,36 @@ public class DataSeeder implements CommandLineRunner {
     private final PcbDesignRepository pcbDesignRepository;
     private final TestPointRepository testPointRepository;
     private final RepairRecommendationService recommendationService;
+    private final com.example.pcbfault.repository.UserRepository userRepository;
+    private final org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
 
     public DataSeeder(PcbDesignRepository pcbDesignRepository, 
                       TestPointRepository testPointRepository, 
-                      RepairRecommendationService recommendationService) {
+                      RepairRecommendationService recommendationService,
+                      com.example.pcbfault.repository.UserRepository userRepository,
+                      org.springframework.security.crypto.password.PasswordEncoder passwordEncoder) {
         this.pcbDesignRepository = pcbDesignRepository;
         this.testPointRepository = testPointRepository;
         this.recommendationService = recommendationService;
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
     @Transactional
     public void run(String... args) throws Exception {
+        
+        System.out.println("👤 Seeding/Updating Users...");
+        
+        com.example.pcbfault.entity.User admin = userRepository.findByUsername("admin")
+                .orElse(new com.example.pcbfault.entity.User("admin", "", "ROLE_ADMIN"));
+        admin.setPassword(passwordEncoder.encode("password"));
+        userRepository.save(admin);
+
+        com.example.pcbfault.entity.User tech = userRepository.findByUsername("tech")
+                .orElse(new com.example.pcbfault.entity.User("tech", "", "ROLE_TECHNICIAN"));
+        tech.setPassword(passwordEncoder.encode("password"));
+        userRepository.save(tech);
         if (recommendationService.getRecommendationCount() == 0) {
             System.out.println("🌱 Seeding Hackathon Demo Data...");
 

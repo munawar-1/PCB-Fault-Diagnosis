@@ -1,0 +1,11 @@
+{
+  "boardId" : "INTEL-MB-V2-009",
+  "status" : "FIXED",
+  "errors" : [ {
+    "testPoint" : "TP_VRM_PHASE2",
+    "errorCode" : "ERR_TEMP_HIGH",
+    "symptom" : "VRM Phase 2 thermal sensor threshold exceeded under load",
+    "aiRecommendedFix" : "Re-applied thermal compound under VRM heatsink and replaced sensor RT2. Board successfully re-tested and passed QC inspection.",
+    "aiMatchScore" : 0.824331582798402
+  } ]
+}
