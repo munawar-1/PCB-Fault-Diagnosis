@@ -1,72 +1,120 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useContext } from 'react';
 import { NavLink } from 'react-router-dom';
-import { Cpu, Sun, Moon, LogOut } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 
 export default function Navbar() {
   const { user, logout } = useContext(AuthContext);
-  const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('pcb_theme') || 'dark';
-  });
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('pcb_theme', theme);
-  }, [theme]);
-
-  const toggleTheme = () => {
-    setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
-  };
 
   return (
-    <nav className="navbar">
-      <NavLink to="/" className="nav-brand">
-        <Cpu size={32} />
-        PCB AI
-      </NavLink>
-      
-      <div className="nav-links" style={{ alignItems: 'center' }}>
-        
-        {user && user.role !== 'ROLE_ADMIN' && (
-          <NavLink 
-            to="/" 
-            className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}
-          >
-            Diagnostics
-          </NavLink>
-        )}
-        
-        {user && user.role === 'ROLE_ADMIN' && (
-          <NavLink 
-            to="/training" 
-            className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}
-          >
-            Knowledge Base
-          </NavLink>
-        )}
+    <>
+      <style>{`
+        .organic-nav {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 24px 64px;
+          background-color: transparent;
+          font-family: 'Poppins', 'Inter', sans-serif;
+        }
+        .organic-brand {
+          font-weight: 800;
+          font-size: 24px;
+          text-decoration: none;
+          color: #1C1C1C;
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          letter-spacing: -0.02em;
+        }
+        .organic-links {
+          display: flex;
+          gap: 48px; /* Widely spaced links */
+          align-items: center;
+        }
+        .organic-link {
+          font-weight: 600;
+          font-size: 16px;
+          text-decoration: none;
+          color: #6B6B6B;
+          transition: color 0.2s;
+        }
+        .organic-link:hover {
+          color: #1C1C1C;
+        }
+        .organic-link.active {
+          color: #1C1C1C;
+        }
+        .organic-logout {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 12px 24px;
+          background-color: #FFFFFF;
+          color: #1C1C1C;
+          border: 1px solid #E5E7EB;
+          border-radius: 9999px; /* Pill-shaped */
+          font-weight: 600;
+          font-size: 15px;
+          cursor: pointer;
+          transition: all 0.2s;
+          box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        }
+        .organic-logout:hover {
+          background-color: #FAFAFA;
+          border-color: #1C1C1C;
+          transform: translateY(-1px);
+        }
+      `}</style>
 
-        <button
-          onClick={toggleTheme}
-          className="pill-button btn-secondary"
-          style={{ padding: '8px 16px', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
-          title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Mode`}
-        >
-          {theme === 'dark' ? <Sun size={18} color="#fbbf24" /> : <Moon size={18} color="#6366f1" />}
-          <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
-        </button>
+      <nav className="organic-nav">
+        <NavLink to="/" className="organic-brand">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#2ECC71" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect>
+            <rect x="9" y="9" width="6" height="6"></rect>
+            <line x1="9" y1="1" x2="9" y2="4"></line>
+            <line x1="15" y1="1" x2="15" y2="4"></line>
+            <line x1="9" y1="20" x2="9" y2="23"></line>
+            <line x1="15" y1="20" x2="15" y2="23"></line>
+            <line x1="20" y1="9" x2="23" y2="9"></line>
+            <line x1="20" y1="14" x2="23" y2="14"></line>
+            <line x1="1" y1="9" x2="4" y2="9"></line>
+            <line x1="1" y1="14" x2="4" y2="14"></line>
+          </svg>
+          PCB AI
+        </NavLink>
+        
+        <div className="organic-links">
+          {user && user.role !== 'ROLE_ADMIN' && (
+            <NavLink 
+              to="/" 
+              className={({ isActive }) => isActive ? "organic-link active" : "organic-link"}
+            >
+              Diagnostics
+            </NavLink>
+          )}
+          
+          {user && user.role === 'ROLE_ADMIN' && (
+            <NavLink 
+              to="/training" 
+              className={({ isActive }) => isActive ? "organic-link active" : "organic-link"}
+            >
+              Knowledge Base
+            </NavLink>
+          )}
 
-        {user && (
-          <button
-            onClick={logout}
-            className="pill-button"
-            style={{ padding: '8px 16px', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', backgroundColor: 'var(--color-bg)', color: 'var(--color-text)', border: '1px solid var(--color-border)' }}
-            title="Logout"
-          >
-            <LogOut size={18} />
-            <span>Logout</span>
-          </button>
-        )}
-      </div>
-    </nav>
+          {user && (
+            <button
+              onClick={logout}
+              className="organic-logout"
+              title="Logout"
+            >
+              <LogOut size={18} color="#6B6B6B" />
+              <span>{user.username}</span>
+            </button>
+          )}
+        </div>
+      </nav>
+    </>
   );
 }

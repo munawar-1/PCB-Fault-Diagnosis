@@ -82,109 +82,197 @@ export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDe
   });
 
   return (
-    <div className="page-container">
-      <div className="action-bar">
-        <h1>Knowledge Base</h1>
-      </div>
-
-      <div className="minimal-grid">
-        {/* Section A */}
-        <div>
-          <h2 style={{ fontSize: '24px' }}>Add Blueprint</h2>
-          <p style={{ color: 'var(--text-secondary)', marginBottom: '32px' }}>Create a new context to silo machine data.</p>
-          
-          <form onSubmit={handleCreate} className="flex-col">
-            <input 
-              type="text" 
-              className="pill-input" 
-              value={newName}
-              onChange={e => setNewName(e.target.value)}
-              placeholder="Blueprint Name" 
-            />
-            <button type="submit" className="pill-button btn-secondary" style={{ alignSelf: 'flex-start' }}>
-              Create Blueprint
-            </button>
-          </form>
+    <>
+      <style>{`
+        body { background-color: #F4EBE1 !important; margin: 0; font-family: 'Inter', sans-serif; }
+        .kb-card {
+          background-color: #FFFFFF;
+          border-radius: 24px;
+          padding: 40px;
+          box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05);
+          display: flex;
+          flex-direction: column;
+        }
+        .kb-title {
+          font-family: 'Poppins', 'Inter', sans-serif;
+          font-size: 24px;
+          font-weight: 800;
+          color: #1C1C1C;
+          margin-bottom: 16px;
+        }
+        .kb-desc {
+          font-size: 16px;
+          color: #6B6B6B;
+          margin-bottom: 32px;
+          line-height: 1.6;
+        }
+        .kb-input {
+          width: 100%;
+          padding: 16px 24px;
+          border-radius: 9999px;
+          border: 1px solid #E5E7EB;
+          background-color: #F9F9F9;
+          font-size: 15px;
+          outline: none;
+          color: #1C1C1C;
+          transition: border-color 0.2s;
+        }
+        .kb-input:focus {
+          border-color: #2ECC71;
+          background-color: #FFFFFF;
+        }
+        .kb-btn-primary {
+          width: 100%;
+          padding: 16px 24px;
+          background-color: #2ECC71;
+          color: #FFFFFF;
+          border: none;
+          border-radius: 9999px;
+          font-size: 16px;
+          font-weight: 600;
+          cursor: pointer;
+          transition: transform 0.2s, background-color 0.2s;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        .kb-btn-primary:hover:not(:disabled) {
+          transform: translateY(-1px);
+          background-color: #27AE60;
+        }
+      `}</style>
+      
+      <div className="page-container" style={{ padding: '40px 64px' }}>
+        <div style={{ marginBottom: '48px' }}>
+          <h1 style={{ fontFamily: 'Poppins, sans-serif', fontSize: '48px', fontWeight: '800', color: '#1C1C1C', margin: 0, letterSpacing: '-0.02em' }}>Knowledge Base</h1>
+          <p style={{ color: '#6B6B6B', fontSize: '18px', marginTop: '12px' }}>Manage PCB Blueprints and train the AI with historical data.</p>
         </div>
 
-        {/* Section B */}
-        <div>
-          <h2 style={{ fontSize: '24px' }}>Bulk Upload</h2>
-          <p style={{ color: 'var(--text-secondary)', marginBottom: '24px' }}>Train the vector database using historical CSV data for an existing blueprint.</p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '32px', marginBottom: '64px' }}>
           
-          <select
-            className="pill-select"
-            style={{ width: '100%', marginBottom: '20px' }}
-            value={selectedDesignId}
-            onChange={e => setSelectedDesignId(e.target.value)}
-          >
-            <option value="">Select Target PCB Blueprint...</option>
-            {designs.map(d => (
-              <option key={d.id} value={d.id}>{d.name}</option>
-            ))}
-          </select>
-
-          <div 
-            {...getRootProps()} 
-            className={`massive-dropzone ${isDragActive ? 'active' : ''}`}
-            style={{ opacity: !selectedDesignId ? 0.5 : 1, cursor: !selectedDesignId ? 'not-allowed' : 'pointer' }}
-          >
-            <input {...getInputProps()} disabled={!selectedDesignId} />
-            {isHistoryUploading ? (
-              <h3>Processing...</h3>
-            ) : !selectedDesignId ? (
-              <h3>Select a Blueprint Above First</h3>
-            ) : (
-              <h3>Drag & Drop Machine Logs</h3>
-            )}
-            <p style={{ color: 'var(--text-secondary)' }}>
-              {!selectedDesignId ? "Choose an existing PCB blueprint from the dropdown to start training" : "or click to browse CSV files"}
+          {/* Card 1: Add New Blueprint */}
+          <div className="kb-card">
+            <h2 className="kb-title">1. Register PCB Design</h2>
+            <p className="kb-desc">
+              Create a new profile for a PCB model before uploading its repair history. This keeps the AI's recommendations accurate and separate.
             </p>
+            
+            <form onSubmit={handleCreate} style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginTop: 'auto' }}>
+              <input 
+                type="text" 
+                className="kb-input" 
+                value={newName}
+                onChange={e => setNewName(e.target.value)}
+                placeholder="Blueprint Name" 
+              />
+              <button type="submit" className="kb-btn-primary">
+                Create Blueprint
+              </button>
+            </form>
           </div>
-          
-          {historyResult && (
-            <div style={{ marginTop: '24px', fontWeight: '600', padding: '16px', borderRadius: '12px', backgroundColor: historyResult.startsWith('Success') ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)', border: `1px solid ${historyResult.startsWith('Success') ? '#10b981' : '#ef4444'}`, color: historyResult.startsWith('Success') ? '#34d399' : '#f87171' }}>
-              {historyResult}
-            </div>
-          )}
-        </div>
-      </div>
 
-      {/* Section C (Admin) */}
-      <div className="minimal-section" style={{ marginTop: '32px' }}>
-        <h2 style={{ fontSize: '24px', marginBottom: '16px' }}>Manage Blueprints (Admin)</h2>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          {designs.map(d => (
-            <div key={d.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 24px', backgroundColor: 'var(--bg-card)', borderRadius: '12px', border: '1px solid var(--border-color)' }}>
-              <span style={{ fontSize: '18px', fontWeight: '600', color: 'var(--text-primary)' }}>{d.name}</span>
-              <div style={{ display: 'flex', gap: '8px' }}>
-                <button
-                  onClick={() => {
-                    setSelectedDesignId(d.id);
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  className="pill-button btn-secondary"
-                  style={{ padding: '8px 16px', fontSize: '14px' }}
-                >
-                  <FileUp size={16} style={{ marginRight: '6px' }} />
-                  Select for Upload
-                </button>
-                <button 
-                  onClick={() => handleDeleteDesign(d.id)}
-                  className="pill-button btn-secondary"
-                  style={{ padding: '8px 16px', fontSize: '14px', color: '#f87171', border: '1px solid #7f1d1d', backgroundColor: 'rgba(127, 29, 29, 0.2)' }}
-                >
-                  <Trash2 size={16} style={{ marginRight: '6px' }} />
-                  Delete
-                </button>
+          {/* Card 2: Bulk AI Training Upload */}
+          <div className="kb-card">
+            <h2 className="kb-title">2. Upload Historical Data</h2>
+            <p className="kb-desc">
+              Upload a CSV file containing resolved error logs. The AI will learn from these past fixes to recommend solutions for future faulty boards.
+            </p>
+            
+            <div style={{ marginTop: 'auto' }}>
+              <select
+                className="kb-input"
+                style={{ marginBottom: '24px', appearance: 'none', cursor: 'pointer' }}
+                value={selectedDesignId}
+                onChange={e => setSelectedDesignId(e.target.value)}
+              >
+                <option value="">Select Target PCB Blueprint...</option>
+                {designs.map(d => (
+                  <option key={d.id} value={d.id}>{d.name}</option>
+                ))}
+              </select>
+
+              <div 
+                {...getRootProps()} 
+                style={{
+                  border: !selectedDesignId ? '2px dashed #D1D5DB' : `2px dashed ${isDragActive ? '#2ECC71' : '#E5E7EB'}`,
+                  borderRadius: '20px',
+                  padding: '40px 24px',
+                  textAlign: 'center',
+                  backgroundColor: !selectedDesignId ? '#F8F6F3' : (isDragActive ? '#F0FDF4' : '#FAFAFA'),
+                  cursor: !selectedDesignId ? 'not-allowed' : 'pointer',
+                  transition: 'all 0.2s ease',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '12px'
+                }}
+              >
+                <input {...getInputProps()} disabled={!selectedDesignId} />
+                
+                {!selectedDesignId ? (
+                  <>
+                    <div style={{ padding: '12px', borderRadius: '50%', backgroundColor: '#E5E7EB', display: 'inline-flex' }}>
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                      </svg>
+                    </div>
+                    <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#1C1C1C', margin: 0 }}>Select a Blueprint Above First</h3>
+                    <p style={{ fontSize: '14px', color: '#6B6B6B', margin: 0 }}>Choose an existing PCB blueprint from the dropdown to start training.</p>
+                  </>
+                ) : isHistoryUploading ? (
+                  <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#1C1C1C', margin: 0 }}>Processing...</h3>
+                ) : (
+                  <>
+                    <FileUp size={32} color={isDragActive ? '#2ECC71' : '#6B6B6B'} />
+                    <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#1C1C1C', margin: 0 }}>Drag & Drop Machine Logs</h3>
+                    <p style={{ fontSize: '14px', color: '#6B6B6B', margin: 0 }}>or click to browse CSV files</p>
+                  </>
+                )}
               </div>
+              
+              {historyResult && (
+                <div style={{ marginTop: '24px', fontWeight: '600', padding: '16px', borderRadius: '16px', backgroundColor: historyResult.startsWith('Success') ? '#ECFDF5' : '#FEF2F2', border: `1px solid ${historyResult.startsWith('Success') ? '#10B981' : '#EF4444'}`, color: historyResult.startsWith('Success') ? '#059669' : '#DC2626' }}>
+                  {historyResult}
+                </div>
+              )}
             </div>
-          ))}
-          {designs.length === 0 && (
-            <p style={{ color: 'var(--text-secondary)' }}>No PCB Blueprints exist.</p>
-          )}
+          </div>
+        </div>
+
+        {/* Section C (Admin) */}
+        <div style={{ marginTop: '48px' }}>
+          <h2 style={{ fontSize: '24px', fontWeight: '700', color: '#1C1C1C', marginBottom: '24px', fontFamily: 'Poppins, sans-serif' }}>Manage Blueprints (Admin)</h2>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            {designs.map(d => (
+              <div key={d.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '24px', backgroundColor: '#FFFFFF', borderRadius: '24px', boxShadow: '0 4px 20px rgba(0,0,0,0.02)' }}>
+                <span style={{ fontSize: '18px', fontWeight: '600', color: '#1C1C1C' }}>{d.name}</span>
+                <div style={{ display: 'flex', gap: '12px' }}>
+                  <button
+                    onClick={() => {
+                      setSelectedDesignId(d.id);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    style={{ padding: '12px 20px', borderRadius: '9999px', backgroundColor: '#F9F9F9', border: '1px solid #E5E7EB', color: '#1C1C1C', fontWeight: '600', fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}
+                  >
+                    <FileUp size={16} /> Select
+                  </button>
+                  <button 
+                    onClick={() => handleDeleteDesign(d.id)}
+                    style={{ padding: '12px 20px', borderRadius: '9999px', backgroundColor: '#FEF2F2', border: '1px solid #FECACA', color: '#DC2626', fontWeight: '600', fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}
+                  >
+                    <Trash2 size={16} /> Delete
+                  </button>
+                </div>
+              </div>
+            ))}
+            {designs.length === 0 && (
+              <p style={{ color: '#6B6B6B' }}>No PCB Blueprints exist.</p>
+            )}
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }

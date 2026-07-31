@@ -26,7 +26,7 @@ const Login = () => {
   return (
     <>
       <style>{`
-        body { margin: 0; min-height: 100vh; background-color: #0A0A0A; font-family: 'Inter', sans-serif; }
+        body { margin: 0; min-height: 100vh; background-color: #F4EBE1; font-family: 'Inter', sans-serif; }
         
         .login-wrapper {
           position: relative;
@@ -38,42 +38,33 @@ const Login = () => {
           padding: 24px;
         }
 
-        .engineering-grid {
-          position: absolute;
-          inset: 0;
-          opacity: 0.05;
-          background-image: linear-gradient(#ffffff 1px, transparent 1px), linear-gradient(90deg, #ffffff 1px, transparent 1px);
-          background-size: 32px 32px;
-          z-index: 0;
-          pointer-events: none;
-        }
-
         .login-card {
           position: relative;
           z-index: 1;
           width: 100%;
           max-width: 420px;
           background: #FFFFFF;
-          border-radius: 16px;
+          border-radius: 32px;
           padding: 48px 40px;
-          box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(255, 255, 255, 0.05) inset;
+          box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05);
         }
 
         .input-field {
           width: 100%;
-          padding: 14px 16px;
+          padding: 16px 24px;
           border: 1px solid #E5E7EB;
-          border-radius: 8px;
+          border-radius: 9999px;
+          background-color: #F9F9F9;
           font-size: 15px;
           font-family: inherit;
-          color: #111111;
+          color: #1C1C1C;
           outline: none;
           transition: border-color 0.2s, box-shadow 0.2s;
         }
 
         .input-field:focus {
-          border-color: #111111;
-          box-shadow: 0 0 0 2px rgba(17, 17, 17, 0.1);
+          border-color: #2ECC71;
+          background-color: #FFFFFF;
         }
 
         .input-field::placeholder {
@@ -82,12 +73,12 @@ const Login = () => {
 
         .submit-btn {
           width: 100%;
-          padding: 14px 24px;
-          background: #111111;
+          padding: 16px 24px;
+          background: #2ECC71;
           color: #FFFFFF;
           border: none;
-          border-radius: 8px;
-          font-size: 15px;
+          border-radius: 9999px;
+          font-size: 16px;
           font-weight: 600;
           cursor: pointer;
           transition: background-color 0.2s, transform 0.1s;
@@ -98,7 +89,7 @@ const Login = () => {
         }
 
         .submit-btn:hover:not(:disabled) {
-          background: #000000;
+          background: #27AE60;
           transform: translateY(-1px);
         }
 
@@ -116,13 +107,12 @@ const Login = () => {
           font-weight: 600;
           letter-spacing: 0.08em;
           text-transform: uppercase;
-          color: rgba(255, 255, 255, 0.3);
+          color: #6B6B6B;
           z-index: 1;
         }
       `}</style>
       
       <div className="login-wrapper">
-        <div className="engineering-grid" />
         
         <div className="login-card">
           <div style={{ textAlign: 'center', marginBottom: '32px' }}>

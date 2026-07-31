@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, ArrowRight, Upload, FileText, X, File, FileUp, Trash2 } from 'lucide-react';
+import { Search, ArrowRight, CloudUpload, FileText, CheckCircle2 } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
 import { fetchWithAuth } from '../utils/api';
 
@@ -10,7 +10,6 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
 
   // Batch processing state
   const [isBatchProcessing, setIsBatchProcessing] = useState(false);
-  const [selectedBatchFile, setSelectedBatchFile] = useState(null);
   const [batchJobId, setBatchJobId] = useState(null);
   const [pastJobs, setPastJobs] = useState([]);
 
@@ -26,7 +25,6 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
   }, [fetchPastJobs]);
 
   useEffect(() => {
-    setSelectedBatchFile(null);
     setBatchJobId(null);
   }, [selectedDesignId]);
 
@@ -54,289 +52,375 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
       });
   };
 
-    const [activeTab, setActiveTab] = useState('quick'); // 'quick' or 'batch'
+  const onDrop = useCallback(acceptedFiles => {
+    if (acceptedFiles.length === 0 || !selectedDesignId) return;
 
-    const onDrop = useCallback(acceptedFiles => {
-      if (acceptedFiles.length > 0) {
-        setSelectedBatchFile(acceptedFiles[0]);
-      }
-    }, []);
+    const file = acceptedFiles[0];
+    setIsBatchProcessing(true);
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('pcbDesignId', selectedDesignId);
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
-      onDrop,
-      accept: { 'text/csv': ['.csv'], 'application/vnd.ms-excel': ['.csv'] },
-      multiple: false,
-      disabled: !selectedDesignId || isBatchProcessing
-    });
-
-    const handleProcessBatch = () => {
-      if (!selectedBatchFile || !selectedDesignId) return;
-
-      setIsBatchProcessing(true);
-      const formData = new FormData();
-      formData.append('file', selectedBatchFile);
-      formData.append('pcbDesignId', selectedDesignId);
-
-      fetchWithAuth('http://localhost:8080/api/v1/ai/batch-recommendations', {
-        method: 'POST',
-        body: formData,
+    fetchWithAuth('http://localhost:8080/api/v1/ai/batch-recommendations', {
+      method: 'POST',
+      body: formData,
+    })
+      .then(res => {
+        if (!res.ok) throw new Error("Batch processing failed");
+        return res.json();
       })
-        .then(res => {
-          if (!res.ok) throw new Error("Batch processing failed");
-          return res.json();
-        })
-        .then(data => {
-          if (data.jobId) {
-            setBatchJobId(data.jobId);
-            fetchPastJobs();
-          } else {
-            alert("Failed to create batch job.");
-          }
-          setSelectedBatchFile(null); // Clear selected file after success
-        })
-        .catch(err => {
-          console.error(err);
-          alert("Failed to process batch CSV.");
-        })
-        .finally(() => {
-          setIsBatchProcessing(false);
-        });
-    };
+      .then(data => {
+        if (data.jobId) {
+          setBatchJobId(data.jobId);
+          fetchPastJobs();
+        } else {
+          alert("Failed to create batch job.");
+        }
+      })
+      .catch(err => {
+        console.error(err);
+        alert("Failed to process batch CSV.");
+      })
+      .finally(() => {
+        setIsBatchProcessing(false);
+      });
+  }, [selectedDesignId, fetchPastJobs]);
 
-    return (
-      <div className="page-container">
-        <div className="action-bar">
-          <h1>Diagnostics Hub</h1>
-          <select
-            className="pill-select"
-            value={selectedDesignId}
-            onChange={e => setSelectedDesignId(e.target.value)}
-          >
-            <option value="">Select PCB Blueprint</option>
-            {designs.map(d => (
-              <option key={d.id} value={d.id}>{d.name}</option>
-            ))}
-          </select>
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
+    accept: { 'text/csv': ['.csv'], 'application/vnd.ms-excel': ['.csv'] },
+    multiple: false,
+    disabled: !selectedDesignId || isBatchProcessing
+  });
+
+  return (
+    <>
+      <style>{`
+        body { 
+          background-color: #F4EBE1 !important; 
+          margin: 0; 
+        }
+        /* Hide old navbar border for a seamless hero section */
+        .navbar {
+          background-color: transparent !important;
+          border-bottom: none !important;
+        }
+        .bento-dashboard {
+          font-family: 'Inter', sans-serif;
+          min-height: 100vh;
+          display: flex;
+          flex-direction: column;
+        }
+        .bento-hero {
+          background-color: #F4EBE1;
+          padding: 60px 24px 160px 24px;
+          text-align: center;
+        }
+        .bento-hero h1 {
+          font-family: 'Poppins', sans-serif;
+          font-size: 72px;
+          font-weight: 800;
+          color: #1C1C1C;
+          line-height: 1.1;
+          margin: 0 0 32px 0;
+          letter-spacing: -0.03em;
+        }
+        .bento-content {
+          background-color: #FFFFFF;
+          flex: 1;
+          border-top-left-radius: 64px;
+          border-top-right-radius: 64px;
+          padding: 0 40px 80px 40px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+        }
+        .bento-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+          gap: 32px;
+          width: 100%;
+          max-width: 1200px;
+          margin-top: -80px; /* Pull cards up into the beige area */
+        }
+        .bento-card {
+          background: #FFFFFF;
+          border-radius: 32px;
+          padding: 40px;
+          box-shadow: 0 20px 60px rgba(0,0,0,0.06);
+          display: flex;
+          flex-direction: column;
+        }
+        .bento-btn-primary {
+          background-color: #2ECC71;
+          color: #FFFFFF;
+          border: none;
+          border-radius: 9999px;
+          padding: 16px 36px;
+          font-size: 18px;
+          font-weight: 600;
+          cursor: pointer;
+          transition: transform 0.2s, background-color 0.2s;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 12px;
+        }
+        .bento-btn-primary:hover:not(:disabled) {
+          transform: scale(0.98);
+          background-color: #27AE60;
+        }
+        .bento-btn-primary:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+        }
+        .bento-btn-outline {
+          background-color: transparent;
+          color: #1C1C1C;
+          border: 1.5px solid #E5E7EB;
+          border-radius: 9999px;
+          padding: 12px 24px;
+          font-size: 15px;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.2s;
+        }
+        .bento-btn-outline:hover {
+          border-color: #1C1C1C;
+        }
+        .bento-input {
+          width: 100%;
+          padding: 16px 24px;
+          border-radius: 9999px;
+          border: 1px solid #E5E7EB;
+          font-size: 16px;
+          outline: none;
+          color: #1C1C1C;
+          transition: border-color 0.2s;
+        }
+        .bento-input:focus {
+          border-color: #2ECC71;
+        }
+        .bento-card-title {
+          font-size: 26px;
+          font-weight: 700;
+          color: #1C1C1C;
+          margin: 0 0 12px 0;
+          font-family: 'Poppins', sans-serif;
+          letter-spacing: -0.01em;
+        }
+        .bento-card-desc {
+          font-size: 16px;
+          color: #6B6B6B;
+          line-height: 1.5;
+          margin: 0 0 32px 0;
+        }
+        .search-form {
+          display: flex;
+          gap: 12px;
+          margin-top: auto;
+        }
+        .submit-arrow {
+          background-color: #2ECC71;
+          border: none;
+          border-radius: 50%;
+          width: 52px;
+          height: 52px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: white;
+          cursor: pointer;
+          flex-shrink: 0;
+          transition: transform 0.2s;
+        }
+        .submit-arrow:hover {
+          transform: scale(0.95);
+        }
+        .bento-dropzone {
+          border: 2px dashed #E5E7EB;
+          border-radius: 24px;
+          padding: 40px 24px;
+          text-align: center;
+          background-color: #FAFAFA;
+          cursor: pointer;
+          transition: all 0.2s;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 12px;
+          margin-top: auto;
+        }
+        .bento-dropzone:hover {
+          background-color: #F4EBE1;
+          border-color: #2ECC71;
+        }
+      `}</style>
+
+      <div className="bento-dashboard">
+        {/* Hero Section */}
+        <div className="bento-hero">
+          <h1>Intelligent PCB<br/>Diagnostics.</h1>
+          <button className="bento-btn-primary" onClick={() => document.getElementById('quick-scan').focus()}>
+            Start Quick Scan <ArrowRight size={20} />
+          </button>
         </div>
 
-        {/* Segmented Tab Control */}
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '40px' }}>
-          <div style={{ 
-            display: 'inline-flex', 
-            border: '1px solid var(--border-color)', 
-            borderRadius: '9999px',
-            padding: '4px',
-            position: 'relative',
-            backgroundColor: 'var(--bg-card)'
-          }}>
-            <div style={{
-              position: 'absolute',
-              top: '4px',
-              bottom: '4px',
-              left: activeTab === 'quick' ? '4px' : 'calc(50% + 2px)',
-              width: 'calc(50% - 6px)',
-              backgroundColor: '#111111',
-              borderRadius: '9999px',
-              transition: 'left 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-              zIndex: 0
-            }} />
-            <button
-              onClick={() => setActiveTab('quick')}
-              style={{
-                padding: '12px 24px',
-                borderRadius: '9999px',
-                border: 'none',
-                background: 'transparent',
-                color: activeTab === 'quick' ? '#ffffff' : 'var(--text-secondary)',
-                fontWeight: '600',
-                fontSize: '15px',
-                cursor: 'pointer',
-                transition: 'color 0.3s ease',
-                position: 'relative',
-                zIndex: 1,
-                width: '180px'
-              }}
-            >
-              Quick Diagnosis
-            </button>
-            <button
-              onClick={() => setActiveTab('batch')}
-              style={{
-                padding: '12px 24px',
-                borderRadius: '9999px',
-                border: 'none',
-                background: 'transparent',
-                color: activeTab === 'batch' ? '#ffffff' : 'var(--text-secondary)',
-                fontWeight: '600',
-                fontSize: '15px',
-                cursor: 'pointer',
-                transition: 'color 0.3s ease',
-                position: 'relative',
-                zIndex: 1,
-                width: '180px'
-              }}
-            >
-              Batch Diagnosis
-            </button>
-          </div>
-        </div>
+        {/* Main Content Area */}
+        <div className="bento-content">
+          <div className="bento-grid">
+            
+            {/* Card 1: Quick Diagnosis */}
+            <div className="bento-card">
+              <h2 className="bento-card-title">Quick Diagnosis</h2>
+              <p className="bento-card-desc">Instantly identify specific PCB issues by entering an exact error code or symptom description.</p>
+              
+              <form onSubmit={handleSingleSearch} className="search-form">
+                <input
+                  id="quick-scan"
+                  type="text"
+                  className="bento-input"
+                  value={errorCodeQuery}
+                  onChange={e => setErrorCodeQuery(e.target.value)}
+                  placeholder="Enter error code..."
+                />
+                <button type="submit" className="submit-arrow" title="Analyze">
+                  <Search size={20} />
+                </button>
+              </form>
+            </div>
 
-        {activeTab === 'quick' && (
-          <div className="minimal-section">
-            <h2 style={{ fontSize: '24px', marginBottom: '16px' }}>Quick Diagnosis</h2>
-            <p style={{ color: 'var(--text-secondary)', marginBottom: '24px' }}>Instantly diagnose a single PCB issue by entering its error code or symptom.</p>
-            <form onSubmit={handleSingleSearch} className="flex-row">
-              <input
-                type="text"
-                className="pill-input"
-                style={{ flex: 1, fontSize: '24px', padding: '24px 32px' }}
-                value={errorCodeQuery}
-                onChange={e => setErrorCodeQuery(e.target.value)}
-                placeholder="Search Error Code or Symptom..."
-              />
-              <button type="submit" className="pill-button btn-primary" style={{ padding: '24px 48px', fontSize: '24px' }}>
-                Analyze <ArrowRight />
-              </button>
-            </form>
-          </div>
-        )}
-
-        {activeTab === 'batch' && (
-          <div className="minimal-section">
-            <h2 style={{ fontSize: '24px', marginBottom: '16px' }}>Batch Diagnosis (CSV)</h2>
-            <p style={{ color: 'var(--text-secondary)', marginBottom: '24px' }}>Upload a CSV file containing logs of faulty PCBs to generate repair suggestions for all of them at once.</p>
-
-            {!selectedDesignId ? (
-              <div style={{ padding: '48px', border: '2px dashed var(--border-color)', borderRadius: '16px', textAlign: 'center', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}>
-                Please select a PCB Blueprint first to enable batch uploading.
+            {/* Card 2: Batch Processing */}
+            <div className="bento-card">
+              <h2 className="bento-card-title">Batch Processing</h2>
+              <p className="bento-card-desc">Upload a CSV file of machine logs to generate repair suggestions for multiple faulty boards at once.</p>
+              
+              <div 
+                {...getRootProps()} 
+                className="bento-dropzone"
+                style={{ 
+                  opacity: !selectedDesignId ? 0.5 : 1, 
+                  cursor: !selectedDesignId || isBatchProcessing ? 'not-allowed' : 'pointer' 
+                }}
+              >
+                <input {...getInputProps()} />
+                
+                {isBatchProcessing ? (
+                  <>
+                    <div style={{ color: '#2ECC71', marginBottom: '8px' }}>
+                      <svg className="animate-spin" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <line x1="12" y1="2" x2="12" y2="6"></line>
+                        <line x1="12" y1="18" x2="12" y2="22"></line>
+                        <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                        <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                        <line x1="2" y1="12" x2="6" y2="12"></line>
+                        <line x1="18" y1="12" x2="22" y2="12"></line>
+                        <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                        <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                      </svg>
+                    </div>
+                    <span style={{ fontSize: '15px', fontWeight: '600', color: '#1C1C1C' }}>Processing Batch...</span>
+                  </>
+                ) : batchJobId ? (
+                  <>
+                    <CheckCircle2 size={32} color="#2ECC71" />
+                    <span style={{ fontSize: '15px', fontWeight: '600', color: '#1C1C1C' }}>Batch Complete!</span>
+                    <button 
+                      onClick={(e) => { e.stopPropagation(); navigate(`/reports/master?jobId=${batchJobId}`); }} 
+                      className="bento-btn-primary" 
+                      style={{ padding: '8px 16px', fontSize: '14px', marginTop: '12px' }}
+                    >
+                      View Report
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <CloudUpload size={32} color={!selectedDesignId ? '#9CA3AF' : '#2ECC71'} />
+                    <span style={{ fontSize: '15px', fontWeight: '600', color: '#1C1C1C' }}>
+                      {!selectedDesignId ? 'Select Blueprint First' : 'Drop CSV file here'}
+                    </span>
+                  </>
+                )}
               </div>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-                <div
-                  {...getRootProps()}
-                  style={{
-                    border: `2px dashed ${isDragActive ? 'var(--text-primary)' : 'var(--border-color)'}`,
-                    borderRadius: '16px',
-                    padding: '48px',
-                    textAlign: 'center',
-                    backgroundColor: isDragActive ? 'var(--bg-card-hover)' : 'var(--bg-card)',
-                    cursor: isBatchProcessing ? 'not-allowed' : 'pointer',
-                    transition: 'all 0.2s ease',
-                    opacity: isBatchProcessing ? 0.6 : 1
-                  }}
+            </div>
+
+            {/* Card 3: AI Knowledge Base */}
+            <div className="bento-card">
+              <h2 className="bento-card-title">Active Blueprint</h2>
+              <p className="bento-card-desc">The AI is currently referencing this specific PCB blueprint for all diagnostic operations.</p>
+              
+              <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                <select
+                  className="bento-input"
+                  style={{ backgroundColor: '#FAFAFA', fontWeight: '600' }}
+                  value={selectedDesignId}
+                  onChange={e => setSelectedDesignId(e.target.value)}
                 >
-                  <input {...getInputProps()} />
-                  <FileUp size={48} color={isDragActive ? 'var(--text-primary)' : 'var(--text-secondary)'} style={{ marginBottom: '16px', margin: '0 auto' }} />
-                  {isDragActive ? (
-                    <p style={{ fontSize: '18px', fontWeight: '500', margin: 0, color: 'var(--text-primary)' }}>Drop the CSV file here...</p>
-                  ) : (
-                    <div>
-                      <p style={{ fontSize: '18px', fontWeight: '500', margin: '0 0 8px 0', color: 'var(--text-primary)' }}>Drag & drop your CSV file here</p>
-                      <p style={{ fontSize: '14px', color: 'var(--text-secondary)', margin: 0 }}>or click to browse from your computer</p>
-                    </div>
-                  )}
-                </div>
-
-                {selectedBatchFile && (
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 24px', backgroundColor: 'var(--bg-card)', borderRadius: '12px', border: '1px solid var(--border-color)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                      <File size={24} color="var(--text-secondary)" />
-                      <div>
-                        <div style={{ fontWeight: '600', color: 'var(--text-primary)' }}>{selectedBatchFile.name}</div>
-                        <div style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>{(selectedBatchFile.size / 1024).toFixed(1)} KB</div>
-                      </div>
-                    </div>
-
-                    <div style={{ display: 'flex', gap: '12px' }}>
-                      <button
-                        onClick={() => setSelectedBatchFile(null)}
-                        className="pill-button btn-secondary"
-                        disabled={isBatchProcessing}
-                        style={{ padding: '12px 24px' }}
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        onClick={handleProcessBatch}
-                        className="pill-button btn-primary"
-                        disabled={isBatchProcessing}
-                        style={{ padding: '12px 32px' }}
-                      >
-                        {isBatchProcessing ? "Processing..." : "Hit Batch Processing"}
-                      </button>
-                    </div>
+                  <option value="">Choose a PCB Blueprint...</option>
+                  {designs.map(d => (
+                    <option key={d.id} value={d.id}>{d.name}</option>
+                  ))}
+                </select>
+                
+                {selectedDesignId && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 16px', backgroundColor: '#ECFDF5', borderRadius: '12px', color: '#059669', fontSize: '14px', fontWeight: '500' }}>
+                    <CheckCircle2 size={18} /> Model Context Locked
                   </div>
                 )}
               </div>
-            )}
+            </div>
 
-            {batchJobId && (
-              <div style={{ marginTop: '24px', padding: '24px', backgroundColor: '#064e3b', borderRadius: '12px', border: '1px solid #059669', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div>
-                  <h3 style={{ margin: '0 0 8px 0', color: '#6ee7b7' }}>Batch Processing Complete!</h3>
-                  <p style={{ margin: 0, color: '#a7f3d0' }}>Your batch diagnosis report is ready to view.</p>
-                </div>
-                <button 
-                  className="pill-button btn-primary"
-                  onClick={() => navigate(`/reports/master?jobId=${batchJobId}`)}
-                  style={{ backgroundColor: '#10b981', color: '#064e3b', border: 'none', padding: '12px 24px', fontWeight: 'bold' }}
-                >
-                  View Master Report <ArrowRight size={18} style={{ marginLeft: '8px' }} />
-                </button>
+          </div>
+
+          {/* Past Reports Area */}
+          <div style={{ width: '100%', maxWidth: '1200px', marginTop: '80px' }}>
+            <h2 style={{ fontSize: '24px', fontWeight: '700', color: '#1C1C1C', marginBottom: '24px', fontFamily: 'Poppins, sans-serif' }}>Recent Batch Reports</h2>
+            {pastJobs.length === 0 ? (
+              <p style={{ color: '#6B6B6B' }}>No historical batch reports found.</p>
+            ) : (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '24px' }}>
+                {pastJobs.map((job, index) => {
+                  const batchNum = pastJobs.length - index;
+                  return (
+                    <div key={job.jobId} style={{ background: '#FAFAFA', border: '1px solid #E5E7EB', borderRadius: '24px', padding: '24px', display: 'flex', flexDirection: 'column' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                        <span style={{ fontWeight: '700', color: '#1C1C1C', fontSize: '18px' }}>Batch #{batchNum}</span>
+                        <span style={{ fontSize: '12px', color: '#6B6B6B', backgroundColor: '#E5E7EB', padding: '4px 8px', borderRadius: '9999px' }}>
+                          {new Date(job.timestamp).toLocaleDateString()}
+                        </span>
+                      </div>
+                      
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '24px', fontSize: '14px' }}>
+                        <div style={{ display: 'flex', flexDirection: 'column' }}>
+                          <span style={{ color: '#6B6B6B' }}>Total</span>
+                          <span style={{ fontWeight: '600', color: '#1C1C1C' }}>{job.totalBoards}</span>
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column' }}>
+                          <span style={{ color: '#6B6B6B' }}>Healthy</span>
+                          <span style={{ fontWeight: '600', color: '#2ECC71' }}>{job.healthyBoards}</span>
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column' }}>
+                          <span style={{ color: '#6B6B6B' }}>Faulty</span>
+                          <span style={{ fontWeight: '600', color: '#EF4444' }}>{job.faultyBoards}</span>
+                        </div>
+                      </div>
+
+                      <button
+                        className="bento-btn-outline"
+                        onClick={() => navigate(`/reports/master?jobId=${job.jobId}&batchNum=${batchNum}`)}
+                        style={{ marginTop: 'auto', width: '100%' }}
+                      >
+                        View Full Report
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
             )}
-
-            <div style={{ marginTop: '48px', paddingTop: '32px', borderTop: '1px solid var(--border-color)' }}>
-              <h2 style={{ fontSize: '20px', marginBottom: '16px' }}>Previously Uploaded Reports</h2>
-              {pastJobs.length === 0 ? (
-                <p style={{ color: 'var(--text-secondary)' }}>No past diagnostic reports found.</p>
-              ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                  {pastJobs.map((job, index) => {
-                    const batchNum = pastJobs.length - index;
-                    return (
-                      <div 
-                        key={job.jobId} 
-                        style={{
-                          display: 'flex',
-                          justify: 'space-between',
-                          alignItems: 'center',
-                          padding: '20px 24px',
-                          backgroundColor: 'var(--bg-card)',
-                          border: '1px solid var(--border-color)',
-                          borderRadius: '12px'
-                        }}
-                      >
-                        <div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                            <FileText size={20} color="var(--text-secondary)" />
-                            <span style={{ fontWeight: '700', fontSize: '18px', color: 'var(--text-primary)' }}>Batch #{batchNum}</span>
-                            <span style={{ fontSize: '13px', color: 'var(--text-secondary)', backgroundColor: 'var(--border-color)', padding: '2px 8px', borderRadius: '4px' }}>
-                              {new Date(job.timestamp).toLocaleString()}
-                            </span>
-                          </div>
-                          <div style={{ display: 'flex', gap: '16px', marginTop: '8px', fontSize: '14px' }}>
-                            <span style={{ color: 'var(--text-secondary)' }}>Total Boards: <strong style={{ color: 'var(--text-primary)' }}>{job.totalBoards}</strong></span>
-                            <span style={{ color: '#34d399' }}>Healthy: <strong>{job.healthyBoards}</strong></span>
-                            <span style={{ color: '#f87171' }}>Faulty: <strong>{job.faultyBoards}</strong></span>
-                          </div>
-                        </div>
-
-                        <button
-                          className="pill-button btn-secondary"
-                          onClick={() => navigate(`/reports/master?jobId=${job.jobId}&batchNum=${batchNum}`)}
-                          style={{ padding: '10px 20px', display: 'flex', alignItems: 'center', gap: '8px' }}
-                        >
-                          View Report <ArrowRight size={16} />
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
           </div>
-        )}
+        </div>
       </div>
-    );
-  }
+    </>
+  );
+}
