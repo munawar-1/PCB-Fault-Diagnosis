@@ -95,12 +95,20 @@ export default function Navbar() {
           )}
           
           {user && user.role === 'ROLE_ADMIN' && (
-            <NavLink 
-              to="/training" 
-              className={({ isActive }) => isActive ? "organic-link active" : "organic-link"}
-            >
-              Knowledge Base
-            </NavLink>
+            <>
+              <NavLink 
+                to="/training" 
+                className={({ isActive }) => isActive ? "organic-link active" : "organic-link"}
+              >
+                Knowledge Base
+              </NavLink>
+              <NavLink 
+                to="/mapper" 
+                className={({ isActive }) => isActive ? "organic-link active" : "organic-link"}
+              >
+                Interactive Mapper
+              </NavLink>
+            </>
           )}
 
           {user && (

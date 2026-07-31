@@ -1,0 +1,11 @@
+{
+  "boardId" : "INTEL-MB-V2-011",
+  "status" : null,
+  "errors" : [ {
+    "testPoint" : "TP_M2_SLOT1_3V3",
+    "errorCode" : "ERR_VOLT_DROP",
+    "symptom" : "M.2 Slot 1 3.3V rail drops during sustained read/write",
+    "aiRecommendedFix" : "Technician repair notes: Replaced load switch MOSFET Q501 and upgraded output bulk capacitor C508. Passed post-repair automated loop.",
+    "aiMatchScore" : 0.6536090839851364
+  } ]
+}

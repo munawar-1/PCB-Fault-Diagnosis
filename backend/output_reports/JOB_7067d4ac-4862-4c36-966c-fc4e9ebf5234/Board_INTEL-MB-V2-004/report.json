@@ -1,0 +1,11 @@
+{
+  "boardId" : "INTEL-MB-V2-004",
+  "status" : null,
+  "errors" : [ {
+    "testPoint" : "TP_PCH_CLK",
+    "errorCode" : "ERR_SIG_LOSS",
+    "symptom" : "PCH clock signal missing or heavily degraded",
+    "aiRecommendedFix" : "Replaced 32.768kHz crystal oscillator X1 and reflowed PCH chip leads. Verified stable operation for 2 hours.",
+    "aiMatchScore" : 0.7740243316830097
+  } ]
+}

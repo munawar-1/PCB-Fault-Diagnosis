@@ -1,0 +1,11 @@
+{
+  "boardId" : "INTEL-MB-V2-006",
+  "status" : null,
+  "errors" : [ {
+    "testPoint" : "TP_CMOS_BATT",
+    "errorCode" : "ERR_BATT_DEAD",
+    "symptom" : "CMOS battery voltage below 2.0V; BIOS settings reset",
+    "aiRecommendedFix" : "Technician repair notes: Replaced damaged PWM controller IC U2 and shorted high-side MOSFET Q3. Passed post-repair automated loop.",
+    "aiMatchScore" : 0.6771426893157502
+  } ]
+}

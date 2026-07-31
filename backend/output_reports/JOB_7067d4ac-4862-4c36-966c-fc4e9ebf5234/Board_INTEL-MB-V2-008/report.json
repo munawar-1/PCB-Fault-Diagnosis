@@ -1,0 +1,11 @@
+{
+  "boardId" : "INTEL-MB-V2-008",
+  "status" : null,
+  "errors" : [ {
+    "testPoint" : "TP_SATA_PORT1_RX",
+    "errorCode" : "ERR_NO_DEV_DETECT",
+    "symptom" : "SATA Port 1 fails to recognize connected storage drives",
+    "aiRecommendedFix" : "Replaced signal isolation capacitor C304 and resoldered SATA port connector. Verified stable operation for 2 hours.",
+    "aiMatchScore" : 0.7624694876730832
+  } ]
+}
