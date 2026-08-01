@@ -111,7 +111,14 @@ export default function Navbar() {
             </>
           )}
 
-
+          {user && (
+            <NavLink 
+              to="/leaderboard" 
+              className={({ isActive }) => isActive ? "organic-link active" : "organic-link"}
+            >
+              Leaderboard
+            </NavLink>
+          )}
 
           {user && (
             <button

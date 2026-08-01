@@ -24,6 +24,12 @@ public class User implements UserDetails {
     @Column(nullable = false)
     private String role; // e.g., "ROLE_ADMIN", "ROLE_TECHNICIAN"
 
+    @Column(name = "boards_fixed")
+    private Integer boardsFixed = 0;
+
+    @Column(name = "ai_contributions")
+    private Integer aiContributions = 0;
+
     public User() {
     }
 
@@ -65,6 +71,22 @@ public class User implements UserDetails {
 
     public void setRole(String role) {
         this.role = role;
+    }
+
+    public int getBoardsFixed() {
+        return boardsFixed != null ? boardsFixed : 0;
+    }
+
+    public void setBoardsFixed(Integer boardsFixed) {
+        this.boardsFixed = boardsFixed;
+    }
+
+    public int getAiContributions() {
+        return aiContributions != null ? aiContributions : 0;
+    }
+
+    public void setAiContributions(Integer aiContributions) {
+        this.aiContributions = aiContributions;
     }
 
     @Override

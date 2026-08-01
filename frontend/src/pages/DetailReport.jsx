@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { useSearchParams, Link, useNavigate } from 'react-router-dom';
 import { Loader2, ArrowLeft, CheckCircle, AlertTriangle, Download, FileText } from 'lucide-react';
 import { fetchWithAuth } from '../utils/api';
+import { AuthContext } from '../context/AuthContext';
 
 function FeedbackCard({ jobId, boardId, testPoint, errorCode, symptom }) {
   const [feedbackSubmitted, setFeedbackSubmitted] = useState(false);
@@ -9,6 +10,7 @@ function FeedbackCard({ jobId, boardId, testPoint, errorCode, symptom }) {
   const [customFix, setCustomFix] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
+  const { user } = useContext(AuthContext);
 
   const submitFeedback = async (wasHelpful, actualRepairAction = null) => {
     setIsSubmitting(true);
@@ -23,7 +25,8 @@ function FeedbackCard({ jobId, boardId, testPoint, errorCode, symptom }) {
           errorCode,
           symptom,
           wasHelpful,
-          actualRepairAction
+          actualRepairAction,
+          username: user?.username
         })
       });
       if (!res.ok) throw new Error("Failed to submit feedback");

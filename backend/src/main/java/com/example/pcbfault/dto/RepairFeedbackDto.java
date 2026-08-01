@@ -11,6 +11,7 @@ public class RepairFeedbackDto {
     private String symptom;
     private boolean wasHelpful;
     private String actualRepairAction;
+    private String username;
 
     public RepairFeedbackDto() {}
 
@@ -37,4 +38,7 @@ public class RepairFeedbackDto {
 
     public String getActualRepairAction() { return actualRepairAction; }
     public void setActualRepairAction(String actualRepairAction) { this.actualRepairAction = actualRepairAction; }
+
+    public String getUsername() { return username; }
+    public void setUsername(String username) { this.username = username; }
 }

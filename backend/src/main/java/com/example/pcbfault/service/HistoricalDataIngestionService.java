@@ -3,9 +3,11 @@ package com.example.pcbfault.service;
 import com.example.pcbfault.entity.HistoricalRepairNote;
 import com.example.pcbfault.entity.PcbDesign;
 import com.example.pcbfault.entity.TestPoint;
+import com.example.pcbfault.entity.User;
 import com.example.pcbfault.repository.HistoricalRepairNoteRepository;
 import com.example.pcbfault.repository.PcbDesignRepository;
 import com.example.pcbfault.repository.TestPointRepository;
+import com.example.pcbfault.repository.UserRepository;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
@@ -25,16 +27,19 @@ public class HistoricalDataIngestionService {
     private final HistoricalRepairNoteRepository repairNoteRepository;
     private final PcbDesignRepository pcbDesignRepository;
     private final TestPointRepository testPointRepository;
+    private final UserRepository userRepository;
     private final AiEmbeddingService embeddingService;
 
     public HistoricalDataIngestionService(HistoricalRepairNoteRepository repairNoteRepository,
+                                          AiEmbeddingService embeddingService,
                                           PcbDesignRepository pcbDesignRepository,
                                           TestPointRepository testPointRepository,
-                                          AiEmbeddingService embeddingService) {
+                                          UserRepository userRepository) {
         this.repairNoteRepository = repairNoteRepository;
+        this.embeddingService = embeddingService;
         this.pcbDesignRepository = pcbDesignRepository;
         this.testPointRepository = testPointRepository;
-        this.embeddingService = embeddingService;
+        this.userRepository = userRepository;
     }
 
     @Transactional
@@ -165,6 +170,17 @@ public class HistoricalDataIngestionService {
 
         repairNoteRepository.save(note);
         System.out.println("[AI Continuous Learning] Ingested new human fix vector for Error " + dto.getErrorCode() + " on Board " + dto.getBoardId());
+
+        if (dto.getUsername() != null && !dto.getUsername().isEmpty()) {
+            userRepository.findByUsername(dto.getUsername()).ifPresent(user -> {
+                user.setBoardsFixed(user.getBoardsFixed() + 1);
+                if (dto.getActualRepairAction() != null && !dto.getActualRepairAction().trim().isEmpty() && !dto.isWasHelpful()) {
+                    user.setAiContributions(user.getAiContributions() + 1);
+                }
+                userRepository.save(user);
+                System.out.println("[Technician Stats] Updated stats for user: " + dto.getUsername());
+            });
+        }
     }
 
     private void markBoardAsFixed(String jobId, String boardId) {

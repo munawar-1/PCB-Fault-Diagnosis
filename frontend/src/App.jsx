@@ -8,6 +8,7 @@ import MasterReport from './pages/MasterReport';
 import DetailReport from './pages/DetailReport';
 import Login from './pages/Login';
 import VisualMapper from './pages/VisualMapper';
+import Leaderboard from './pages/Leaderboard';
 import ProtectedRoute from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
 
@@ -45,6 +46,7 @@ function App() {
             <Route path="/diagnosis/results" element={<><Navbar /><DiagnosisResults /></>} />
             <Route path="/reports/master" element={<><Navbar /><MasterReport /></>} />
             <Route path="/reports/detail" element={<><Navbar /><DetailReport /></>} />
+            <Route path="/leaderboard" element={<><Navbar /><Leaderboard /></>} />
           </Route>
 
           <Route element={<ProtectedRoute allowedRoles={['ROLE_ADMIN']} />}>
