@@ -8,6 +8,7 @@ import com.example.pcbfault.repository.HistoricalRepairNoteRepository;
 import com.example.pcbfault.repository.TestPointRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
@@ -19,13 +20,16 @@ public class RepairRecommendationService {
     private final HistoricalRepairNoteRepository repairNoteRepository;
     private final TestPointRepository testPointRepository;
     private final AiEmbeddingService aiEmbeddingService;
+    private final LlmGenerationService llmGenerationService;
 
     public RepairRecommendationService(HistoricalRepairNoteRepository repairNoteRepository, 
                                        TestPointRepository testPointRepository, 
-                                       AiEmbeddingService aiEmbeddingService) {
+                                       AiEmbeddingService aiEmbeddingService,
+                                       LlmGenerationService llmGenerationService) {
         this.repairNoteRepository = repairNoteRepository;
         this.testPointRepository = testPointRepository;
         this.aiEmbeddingService = aiEmbeddingService;
+        this.llmGenerationService = llmGenerationService;
     }
 
     public void saveRepairNote(RepairNoteDto dto) {
@@ -45,30 +49,44 @@ public class RepairRecommendationService {
     }
 
     public List<RecommendationResponseDto> getRecommendations(UUID pcbDesignId, String incomingErrorCode) {
-        // Find all historical notes for this PCB design (or across all designs for this error)
         List<HistoricalRepairNote> history = repairNoteRepository.findByTestPointPcbDesignId(pcbDesignId);
         
         if (history.isEmpty()) {
             return List.of();
         }
 
-        // Generate embedding for the new incoming query
         String queryText = "Error: " + incomingErrorCode;
         float[] queryVector = aiEmbeddingService.generateEmbedding(queryText);
 
-        return history.stream().map(note -> {
+        List<RecommendationResponseDto> scoredRecommendations = new ArrayList<>();
+
+        for (HistoricalRepairNote note : history) {
             float[] noteVector = aiEmbeddingService.jsonToVector(note.getEmbeddingJson());
             double similarity = cosineSimilarity(queryVector, noteVector);
-            return new RecommendationResponseDto(
-                    note.getErrorCode(),
-                    note.getRepairText(),
-                    note.getTestPoint().getName(),
-                    similarity
-            );
-        })
-        .sorted(Comparator.comparing(RecommendationResponseDto::getSimilarityScore).reversed()) // Highest first
-        .limit(3)
-        .collect(Collectors.toList());
+            
+            if (similarity > 0.3) {
+                RecommendationResponseDto dto = new RecommendationResponseDto();
+                dto.setMatchedErrorCode(note.getErrorCode());
+                String testPointName = note.getTestPoint() != null ? note.getTestPoint().getName() : "Unknown";
+                
+                String expandedGuide = llmGenerationService.generateDetailedRepairGuide(
+                        note.getErrorCode(), 
+                        note.getSymptom() != null ? note.getSymptom() : "N/A", 
+                        testPointName, 
+                        note.getRepairText()
+                );
+                
+                dto.setRecommendedRepair(expandedGuide);
+                dto.setTestPointName(testPointName);
+                dto.setSimilarityScore(similarity);
+                scoredRecommendations.add(dto);
+            }
+        }
+
+        return scoredRecommendations.stream()
+                .sorted(Comparator.comparing(RecommendationResponseDto::getSimilarityScore).reversed())
+                .limit(3)
+                .collect(Collectors.toList());
     }
 
     private double cosineSimilarity(float[] vectorA, float[] vectorB) {

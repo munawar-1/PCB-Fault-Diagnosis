@@ -121,6 +121,11 @@ public class CsvBatchProcessingService {
         com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
         List<String> processedBoards = new ArrayList<>();
         
+        // Save metadata to associate job with PCB
+        Map<String, String> meta = Map.of("jobId", jobId, "pcbDesignId", pcbDesignId.toString());
+        File metaFile = new File(baseDir + "metadata.json");
+        objectMapper.writerWithDefaultPrettyPrinter().writeValue(metaFile, meta);
+        
         for (Map.Entry<String, List<com.example.pcbfault.dto.BoardErrorDto>> entry : groupedErrors.entrySet()) {
             String boardId = entry.getKey();
             String boardDir = baseDir + "Board_" + boardId + "/";

@@ -1,0 +1,16 @@
+Board_ID,Test_Point,Error_Code,Symptom
+SN-001,U1,ERR-MCU-01,ESP32 MCU not booting due to undervoltage
+SN-002,U2,ERR-I2C-02,I2C bus timeout when communicating with IMU U2
+SN-003,U3,NONE,Normal operation
+SN-004,U6,ERR-PWR-1V8,1.8V rail is 0V from PoL converter
+SN-005,ANT,ERR-RF-01,Poor Bluetooth signal strength
+SN-006,S1,ERR-SW-01,Button press not registering on S1
+SN-007,J2,ERR-SD-01,SD Card not detected
+SN-008,U1,NONE,Passed all tests
+SN-009,C4,ERR-PWR-3V3,3.3V rail ripple too high
+SN-010,D1,ERR-ESD-01,TVS Diode shorted to ground
+SN-011,U5,ERR-AUTH-01,Authentication chip not responding over I2C
+SN-012,J3,NONE,Passed
+SN-013,R11,ERR-ADC-01,ADC readings out of range
+SN-014,U4,ERR-I2C-03,No ACK from Pressure Sensor U4
+SN-015,U2,NONE,Normal operation

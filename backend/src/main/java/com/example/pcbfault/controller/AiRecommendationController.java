@@ -2,6 +2,9 @@ package com.example.pcbfault.controller;
 
 import com.example.pcbfault.dto.RepairNoteDto;
 import com.example.pcbfault.dto.RecommendationResponseDto;
+import com.example.pcbfault.dto.HistoricalRepairNoteDto;
+import com.example.pcbfault.entity.HistoricalRepairNote;
+import com.example.pcbfault.repository.HistoricalRepairNoteRepository;
 import com.example.pcbfault.service.CsvBatchProcessingService;
 import com.example.pcbfault.service.HistoricalDataIngestionService;
 import com.example.pcbfault.service.RepairRecommendationService;
@@ -23,16 +26,19 @@ public class AiRecommendationController {
     private final CsvBatchProcessingService csvBatchProcessingService;
     private final HistoricalDataIngestionService ingestionService;
     private final BoardGroupingService boardGroupingService;
+    private final HistoricalRepairNoteRepository historicalRepairNoteRepository;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     public AiRecommendationController(RepairRecommendationService recommendationService,
                                       CsvBatchProcessingService csvBatchProcessingService,
                                       HistoricalDataIngestionService ingestionService,
-                                      BoardGroupingService boardGroupingService) {
+                                      BoardGroupingService boardGroupingService,
+                                      HistoricalRepairNoteRepository historicalRepairNoteRepository) {
         this.recommendationService = recommendationService;
         this.csvBatchProcessingService = csvBatchProcessingService;
         this.ingestionService = ingestionService;
         this.boardGroupingService = boardGroupingService;
+        this.historicalRepairNoteRepository = historicalRepairNoteRepository;
     }
 
     private final Map<String, List<RecommendationResponseDto>> jobCache = new java.util.concurrent.ConcurrentHashMap<>();
@@ -54,6 +60,23 @@ public class AiRecommendationController {
             e.printStackTrace();
             return ResponseEntity.internalServerError().body("Failed to ingest historical data: " + e.getMessage());
         }
+    }
+
+    @GetMapping("/historical-notes")
+    public ResponseEntity<List<HistoricalRepairNoteDto>> getHistoricalNotes(@RequestParam("pcbDesignId") UUID pcbDesignId) {
+        List<HistoricalRepairNote> notes = historicalRepairNoteRepository.findByTestPointPcbDesignId(pcbDesignId);
+        List<HistoricalRepairNoteDto> dtos = notes.stream().map(note -> {
+            HistoricalRepairNoteDto dto = new HistoricalRepairNoteDto();
+            dto.setId(note.getId());
+            dto.setTestPointDesignator(note.getTestPoint() != null ? note.getTestPoint().getName() : null);
+            dto.setErrorCode(note.getErrorCode());
+            dto.setRepairText(note.getRepairText());
+            dto.setBoardId(note.getBoardId());
+            dto.setSymptom(note.getSymptom());
+            dto.setCreatedAt(note.getCreatedAt());
+            return dto;
+        }).toList();
+        return ResponseEntity.ok(dtos);
     }
 
     @GetMapping("/recommendations")
@@ -101,7 +124,7 @@ public class AiRecommendationController {
     }
 
     @GetMapping("/batch/jobs")
-    public ResponseEntity<?> getAllBatchJobs() {
+    public ResponseEntity<?> getAllBatchJobs(@RequestParam(required = false) String pcbDesignId) {
         java.io.File dir = new java.io.File("./output_reports/");
         if (!dir.exists() || !dir.isDirectory()) {
             return ResponseEntity.ok(java.util.Collections.emptyList());
@@ -116,6 +139,22 @@ public class AiRecommendationController {
         for (java.io.File jobFolder : jobDirs) {
             String jobId = jobFolder.getName().replace("JOB_", "");
             long lastModified = jobFolder.lastModified();
+            
+            // Filter by pcbDesignId if provided
+            if (pcbDesignId != null && !pcbDesignId.isEmpty()) {
+                java.io.File metaFile = new java.io.File(jobFolder, "metadata.json");
+                if (metaFile.exists()) {
+                    try {
+                        Map<String, String> meta = mapper.readValue(metaFile, Map.class);
+                        if (!pcbDesignId.equals(meta.get("pcbDesignId"))) {
+                            continue;
+                        }
+                    } catch (Exception e) {}
+                } else {
+                    // Skip old jobs without metadata when filtering
+                    continue;
+                }
+            }
 
             java.io.File[] boardDirs = jobFolder.listFiles((current, name) -> name.startsWith("Board_") && new java.io.File(current, name).isDirectory());
             int totalBoards = 0;
