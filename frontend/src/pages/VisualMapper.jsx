@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { MapPin, ChevronDown, CheckCircle2, Save } from 'lucide-react';
+import { MapPin, ChevronDown, CheckCircle2, Save, UploadCloud } from 'lucide-react';
 
 export default function VisualMapper({ designs }) {
     const [selectedDesignId, setSelectedDesignId] = useState('');
@@ -459,10 +459,12 @@ export default function VisualMapper({ designs }) {
                             {selectedDesignId && !calibrationMode && (
                                 <div style={{ marginTop: '40px' }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                                        <h3 style={{ fontSize: '20px', fontWeight: '700', color: '#1C1C1C', margin: 0 }}>2. Select Component</h3>
+                                        <h3 style={{ fontSize: '20px', fontWeight: '800', color: '#1C1C1C', margin: 0 }}>2. Select Component</h3>
                                         <button 
                                             onClick={() => setCalibrationMode(true)}
-                                            style={{ backgroundColor: '#F3E8FF', color: '#7E22CE', border: 'none', padding: '8px 16px', borderRadius: '8px', fontSize: '13px', fontWeight: '600', cursor: 'pointer' }}
+                                            style={{ backgroundColor: 'var(--bg-alt)', color: 'var(--text-inverse)', border: '2px solid transparent', padding: '10px 20px', borderRadius: '9999px', fontSize: '14px', fontWeight: '600', cursor: 'pointer', transition: 'all 0.2s', boxShadow: '0 4px 10px rgba(0,0,0,0.1)' }}
+                                            onMouseOver={(e) => { e.target.style.transform = 'translateY(-2px)'; e.target.style.borderColor = 'var(--accent-green)'; e.target.style.boxShadow = '0 6px 15px rgba(16,185,129,0.3)'; }}
+                                            onMouseOut={(e) => { e.target.style.transform = 'translateY(0)'; e.target.style.borderColor = 'transparent'; e.target.style.boxShadow = '0 4px 10px rgba(0,0,0,0.1)'; }}
                                         >
                                             ✨ Try Auto-Calibration
                                         </button>
@@ -531,20 +533,42 @@ export default function VisualMapper({ designs }) {
                             )}
 
                             {selectedDesignId && calibrationMode && (
-                                <div style={{ marginTop: '40px', backgroundColor: '#F9FAFB', padding: '24px', borderRadius: '16px', border: '1px solid #E5E7EB' }}>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-                                        <h3 style={{ fontSize: '20px', fontWeight: '700', color: '#1C1C1C', margin: 0 }}>✨ Auto-Calibration</h3>
+                                <div style={{ 
+                                    marginTop: '40px', 
+                                    background: '#FFFFFF',
+                                    padding: '32px', 
+                                    borderRadius: '24px', 
+                                    border: '1px solid #E5E7EB',
+                                    boxShadow: '0 20px 40px rgba(0,0,0,0.05)'
+                                }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '28px' }}>
+                                        <h3 style={{ 
+                                            fontSize: '22px', 
+                                            fontWeight: '800', 
+                                            color: '#1C1C1C',
+                                            margin: 0,
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: '8px'
+                                        }}>
+                                            ✨ Auto-Calibration
+                                        </h3>
                                         <button 
                                             onClick={() => setCalibrationMode(false)}
-                                            style={{ backgroundColor: 'transparent', color: '#6B7280', border: '1px solid #D1D5DB', padding: '6px 12px', borderRadius: '8px', fontSize: '13px', cursor: 'pointer' }}
+                                            style={{ backgroundColor: '#F9FAFB', color: '#6B7280', border: '1px solid #E5E7EB', padding: '8px 16px', borderRadius: '12px', fontSize: '14px', fontWeight: '600', cursor: 'pointer', transition: 'all 0.2s' }}
+                                            onMouseOver={(e) => { e.target.style.backgroundColor = '#E5E7EB'; e.target.style.color = '#1C1C1C'; }}
+                                            onMouseOut={(e) => { e.target.style.backgroundColor = '#F9FAFB'; e.target.style.color = '#6B7280'; }}
                                         >
                                             Cancel
                                         </button>
                                     </div>
                                     
                                     {!ppData && (
-                                        <div>
-                                            <p style={{ fontSize: '14px', color: '#4B5563', marginBottom: '16px' }}>Upload your Altium Pick & Place `.txt` file to automatically map all components.</p>
+                                        <div style={{ textAlign: 'center', padding: '20px 0' }}>
+                                            <div style={{ width: '64px', height: '64px', margin: '0 auto 16px auto', background: '#F9FAFB', border: '1px solid #E5E7EB', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                                <UploadCloud size={32} color="#1C1C1C" />
+                                            </div>
+                                            <p style={{ fontSize: '15px', color: '#6B7280', marginBottom: '24px', lineHeight: '1.5' }}>Upload your Altium Pick & Place `.csv` file to magically map all components at once.</p>
                                             <input 
                                                 type="file" 
                                                 accept=".txt,.csv"
@@ -554,7 +578,9 @@ export default function VisualMapper({ designs }) {
                                             />
                                             <button 
                                                 onClick={() => fileInputRef.current?.click()}
-                                                style={{ width: '100%', padding: '16px', backgroundColor: '#1C1C1C', color: '#FFF', borderRadius: '12px', border: 'none', fontWeight: '600', cursor: 'pointer' }}
+                                                style={{ width: '100%', padding: '16px', background: '#1C1C1C', color: '#FFFFFF', borderRadius: '14px', border: 'none', fontWeight: '700', fontSize: '16px', cursor: 'pointer', transition: 'all 0.2s' }}
+                                                onMouseOver={(e) => { e.target.style.transform = 'translateY(-2px)'; e.target.style.boxShadow = '0 8px 16px rgba(0,0,0,0.1)'; }}
+                                                onMouseOut={(e) => { e.target.style.transform = 'translateY(0)'; e.target.style.boxShadow = 'none'; }}
                                             >
                                                 Upload P&P File
                                             </button>
@@ -562,43 +588,82 @@ export default function VisualMapper({ designs }) {
                                     )}
 
                                     {ppData && (
-                                        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                                            <div style={{ padding: '16px', backgroundColor: calStep === 1 ? '#EEF2FF' : '#FFF', border: calStep === 1 ? '1px solid #6366F1' : '1px solid #E5E7EB', borderRadius: '12px' }}>
-                                                <h4 style={{ margin: '0 0 8px 0', color: '#1E3A8A', fontSize: '14px' }}>Step 1: Anchor Point 1</h4>
-                                                <select 
-                                                    value={calPoint1.refDes} 
-                                                    onChange={e => setCalPoint1({ ...calPoint1, refDes: e.target.value })}
-                                                    style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #CBD5E1', marginBottom: '8px' }}
-                                                    disabled={calStep !== 1}
-                                                >
-                                                    <option value="">Select a component...</option>
-                                                    {Object.keys(ppData).map(k => <option key={k} value={k}>{k}</option>)}
-                                                </select>
-                                                {calStep === 1 && <div style={{ fontSize: '12px', color: '#4338CA' }}>Now click this component on the image.</div>}
-                                                {calPoint1.x && <div style={{ fontSize: '12px', color: '#10B981', fontWeight: '600' }}>✓ Mapped at ({calPoint1.x}, {calPoint1.y})</div>}
+                                        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                                            <div style={{ 
+                                                padding: '24px', 
+                                                background: calStep === 1 ? '#F9FAFB' : '#FFFFFF', 
+                                                border: calStep === 1 ? '2px solid #1C1C1C' : '1px solid #E5E7EB', 
+                                                borderRadius: '16px',
+                                                transition: 'all 0.3s'
+                                            }}>
+                                                <h4 style={{ margin: '0 0 12px 0', color: calStep === 1 ? '#1C1C1C' : '#6B7280', fontSize: '15px', fontWeight: '700' }}>Step 1: Anchor Point 1</h4>
+                                                <div style={{ position: 'relative' }}>
+                                                    <select 
+                                                        value={calPoint1.refDes} 
+                                                        onChange={e => setCalPoint1({ ...calPoint1, refDes: e.target.value })}
+                                                        style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1px solid #E5E7EB', backgroundColor: '#FFFFFF', color: '#1C1C1C', fontSize: '15px', fontWeight: '500', outline: 'none', cursor: 'pointer', appearance: 'none' }}
+                                                        disabled={calStep !== 1}
+                                                    >
+                                                        <option value="">Select a component...</option>
+                                                        {Object.keys(ppData).map(k => <option key={k} value={k}>{k}</option>)}
+                                                    </select>
+                                                    <div style={{ position: 'absolute', right: '16px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: '#6B7280' }}>▼</div>
+                                                </div>
+                                                {calStep === 1 && <div style={{ fontSize: '13px', color: '#1C1C1C', marginTop: '12px', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '6px' }}><div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#1C1C1C', animation: 'pulse 2s infinite' }}></div>Now click this component on the image</div>}
+                                                {calPoint1.x && <div style={{ fontSize: '13px', color: '#059669', fontWeight: '600', marginTop: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>✓ Mapped at ({calPoint1.x}, {calPoint1.y})</div>}
                                             </div>
 
-                                            <div style={{ padding: '16px', backgroundColor: calStep === 2 ? '#EEF2FF' : '#FFF', border: calStep === 2 ? '1px solid #6366F1' : '1px solid #E5E7EB', borderRadius: '12px' }}>
-                                                <h4 style={{ margin: '0 0 8px 0', color: '#1E3A8A', fontSize: '14px' }}>Step 2: Anchor Point 2 (Far from Point 1)</h4>
-                                                <select 
-                                                    value={calPoint2.refDes} 
-                                                    onChange={e => setCalPoint2({ ...calPoint2, refDes: e.target.value })}
-                                                    style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #CBD5E1', marginBottom: '8px' }}
-                                                    disabled={calStep !== 2}
-                                                >
-                                                    <option value="">Select a component...</option>
-                                                    {Object.keys(ppData).map(k => <option key={k} value={k}>{k}</option>)}
-                                                </select>
-                                                {calStep === 2 && <div style={{ fontSize: '12px', color: '#4338CA' }}>Now click this component on the image.</div>}
-                                                {calPoint2.x && <div style={{ fontSize: '12px', color: '#10B981', fontWeight: '600' }}>✓ Mapped at ({calPoint2.x}, {calPoint2.y})</div>}
+                                            <div style={{ 
+                                                padding: '24px', 
+                                                background: calStep === 2 ? '#F9FAFB' : '#FFFFFF', 
+                                                border: calStep === 2 ? '2px solid #1C1C1C' : '1px solid #E5E7EB', 
+                                                borderRadius: '16px',
+                                                transition: 'all 0.3s',
+                                                opacity: calStep < 2 ? 0.6 : 1
+                                            }}>
+                                                <h4 style={{ margin: '0 0 12px 0', color: calStep === 2 ? '#1C1C1C' : '#6B7280', fontSize: '15px', fontWeight: '700' }}>Step 2: Anchor Point 2 (Far from Point 1)</h4>
+                                                <div style={{ position: 'relative' }}>
+                                                    <select 
+                                                        value={calPoint2.refDes} 
+                                                        onChange={e => setCalPoint2({ ...calPoint2, refDes: e.target.value })}
+                                                        style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1px solid #E5E7EB', backgroundColor: '#FFFFFF', color: '#1C1C1C', fontSize: '15px', fontWeight: '500', outline: 'none', cursor: 'pointer', appearance: 'none' }}
+                                                        disabled={calStep !== 2}
+                                                    >
+                                                        <option value="">Select a component...</option>
+                                                        {Object.keys(ppData).map(k => <option key={k} value={k}>{k}</option>)}
+                                                    </select>
+                                                    <div style={{ position: 'absolute', right: '16px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: '#6B7280' }}>▼</div>
+                                                </div>
+                                                {calStep === 2 && <div style={{ fontSize: '13px', color: '#1C1C1C', marginTop: '12px', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '6px' }}><div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#1C1C1C', animation: 'pulse 2s infinite' }}></div>Now click this component on the image</div>}
+                                                {calPoint2.x && <div style={{ fontSize: '13px', color: '#059669', fontWeight: '600', marginTop: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>✓ Mapped at ({calPoint2.x}, {calPoint2.y})</div>}
                                             </div>
 
                                             {calStep === 3 && (
                                                 <button 
                                                     onClick={runAutoCalibration}
-                                                    style={{ width: '100%', padding: '16px', backgroundColor: '#7E22CE', color: '#FFF', borderRadius: '12px', border: 'none', fontWeight: '700', cursor: 'pointer', boxShadow: '0 8px 20px rgba(126, 34, 206, 0.3)' }}
+                                                    style={{ 
+                                                        width: '100%', 
+                                                        padding: '18px', 
+                                                        background: '#1C1C1C', 
+                                                        color: '#FFFFFF', 
+                                                        borderRadius: '14px', 
+                                                        border: 'none', 
+                                                        fontWeight: '800', 
+                                                        fontSize: '16px',
+                                                        cursor: 'pointer', 
+                                                        transition: 'all 0.3s ease',
+                                                        marginTop: '8px'
+                                                    }}
+                                                    onMouseOver={(e) => { 
+                                                        e.target.style.transform = 'translateY(-2px)'; 
+                                                        e.target.style.boxShadow = '0 8px 16px rgba(0,0,0,0.1)'; 
+                                                    }}
+                                                    onMouseOut={(e) => { 
+                                                        e.target.style.transform = 'translateY(0)'; 
+                                                        e.target.style.boxShadow = 'none'; 
+                                                    }}
                                                 >
-                                                    Run Auto-Calibration
+                                                    🚀 Run Auto-Calibration
                                                 </button>
                                             )}
                                         </div>
