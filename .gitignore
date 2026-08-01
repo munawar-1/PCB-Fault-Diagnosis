@@ -31,3 +31,7 @@ frontend/.npm/
 .env.test.local
 .env.production.local
 backend/target/
+
+# Ignored backend data directories
+backend/output_reports/
+backend/uploads/
