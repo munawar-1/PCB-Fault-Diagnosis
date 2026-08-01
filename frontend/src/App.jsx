@@ -7,7 +7,7 @@ import DiagnosisResults from './pages/DiagnosisResults';
 import MasterReport from './pages/MasterReport';
 import DetailReport from './pages/DetailReport';
 import Login from './pages/Login';
-import InteractiveMapper from './pages/InteractiveMapper';
+import VisualMapper from './pages/VisualMapper';
 import ProtectedRoute from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
 
@@ -49,7 +49,7 @@ function App() {
 
           <Route element={<ProtectedRoute allowedRoles={['ROLE_ADMIN']} />}>
             <Route path="/training" element={<><Navbar /><KnowledgeBase designs={designs} selectedDesignId={selectedDesignId} setSelectedDesignId={setSelectedDesignId} refreshDesigns={fetchDesigns}/></>} />
-            <Route path="/mapper" element={<><Navbar /><InteractiveMapper designs={designs} refreshDesigns={fetchDesigns} /></>} />
+            <Route path="/mapper" element={<><Navbar /><VisualMapper designs={designs} /></>} />
           </Route>
 
           <Route path="*" element={<Navigate to="/login" replace />} />

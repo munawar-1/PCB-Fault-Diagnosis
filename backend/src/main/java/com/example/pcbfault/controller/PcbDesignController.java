@@ -2,9 +2,11 @@ package com.example.pcbfault.controller;
 
 import com.example.pcbfault.dto.PcbDesignDto;
 import com.example.pcbfault.service.BlueprintService;
+import com.example.pcbfault.service.BomIngestionService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.UUID;
@@ -15,9 +17,11 @@ import java.util.UUID;
 public class PcbDesignController {
 
     private final BlueprintService blueprintService;
+    private final BomIngestionService bomIngestionService;
 
-    public PcbDesignController(BlueprintService blueprintService) {
+    public PcbDesignController(BlueprintService blueprintService, BomIngestionService bomIngestionService) {
         this.blueprintService = blueprintService;
+        this.bomIngestionService = bomIngestionService;
     }
 
     @GetMapping
@@ -45,5 +49,25 @@ public class PcbDesignController {
     public ResponseEntity<Void> deletePcbDesign(@PathVariable UUID id) {
         blueprintService.deletePcbDesign(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/bom")
+    public ResponseEntity<String> uploadBomCsv(@PathVariable UUID id, @RequestParam("file") MultipartFile file) {
+        try {
+            int rows = bomIngestionService.processBomCsv(id, file);
+            return ResponseEntity.ok("Successfully parsed BOM and saved " + rows + " entries.");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error processing BOM CSV: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/{id}/image")
+    public ResponseEntity<PcbDesignDto> uploadImage(@PathVariable UUID id, @RequestParam("file") MultipartFile file) {
+        try {
+            return ResponseEntity.ok(blueprintService.saveImage(id, file));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
 }

@@ -31,3 +31,5 @@ frontend/.npm/
 .env.test.local
 .env.production.local
 backend/target/
+backend/uploads/
+backend/output_reports/

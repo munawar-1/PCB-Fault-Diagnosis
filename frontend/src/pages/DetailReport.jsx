@@ -151,8 +151,27 @@ export default function DetailReport() {
           const designRes = await fetchWithAuth(`http://localhost:8080/api/v1/pcb-designs/${pcbDesignId}`);
           if (designRes.ok) {
             const designData = await designRes.json();
-            if (designData.arBlueprint) {
-              setBlueprint(JSON.parse(designData.arBlueprint));
+            
+            const refDesRes = await fetchWithAuth(`http://localhost:8080/api/v1/reference-designators?pcbDesignId=${pcbDesignId}`);
+            let testPoints = [];
+            if (refDesRes.ok) {
+                const refDesData = await refDesRes.json();
+                testPoints = refDesData
+                    .filter(rd => rd.locationX !== null && rd.locationY !== null)
+                    .map(rd => ({
+                        label: rd.refDes,
+                        x_coord: rd.locationX,
+                        y_coord: rd.locationY
+                    }));
+            }
+
+            if (designData.imagePath) {
+                setBlueprint({
+                    board_image: `http://localhost:8080${designData.imagePath}`,
+                    test_points: testPoints
+                });
+            } else if (designData.arBlueprint) {
+                setBlueprint(JSON.parse(designData.arBlueprint));
             }
           }
         }
