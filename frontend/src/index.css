@@ -297,3 +297,37 @@ p, label {
 .animate-spin {
   animation: spin 1s linear infinite;
 }
+
+/* Print Styles */
+@media print {
+  .no-print, 
+  nav, 
+  .app-sidebar, 
+  .top-navbar,
+  button,
+  a[href^="/"] {
+    display: none !important;
+  }
+  
+  body {
+    background-color: white !important;
+    color: black !important;
+  }
+  
+  .page-container {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .bento-card, .result-card {
+    border: 1px solid #ccc !important;
+    background-color: white !important;
+    box-shadow: none !important;
+    color: black !important;
+    page-break-inside: avoid;
+  }
+
+  h1, h2, h3, h4, h5, h6, p, div, span {
+    color: black !important;
+  }
+}

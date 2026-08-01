@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams, Link, useNavigate } from 'react-router-dom';
-import { Loader2, ArrowRight, ArrowLeft, CheckCircle2, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { Loader2, ArrowRight, ArrowLeft, CheckCircle2, AlertTriangle, ShieldCheck, Download, FileText } from 'lucide-react';
 import { fetchWithAuth } from '../utils/api';
 
 export default function MasterReport() {
@@ -105,6 +105,30 @@ export default function MasterReport() {
     return true;
   });
 
+  const handleDownloadCSV = () => {
+    const headers = ['Board_ID', 'Status', 'Is_Faulty', 'Error_Count'];
+    const rows = boards.map(b => [
+      b.boardId,
+      b.status || (b.isFaulty ? 'FAULTY' : 'NO_FAULT'),
+      b.isFaulty,
+      b.errors ? b.errors.length : 0
+    ]);
+    
+    const csvContent = [
+      headers.join(','),
+      ...rows.map(r => r.join(','))
+    ].join('\n');
+    
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `Master_Report_${jobId}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <div className="page-container">
       {/* Back Button */}
@@ -119,6 +143,14 @@ export default function MasterReport() {
         <div>
           <h1 style={{ margin: 0 }}>Master Diagnostic Report {batchNum ? `#${batchNum}` : ''}</h1>
           <div style={{ color: 'var(--text-secondary)', marginTop: '4px' }}>Ref: {jobId ? jobId.slice(0, 8) : ''}</div>
+          <div className="no-print" style={{ display: 'flex', gap: '8px', marginTop: '16px' }}>
+            <button onClick={handleDownloadCSV} className="pill-button btn-secondary" style={{ padding: '6px 12px', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <Download size={14} /> Export CSV
+            </button>
+            <button onClick={() => window.print()} className="pill-button btn-secondary" style={{ padding: '6px 12px', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <FileText size={14} /> Print PDF
+            </button>
+          </div>
         </div>
         
         {/* 3 Categories Stats */}

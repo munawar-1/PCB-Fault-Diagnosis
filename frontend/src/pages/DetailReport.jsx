@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, Link, useNavigate } from 'react-router-dom';
-import { Loader2, ArrowLeft, CheckCircle, AlertTriangle } from 'lucide-react';
+import { Loader2, ArrowLeft, CheckCircle, AlertTriangle, Download, FileText } from 'lucide-react';
 import { fetchWithAuth } from '../utils/api';
 
 function FeedbackCard({ jobId, boardId, testPoint, errorCode, symptom }) {
@@ -167,6 +167,32 @@ export default function DetailReport() {
     loadData();
   }, [jobId, boardId, pcbDesignId]);
 
+  const handleDownloadCSV = () => {
+    if (!report) return;
+    const headers = ['Test_Point', 'Error_Code', 'Symptom', 'AI_Match_Score', 'AI_Recommended_Fix'];
+    const rows = (report.errors || []).map(err => [
+      err.testPoint || '',
+      err.errorCode || '',
+      `"${(err.symptom || '').replace(/"/g, '""')}"`,
+      err.aiMatchScore || 0,
+      `"${(err.aiRecommendedFix || '').replace(/"/g, '""')}"`
+    ]);
+    
+    const csvContent = [
+      headers.join(','),
+      ...rows.map(r => r.join(','))
+    ].join('\n');
+    
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `Detail_Report_${report.boardId}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   if (loading) {
     return (
       <div className="page-container" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '50vh' }}>
@@ -317,6 +343,14 @@ export default function DetailReport() {
               Detail Report {batchNum ? `(Batch #${batchNum})` : ''}
             </div>
             <h1 style={{ margin: 0 }}>Board {report.boardId}</h1>
+            <div className="no-print" style={{ display: 'flex', gap: '8px', marginTop: '16px' }}>
+              <button onClick={handleDownloadCSV} className="pill-button btn-secondary" style={{ padding: '6px 12px', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <Download size={14} /> Export CSV
+              </button>
+              <button onClick={() => window.print()} className="pill-button btn-secondary" style={{ padding: '6px 12px', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <FileText size={14} /> Print PDF
+              </button>
+            </div>
           </div>
         </div>
 

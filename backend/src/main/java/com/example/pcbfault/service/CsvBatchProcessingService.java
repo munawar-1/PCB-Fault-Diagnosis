@@ -17,14 +17,22 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
+import org.springframework.transaction.annotation.Transactional;
+import com.example.pcbfault.repository.TestPointRepository;
+import com.example.pcbfault.entity.TestPoint;
+
 @Service
 public class CsvBatchProcessingService {
 
     private final RepairRecommendationService recommendationService;
+    private final TestPointRepository testPointRepository;
 
-    public CsvBatchProcessingService(RepairRecommendationService recommendationService) {
+    public CsvBatchProcessingService(RepairRecommendationService recommendationService, TestPointRepository testPointRepository) {
         this.recommendationService = recommendationService;
+        this.testPointRepository = testPointRepository;
     }
+
+    @Transactional
 
     public List<String> processBatchCsv(UUID pcbDesignId, String jobId, MultipartFile file) throws IOException {
         String baseDir = "./output_reports/JOB_" + jobId + "/";
@@ -78,12 +86,24 @@ public class CsvBatchProcessingService {
                     if (recs != null && !recs.isEmpty()) {
                         RecommendationResponseDto bestMatch = recs.get(0);
                         
+                        String bomEvidence = "";
+                        Optional<TestPoint> tpOpt = testPointRepository.findByNameAndPcbDesignId(testPoint, pcbDesignId);
+                        if (tpOpt.isPresent()) {
+                            TestPoint tp = tpOpt.get();
+                            if (tp.getConnectedRefDes() != null && tp.getConnectedRefDes().getBom() != null) {
+                                String refDes = tp.getConnectedRefDes().getRefDes();
+                                String compName = tp.getConnectedRefDes().getBom().getComponentName();
+                                String partNum = tp.getConnectedRefDes().getBom().getPartNumber();
+                                bomEvidence = "[BOM MATCH: " + refDes + " - " + compName + " (PN: " + partNum + ")]\n";
+                            }
+                        }
+
                         // If similarity score is very low, we might not want to suggest a random fix
                         if (bestMatch.getSimilarityScore() < 0.20) { // lowered threshold just in case
-                            errorDto.setAiRecommendedFix("No confident historical fix found. Please investigate manually.");
+                            errorDto.setAiRecommendedFix(bomEvidence + "No confident historical fix found. Please investigate manually.");
                             errorDto.setAiMatchScore(bestMatch.getSimilarityScore());
                         } else {
-                            errorDto.setAiRecommendedFix(bestMatch.getRecommendedRepair());
+                            errorDto.setAiRecommendedFix(bomEvidence + bestMatch.getRecommendedRepair());
                             errorDto.setAiMatchScore(bestMatch.getSimilarityScore());
                         }
                     } else {
