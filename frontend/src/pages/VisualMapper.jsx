@@ -8,11 +8,19 @@ export default function VisualMapper({ designs }) {
     const [selectedRefDesId, setSelectedRefDesId] = useState('');
     const [isSaving, setIsSaving] = useState(false);
     
+    // Auto-Calibration States
+    const [calibrationMode, setCalibrationMode] = useState(false);
+    const [ppData, setPpData] = useState(null); 
+    const [calStep, setCalStep] = useState(0); 
+    const [calPoint1, setCalPoint1] = useState({ refDes: '', x: null, y: null });
+    const [calPoint2, setCalPoint2] = useState({ refDes: '', x: null, y: null });
+
     const [status, setStatus] = useState({ type: '', message: '' });
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     
     const imageRef = useRef(null);
     const dropdownRef = useRef(null);
+    const fileInputRef = useRef(null);
 
     useEffect(() => {
         function handleClickOutside(event) {
@@ -53,11 +61,6 @@ export default function VisualMapper({ designs }) {
     };
 
     const handleImageClick = (e) => {
-        if (!selectedRefDesId) {
-            setStatus({ type: 'warning', message: 'Please select a Reference Designator from the list first.' });
-            return;
-        }
-
         if (!imageRef.current) return;
         const rect = e.target.getBoundingClientRect();
         const displayX = e.clientX - rect.left;
@@ -67,6 +70,41 @@ export default function VisualMapper({ designs }) {
         const scaleY = imageRef.current.naturalHeight / rect.height;
         const actualX = Math.round(displayX * scaleX);
         const actualY = Math.round(displayY * scaleY);
+
+        if (calibrationMode) {
+            if (!ppData) {
+                setStatus({ type: 'warning', message: 'Please upload the Pick & Place file first before clicking the image.' });
+                return;
+            }
+            if (calStep === 1) {
+                if (!calPoint1.refDes) {
+                    setStatus({ type: 'warning', message: 'Select RefDes for Point 1 first!' });
+                    return;
+                }
+                setCalPoint1({ ...calPoint1, x: actualX, y: actualY });
+                setCalStep(2);
+                setStatus({ type: 'success', message: 'Point 1 recorded. Now select RefDes for Point 2 and click its location.' });
+                return;
+            }
+            if (calStep === 2) {
+                if (!calPoint2.refDes) {
+                    setStatus({ type: 'warning', message: 'Select RefDes for Point 2 first!' });
+                    return;
+                }
+                setCalPoint2({ ...calPoint2, x: actualX, y: actualY });
+                setCalStep(3);
+                setStatus({ type: 'success', message: 'Points recorded! Ready to run Auto-Calibrate.' });
+                return;
+            }
+            return;
+        }
+
+        if (!selectedRefDesId) {
+            setStatus({ type: 'warning', message: 'Please select a Reference Designator from the list first.' });
+            return;
+        }
+
+
 
         setRefDesignators(prev => prev.map(rd => {
             if (rd.id === selectedRefDesId) {
@@ -92,6 +130,93 @@ export default function VisualMapper({ designs }) {
             }
             return prev;
         });
+    };
+
+    const handleFileUpload = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            const text = event.target.result;
+            const lines = text.split(String.fromCharCode(10));
+            const data = {};
+            
+            lines.forEach(line => {
+                if (!line.trim()) return;
+                const cleanLine = line.replace(/"/g, ''); 
+                
+                // Standard Altium: Designator ... Layer Footprint X Y
+                let match = cleanLine.trim().match(/^([A-Za-z0-9\-_]+)[\s,]+(?:.*?)[\s,]+(?:TopLayer|BottomLayer|Top|Bottom|1|2|Layer1|Layer2|L1|L2)[\s,]+(?:[^,\s]+)[\s,]+([\d\.\-]+)[\s,]+([\d\.\-]+)/i);
+                
+                // Fallback 1: missing footprint column
+                if (!match) {
+                    match = cleanLine.trim().match(/^([A-Za-z0-9\-_]+)[\s,]+(?:.*?)[\s,]+(?:TopLayer|BottomLayer|Top|Bottom|1|2|Layer1|Layer2|L1|L2)[\s,]+([\d\.\-]+)[\s,]+([\d\.\-]+)/i);
+                }
+                
+                // Fallback 2: Simple 3-column CSV (Designator, X, Y)
+                if (!match) {
+                    match = cleanLine.trim().match(/^([A-Za-z0-9\-_]+)[\s,]+([\d\.\-]+)[\s,]+([\d\.\-]+)/i);
+                }
+
+                if (match) {
+                    data[match[1]] = { x: parseFloat(match[2]), y: parseFloat(match[3]) };
+                } else if (cleanLine.length > 10 && !cleanLine.includes('Designator') && !cleanLine.includes('===')) {
+                    console.log("VisualMapper could not parse P&P line:", cleanLine);
+                }
+            });
+            
+            if (Object.keys(data).length > 0) {
+                setPpData(data);
+                setCalStep(1);
+                setStatus({ type: 'success', message: `Parsed ${Object.keys(data).length} components from Pick & Place file!` });
+            } else {
+                setStatus({ type: 'danger', message: 'Could not parse coordinates. Ensure it is an Altium P&P text file or CSV.' });
+            }
+        };
+        reader.readAsText(file);
+    };
+
+    const runAutoCalibration = () => {
+        if (calPoint1.x === null || calPoint2.x === null) return;
+        
+        const phys1 = ppData[calPoint1.refDes];
+        const phys2 = ppData[calPoint2.refDes];
+        
+        if (!phys1 || !phys2) {
+            setStatus({ type: 'danger', message: 'Invalid reference designators selected.' });
+            return;
+        }
+
+        const dxPhysical = phys2.x - phys1.x;
+        const dyPhysical = phys2.y - phys1.y;
+        
+        if (Math.abs(dxPhysical) < 0.1 || Math.abs(dyPhysical) < 0.1) {
+            setStatus({ type: 'danger', message: 'Calibration points are too close together! Choose components far apart.' });
+            return;
+        }
+
+        const scaleX = (calPoint2.x - calPoint1.x) / dxPhysical;
+        const scaleY = (calPoint2.y - calPoint1.y) / dyPhysical;
+        
+        const offsetX = calPoint1.x - (phys1.x * scaleX);
+        const offsetY = calPoint1.y - (phys1.y * scaleY);
+
+        let mappedCount = 0;
+        setRefDesignators(prev => prev.map(rd => {
+            const phys = ppData[rd.refDes];
+            // Only update if unmapped, or if we want to overwrite everything, let's only do unmapped for safety, 
+            // actually let's map EVERYTHING that is found in the P&P to perfectly align it.
+            if (phys) {
+                mappedCount++;
+                const newX = Math.round((phys.x * scaleX) + offsetX);
+                const newY = Math.round((phys.y * scaleY) + offsetY);
+                return { ...rd, locationX: newX, locationY: newY, isModified: true };
+            }
+            return rd;
+        }));
+
+        setStatus({ type: 'success', message: `Auto-calibration applied! Mapped ${mappedCount} components perfectly.` });
+        setCalibrationMode(false);
     };
 
     const handleSaveAll = async () => {
@@ -331,9 +456,17 @@ export default function VisualMapper({ designs }) {
                                 </div>
                             </div>
 
-                            {selectedDesignId && (
+                            {selectedDesignId && !calibrationMode && (
                                 <div style={{ marginTop: '40px' }}>
-                                    <h3 style={{ fontSize: '20px', fontWeight: '700', marginBottom: '16px', color: '#1C1C1C' }}>2. Select Component</h3>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                                        <h3 style={{ fontSize: '20px', fontWeight: '700', color: '#1C1C1C', margin: 0 }}>2. Select Component</h3>
+                                        <button 
+                                            onClick={() => setCalibrationMode(true)}
+                                            style={{ backgroundColor: '#F3E8FF', color: '#7E22CE', border: 'none', padding: '8px 16px', borderRadius: '8px', fontSize: '13px', fontWeight: '600', cursor: 'pointer' }}
+                                        >
+                                            ✨ Try Auto-Calibration
+                                        </button>
+                                    </div>
                                     <p style={{ fontSize: '14px', color: '#6B6B6B', marginBottom: '24px' }}>Click a component below, then click its location on the image.</p>
                                     
                                     <div style={{ maxHeight: '500px', overflowY: 'auto', paddingRight: '8px', marginBottom: '24px' }}>
@@ -393,6 +526,82 @@ export default function VisualMapper({ designs }) {
                                             <Save size={20} />
                                             {isSaving ? 'Saving...' : `Save ${refDesignators.filter(r => r.isModified).length} Locations`}
                                         </button>
+                                    )}
+                                </div>
+                            )}
+
+                            {selectedDesignId && calibrationMode && (
+                                <div style={{ marginTop: '40px', backgroundColor: '#F9FAFB', padding: '24px', borderRadius: '16px', border: '1px solid #E5E7EB' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+                                        <h3 style={{ fontSize: '20px', fontWeight: '700', color: '#1C1C1C', margin: 0 }}>✨ Auto-Calibration</h3>
+                                        <button 
+                                            onClick={() => setCalibrationMode(false)}
+                                            style={{ backgroundColor: 'transparent', color: '#6B7280', border: '1px solid #D1D5DB', padding: '6px 12px', borderRadius: '8px', fontSize: '13px', cursor: 'pointer' }}
+                                        >
+                                            Cancel
+                                        </button>
+                                    </div>
+                                    
+                                    {!ppData && (
+                                        <div>
+                                            <p style={{ fontSize: '14px', color: '#4B5563', marginBottom: '16px' }}>Upload your Altium Pick & Place `.txt` file to automatically map all components.</p>
+                                            <input 
+                                                type="file" 
+                                                accept=".txt,.csv"
+                                                ref={fileInputRef}
+                                                onChange={handleFileUpload}
+                                                style={{ display: 'none' }}
+                                            />
+                                            <button 
+                                                onClick={() => fileInputRef.current?.click()}
+                                                style={{ width: '100%', padding: '16px', backgroundColor: '#1C1C1C', color: '#FFF', borderRadius: '12px', border: 'none', fontWeight: '600', cursor: 'pointer' }}
+                                            >
+                                                Upload P&P File
+                                            </button>
+                                        </div>
+                                    )}
+
+                                    {ppData && (
+                                        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                                            <div style={{ padding: '16px', backgroundColor: calStep === 1 ? '#EEF2FF' : '#FFF', border: calStep === 1 ? '1px solid #6366F1' : '1px solid #E5E7EB', borderRadius: '12px' }}>
+                                                <h4 style={{ margin: '0 0 8px 0', color: '#1E3A8A', fontSize: '14px' }}>Step 1: Anchor Point 1</h4>
+                                                <select 
+                                                    value={calPoint1.refDes} 
+                                                    onChange={e => setCalPoint1({ ...calPoint1, refDes: e.target.value })}
+                                                    style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #CBD5E1', marginBottom: '8px' }}
+                                                    disabled={calStep !== 1}
+                                                >
+                                                    <option value="">Select a component...</option>
+                                                    {Object.keys(ppData).map(k => <option key={k} value={k}>{k}</option>)}
+                                                </select>
+                                                {calStep === 1 && <div style={{ fontSize: '12px', color: '#4338CA' }}>Now click this component on the image.</div>}
+                                                {calPoint1.x && <div style={{ fontSize: '12px', color: '#10B981', fontWeight: '600' }}>✓ Mapped at ({calPoint1.x}, {calPoint1.y})</div>}
+                                            </div>
+
+                                            <div style={{ padding: '16px', backgroundColor: calStep === 2 ? '#EEF2FF' : '#FFF', border: calStep === 2 ? '1px solid #6366F1' : '1px solid #E5E7EB', borderRadius: '12px' }}>
+                                                <h4 style={{ margin: '0 0 8px 0', color: '#1E3A8A', fontSize: '14px' }}>Step 2: Anchor Point 2 (Far from Point 1)</h4>
+                                                <select 
+                                                    value={calPoint2.refDes} 
+                                                    onChange={e => setCalPoint2({ ...calPoint2, refDes: e.target.value })}
+                                                    style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #CBD5E1', marginBottom: '8px' }}
+                                                    disabled={calStep !== 2}
+                                                >
+                                                    <option value="">Select a component...</option>
+                                                    {Object.keys(ppData).map(k => <option key={k} value={k}>{k}</option>)}
+                                                </select>
+                                                {calStep === 2 && <div style={{ fontSize: '12px', color: '#4338CA' }}>Now click this component on the image.</div>}
+                                                {calPoint2.x && <div style={{ fontSize: '12px', color: '#10B981', fontWeight: '600' }}>✓ Mapped at ({calPoint2.x}, {calPoint2.y})</div>}
+                                            </div>
+
+                                            {calStep === 3 && (
+                                                <button 
+                                                    onClick={runAutoCalibration}
+                                                    style={{ width: '100%', padding: '16px', backgroundColor: '#7E22CE', color: '#FFF', borderRadius: '12px', border: 'none', fontWeight: '700', cursor: 'pointer', boxShadow: '0 8px 20px rgba(126, 34, 206, 0.3)' }}
+                                                >
+                                                    Run Auto-Calibration
+                                                </button>
+                                            )}
+                                        </div>
                                     )}
                                 </div>
                             )}
