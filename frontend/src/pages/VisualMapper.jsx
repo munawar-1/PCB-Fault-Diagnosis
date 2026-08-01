@@ -343,44 +343,46 @@ export default function VisualMapper({ designs }) {
                                         No image uploaded for this Blueprint. <br />Upload one in the Knowledge Base.
                                     </div>
                                 ) : (
-                                    <div style={{ position: 'relative', display: 'inline-block', cursor: selectedRefDesId ? 'crosshair' : 'default', padding: '24px' }}>
-                                        <img 
-                                            ref={imageRef}
-                                            src={getImageUrl(selectedDesign.imagePath)} 
-                                            alt="PCB" 
-                                            onClick={handleImageClick}
-                                            style={{ maxWidth: '100%', maxHeight: '700px', objectFit: 'contain', display: 'block', borderRadius: '16px', boxShadow: '0 10px 40px rgba(0,0,0,0.1)' }}
-                                        />
-                                        
-                                        {refDesignators.map(rd => {
-                                            if (rd.locationX === null || rd.locationY === null) return null;
-                                            if (!imageRef.current) return null;
+                                    <div style={{ padding: '24px', display: 'inline-block', textAlign: 'center' }}>
+                                        <div style={{ position: 'relative', display: 'inline-block', cursor: selectedRefDesId ? 'crosshair' : 'default' }}>
+                                            <img 
+                                                ref={imageRef}
+                                                src={getImageUrl(selectedDesign.imagePath)} 
+                                                alt="PCB" 
+                                                onClick={handleImageClick}
+                                                style={{ maxWidth: '100%', maxHeight: '700px', objectFit: 'contain', display: 'block', borderRadius: '16px', boxShadow: '0 10px 40px rgba(0,0,0,0.1)' }}
+                                            />
                                             
-                                            const pctX = (rd.locationX / imageRef.current.naturalWidth) * 100;
-                                            const pctY = (rd.locationY / imageRef.current.naturalHeight) * 100;
+                                            {refDesignators.map(rd => {
+                                                if (rd.locationX === null || rd.locationY === null) return null;
+                                                if (!imageRef.current) return null;
+                                                
+                                                const pctX = (rd.locationX / imageRef.current.naturalWidth) * 100;
+                                                const pctY = (rd.locationY / imageRef.current.naturalHeight) * 100;
 
-                                            return (
-                                                <div 
-                                                    key={rd.id}
-                                                    style={{ 
-                                                        position: 'absolute', 
-                                                        left: `calc(${pctX}% + 24px)`, 
-                                                        top: `calc(${pctY}% + 24px)`, 
-                                                        transform: 'translate(-50%, -50%)', 
-                                                        pointerEvents: 'none', 
-                                                        zIndex: 10,
-                                                        display: 'flex',
-                                                        flexDirection: 'column',
-                                                        alignItems: 'center'
-                                                    }}
-                                                >
-                                                    <MapPin color="#2ECC71" fill="#FFFFFF" size={28} style={{ filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.3))' }} />
-                                                    <div style={{ backgroundColor: '#1C1C1C', color: '#FFF', padding: '4px 8px', borderRadius: '8px', fontSize: '12px', fontWeight: '700', marginTop: '6px', boxShadow: '0 4px 12px rgba(0,0,0,0.2)', whiteSpace: 'nowrap' }}>
-                                                        {rd.refDes}
+                                                return (
+                                                    <div 
+                                                        key={rd.id}
+                                                        style={{ 
+                                                            position: 'absolute', 
+                                                            left: `${pctX}%`, 
+                                                            top: `${pctY}%`, 
+                                                            transform: 'translate(-50%, -50%)', 
+                                                            pointerEvents: 'none', 
+                                                            zIndex: 10,
+                                                            display: 'flex',
+                                                            flexDirection: 'column',
+                                                            alignItems: 'center'
+                                                        }}
+                                                    >
+                                                        <MapPin color="#2ECC71" fill="#FFFFFF" size={28} style={{ filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.3))' }} />
+                                                        <div style={{ backgroundColor: '#1C1C1C', color: '#FFF', padding: '4px 8px', borderRadius: '8px', fontSize: '12px', fontWeight: '700', marginTop: '6px', boxShadow: '0 4px 12px rgba(0,0,0,0.2)', whiteSpace: 'nowrap' }}>
+                                                            {rd.refDes}
+                                                        </div>
                                                     </div>
-                                                </div>
-                                            );
-                                        })}
+                                                );
+                                            })}
+                                        </div>
                                     </div>
                                 )}
                             </div>
