@@ -1,0 +1,11 @@
+{
+  "boardId" : "INTEL-MB-V2-002",
+  "status" : null,
+  "errors" : [ {
+    "testPoint" : "TP_DIMM_A1_VDD",
+    "errorCode" : "ERR_VOLT_LOW",
+    "symptom" : "Memory slot A1 missing 1.2V reference; fails to POST",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.3778786892449051
+  } ]
+}

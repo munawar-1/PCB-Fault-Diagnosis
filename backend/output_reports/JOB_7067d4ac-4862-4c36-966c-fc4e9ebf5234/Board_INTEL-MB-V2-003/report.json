@@ -1,0 +1,11 @@
+{
+  "boardId" : "INTEL-MB-V2-003",
+  "status" : null,
+  "errors" : [ {
+    "testPoint" : "TP_PCIE_X16_TX",
+    "errorCode" : "ERR_LINK_FAIL",
+    "symptom" : "PCIe x16 slot fails to establish link with GPU",
+    "aiRecommendedFix" : "Technician repair notes: Cleaned connector contacts, replaced AC coupling capacitors C102/C103. Passed post-repair automated loop.",
+    "aiMatchScore" : 0.7697523187514488
+  } ]
+}

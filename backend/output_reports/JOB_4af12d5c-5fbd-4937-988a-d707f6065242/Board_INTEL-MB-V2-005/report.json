@@ -1,0 +1,11 @@
+{
+  "boardId" : "INTEL-MB-V2-005",
+  "status" : null,
+  "errors" : [ {
+    "testPoint" : "TP_CPU_VCORE",
+    "errorCode" : "ERR_OVER_VOLT",
+    "symptom" : "CPU VCORE spiking above safe 1.5V limit on boot",
+    "aiRecommendedFix" : "Voltage spike detected. Replaced standard 5V LDO chip U12.",
+    "aiMatchScore" : 0.5188739438153651
+  } ]
+}

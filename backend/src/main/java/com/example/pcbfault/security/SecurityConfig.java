@@ -51,7 +51,7 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(authz -> authz
-                .requestMatchers("/api/v1/auth/**").permitAll()
+                .requestMatchers("/api/v1/auth/**", "/uploads/**").permitAll()
                 .requestMatchers("/api/v1/knowledge/**").hasRole("ADMIN")
                 // For simplicity, other API endpoints are accessible by TECHNICIAN (or we can secure them more explicitly)
                 .requestMatchers("/api/v1/ai/**", "/api/v1/pcb-designs/**", "/api/v1/boards/**").hasAnyRole("TECHNICIAN", "ADMIN")

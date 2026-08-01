@@ -5,9 +5,16 @@ import { fetchWithAuth } from '../utils/api';
 
 export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDesignId, refreshDesigns }) {
   const [newName, setNewName] = useState('');
+  const [newDescription, setNewDescription] = useState('');
   
   const [isHistoryUploading, setIsHistoryUploading] = useState(false);
   const [historyResult, setHistoryResult] = useState('');
+  
+  const [isBomUploading, setIsBomUploading] = useState(false);
+  const [bomResult, setBomResult] = useState('');
+
+  const [isImageUploading, setIsImageUploading] = useState(false);
+  const [imageResult, setImageResult] = useState('');
 
   // Custom Dropdown State
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -30,11 +37,12 @@ export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDe
     fetchWithAuth('http://localhost:8080/api/v1/pcb-designs', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: newName, description: 'Added via Minimalist UI' })
+      body: JSON.stringify({ name: newName, description: newDescription || 'Added via Minimalist UI' })
     })
     .then(res => res.json())
     .then(() => {
       setNewName('');
+      setNewDescription('');
       refreshDesigns();
     })
     .catch(err => console.error(err));
@@ -90,10 +98,82 @@ export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDe
     .finally(() => setIsHistoryUploading(false));
   }, [selectedDesignId]);
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({ 
+  const { getRootProps: getHistoryProps, getInputProps: getHistoryInputProps, isDragActive: isHistoryDragActive } = useDropzone({ 
     onDrop,
     accept: { 'text/csv': ['.csv'], 'application/vnd.ms-excel': ['.csv'] }
   });
+
+  const onDropBom = useCallback((acceptedFiles) => {
+    if (!selectedDesignId) {
+      alert("Please select a PCB Blueprint on the Diagnostics page first.");
+      return;
+    }
+    const file = acceptedFiles[0];
+    if (!file) return;
+
+    setIsBomUploading(true);
+    setBomResult('');
+    
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    fetchWithAuth(`http://localhost:8080/api/v1/pcb-designs/${selectedDesignId}/bom`, {
+      method: 'POST',
+      body: formData
+    })
+    .then(async res => {
+      const text = await res.text();
+      if (!res.ok) throw new Error(text);
+      setBomResult("Success: " + text);
+    })
+    .catch(err => {
+      console.error(err);
+      setBomResult("Error: " + err.message);
+    })
+    .finally(() => setIsBomUploading(false));
+  }, [selectedDesignId]);
+
+  const { getRootProps: getBomProps, getInputProps: getBomInputProps, isDragActive: isBomDragActive } = useDropzone({ 
+    onDrop: onDropBom,
+    accept: { 'text/csv': ['.csv'], 'application/vnd.ms-excel': ['.csv'] }
+  });
+
+  const onDropImage = useCallback((acceptedFiles) => {
+    if (!selectedDesignId) {
+      alert("Please select a PCB Blueprint on the Diagnostics page first.");
+      return;
+    }
+    const file = acceptedFiles[0];
+    if (!file) return;
+
+    setIsImageUploading(true);
+    setImageResult('');
+    
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    fetchWithAuth(`http://localhost:8080/api/v1/pcb-designs/${selectedDesignId}/image`, {
+      method: 'POST',
+      body: formData
+    })
+    .then(async res => {
+      if (!res.ok) throw new Error("Failed to upload image");
+      setImageResult("Success: Image uploaded successfully.");
+      refreshDesigns();
+    })
+    .catch(err => {
+      console.error(err);
+      setImageResult("Error: " + err.message);
+    })
+    .finally(() => setIsImageUploading(false));
+  }, [selectedDesignId]);
+
+  const { getRootProps: getImageProps, getInputProps: getImageInputProps, isDragActive: isImageDragActive } = useDropzone({ 
+    onDrop: onDropImage,
+    accept: { 'image/*': ['.png', '.jpg', '.jpeg'] }
+  });
+
+
 
   return (
     <>
@@ -223,7 +303,7 @@ export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDe
           <p style={{ color: '#6B6B6B', fontSize: '18px', marginTop: '12px' }}>Manage PCB Blueprints and train the AI with historical data.</p>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '32px', marginBottom: '64px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '32px', marginBottom: '64px' }}>
           
           {/* Card 1: Add New Blueprint */}
           <div className="kb-card">
@@ -240,6 +320,14 @@ export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDe
                 onChange={e => setNewName(e.target.value)}
                 placeholder="Blueprint Name" 
               />
+              <textarea 
+                className="kb-input" 
+                value={newDescription}
+                onChange={e => setNewDescription(e.target.value)}
+                placeholder="Description" 
+                rows={3}
+                style={{ resize: 'vertical' }}
+              />
               <button type="submit" className="kb-btn-primary">
                 Create Blueprint
               </button>
@@ -250,7 +338,7 @@ export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDe
           <div className="kb-card">
             <h2 className="kb-title">2. Upload Historical Data</h2>
             <p className="kb-desc">
-              Upload a CSV file containing resolved error logs. The AI will learn from these past fixes to recommend solutions for future faulty boards.
+              Upload a CSV containing resolved error logs to train the AI.
             </p>
             
             <div style={{ marginTop: 'auto' }}>
@@ -294,13 +382,13 @@ export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDe
               </div>
 
               <div 
-                {...getRootProps()} 
+                {...getHistoryProps()} 
                 style={{
-                  border: !selectedDesignId ? '2px dashed #D1D5DB' : `2px dashed ${isDragActive ? '#2ECC71' : '#E5E7EB'}`,
+                  border: !selectedDesignId ? '2px dashed #D1D5DB' : `2px dashed ${isHistoryDragActive ? '#2ECC71' : '#E5E7EB'}`,
                   borderRadius: '20px',
                   padding: '40px 24px',
                   textAlign: 'center',
-                  backgroundColor: !selectedDesignId ? '#F8F6F3' : (isDragActive ? '#F0FDF4' : '#FAFAFA'),
+                  backgroundColor: !selectedDesignId ? '#F8F6F3' : (isHistoryDragActive ? '#F0FDF4' : '#FAFAFA'),
                   cursor: !selectedDesignId ? 'not-allowed' : 'pointer',
                   transition: 'all 0.2s ease',
                   display: 'flex',
@@ -310,7 +398,7 @@ export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDe
                   gap: '12px'
                 }}
               >
-                <input {...getInputProps()} disabled={!selectedDesignId} />
+                <input {...getHistoryInputProps()} disabled={!selectedDesignId} />
                 
                 {!selectedDesignId ? (
                   <>
@@ -327,7 +415,7 @@ export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDe
                   <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#1C1C1C', margin: 0 }}>Processing...</h3>
                 ) : (
                   <>
-                    <FileUp size={32} color={isDragActive ? '#2ECC71' : '#6B6B6B'} />
+                    <FileUp size={32} color={isHistoryDragActive ? '#2ECC71' : '#6B6B6B'} />
                     <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#1C1C1C', margin: 0 }}>Drag & Drop Machine Logs</h3>
                     <p style={{ fontSize: '14px', color: '#6B6B6B', margin: 0 }}>or click to browse CSV files</p>
                   </>
@@ -337,6 +425,118 @@ export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDe
               {historyResult && (
                 <div style={{ marginTop: '24px', fontWeight: '600', padding: '16px', borderRadius: '16px', backgroundColor: historyResult.startsWith('Success') ? '#ECFDF5' : '#FEF2F2', border: `1px solid ${historyResult.startsWith('Success') ? '#10B981' : '#EF4444'}`, color: historyResult.startsWith('Success') ? '#059669' : '#DC2626' }}>
                   {historyResult}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Card 3: BOM Upload */}
+          <div className="kb-card">
+            <h2 className="kb-title">3. Upload Bill of Materials</h2>
+            <p className="kb-desc">
+              Upload a BOM CSV (Component_Name, Part_Number, Reference_Designator) to map test points to physical parts.
+            </p>
+            <div style={{ marginTop: 'auto' }}>
+              <div 
+                {...getBomProps()} 
+                style={{
+                  border: !selectedDesignId ? '2px dashed #D1D5DB' : `2px dashed ${isBomDragActive ? '#2ECC71' : '#E5E7EB'}`,
+                  borderRadius: '20px',
+                  padding: '40px 24px',
+                  textAlign: 'center',
+                  backgroundColor: !selectedDesignId ? '#F8F6F3' : (isBomDragActive ? '#F0FDF4' : '#FAFAFA'),
+                  cursor: !selectedDesignId ? 'not-allowed' : 'pointer',
+                  transition: 'all 0.2s ease',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '12px',
+                  minHeight: '232px'
+                }}
+              >
+                <input {...getBomInputProps()} disabled={!selectedDesignId} />
+                
+                {!selectedDesignId ? (
+                  <>
+                    <div style={{ padding: '12px', borderRadius: '50%', backgroundColor: '#E5E7EB', display: 'inline-flex' }}>
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                      </svg>
+                    </div>
+                    <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#1C1C1C', margin: 0 }}>Select a Blueprint</h3>
+                  </>
+                ) : isBomUploading ? (
+                  <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#1C1C1C', margin: 0 }}>Processing...</h3>
+                ) : (
+                  <>
+                    <FileUp size={32} color={isBomDragActive ? '#2ECC71' : '#6B6B6B'} />
+                    <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#1C1C1C', margin: 0 }}>Drag & Drop BOM CSV</h3>
+                    <p style={{ fontSize: '14px', color: '#6B6B6B', margin: 0 }}>or click to browse</p>
+                  </>
+                )}
+              </div>
+              
+              {bomResult && (
+                <div style={{ marginTop: '24px', fontWeight: '600', padding: '16px', borderRadius: '16px', backgroundColor: bomResult.startsWith('Success') ? '#ECFDF5' : '#FEF2F2', border: `1px solid ${bomResult.startsWith('Success') ? '#10B981' : '#EF4444'}`, color: bomResult.startsWith('Success') ? '#059669' : '#DC2626' }}>
+                  {bomResult}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Card 4: Image Upload */}
+          <div className="kb-card">
+            <h2 className="kb-title">4. Upload PCB Image</h2>
+            <p className="kb-desc">
+              Upload an image of the PCB to be used in the Interactive Mapper for setting component coordinates.
+            </p>
+            <div style={{ marginTop: 'auto' }}>
+              <div 
+                {...getImageProps()} 
+                style={{
+                  border: !selectedDesignId ? '2px dashed #D1D5DB' : `2px dashed ${isImageDragActive ? '#2ECC71' : '#E5E7EB'}`,
+                  borderRadius: '20px',
+                  padding: '40px 24px',
+                  textAlign: 'center',
+                  backgroundColor: !selectedDesignId ? '#F8F6F3' : (isImageDragActive ? '#F0FDF4' : '#FAFAFA'),
+                  cursor: !selectedDesignId ? 'not-allowed' : 'pointer',
+                  transition: 'all 0.2s ease',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '12px',
+                  minHeight: '232px'
+                }}
+              >
+                <input {...getImageInputProps()} disabled={!selectedDesignId} />
+                
+                {!selectedDesignId ? (
+                  <>
+                    <div style={{ padding: '12px', borderRadius: '50%', backgroundColor: '#E5E7EB', display: 'inline-flex' }}>
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                      </svg>
+                    </div>
+                    <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#1C1C1C', margin: 0 }}>Select a Blueprint</h3>
+                  </>
+                ) : isImageUploading ? (
+                  <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#1C1C1C', margin: 0 }}>Processing...</h3>
+                ) : (
+                  <>
+                    <FileUp size={32} color={isImageDragActive ? '#2ECC71' : '#6B6B6B'} />
+                    <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#1C1C1C', margin: 0 }}>Drag & Drop Image</h3>
+                    <p style={{ fontSize: '14px', color: '#6B6B6B', margin: 0 }}>or click to browse (.jpg, .png)</p>
+                  </>
+                )}
+              </div>
+              
+              {imageResult && (
+                <div style={{ marginTop: '24px', fontWeight: '600', padding: '16px', borderRadius: '16px', backgroundColor: imageResult.startsWith('Success') ? '#ECFDF5' : '#FEF2F2', border: `1px solid ${imageResult.startsWith('Success') ? '#10B981' : '#EF4444'}`, color: imageResult.startsWith('Success') ? '#059669' : '#DC2626' }}>
+                  {imageResult}
                 </div>
               )}
             </div>

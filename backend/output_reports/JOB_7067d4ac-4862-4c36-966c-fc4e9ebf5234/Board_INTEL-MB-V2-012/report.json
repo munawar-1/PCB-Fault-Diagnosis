@@ -1,0 +1,11 @@
+{
+  "boardId" : "INTEL-MB-V2-012",
+  "status" : null,
+  "errors" : [ {
+    "testPoint" : "TP_AUDIO_ALC897",
+    "errorCode" : "ERR_IMPEDANCE_HIGH",
+    "symptom" : "Audio codec ALC897 output impedance abnormally high",
+    "aiRecommendedFix" : "Technician repair notes: Replaced audio DAC IC U12 and replaced blown output coupling capacitor C701. Passed post-repair automated loop.",
+    "aiMatchScore" : 0.7866596989009476
+  } ]
+}

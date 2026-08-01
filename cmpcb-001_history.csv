@@ -1,0 +1,6 @@
+Board_ID,Test_Point,Error_Code,Symptom,Repair_Action
+CMPCB-001-A1,U1,ERR-MCU-01,ESP32 MCU not booting due to undervoltage,Replaced failed capacitor C4 near U1.
+CMPCB-001-A2,U2,ERR-I2C-02,I2C bus timeout when communicating with IMU U2,Resoldered pull-up resistor R6 on SDA line.
+CMPCB-001-A3,U3,ERR-PWR-1V8,1.8V rail is 0V from PoL converter,Replaced faulty MPM38111GR-Z PoL module (U6).
+CMPCB-001-A4,ANT,ERR-RF-01,Poor Bluetooth signal strength,Reflowed solder joint on BLE Antenna (ANT) and L1.
+CMPCB-001-A5,S1,ERR-SW-01,Button press not registering on S1,Replaced tactile switch S1 and cleaned contacts.

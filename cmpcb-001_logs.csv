@@ -1,0 +1,6 @@
+Board_ID,Test_Point,Error_Code,Symptom,Technician_ID
+CMPCB-001-B1,U1,ERR-MCU-01,ESP32 MCU not booting due to undervoltage,T-012
+CMPCB-001-B1,U2,ERR-I2C-02,I2C bus timeout when communicating with IMU U2,T-045
+CMPCB-001-B2,U3,ERR-PWR-1V8,1.8V rail is 0V from PoL converter,T-089
+CMPCB-001-B3,ANT,ERR-RF-01,Poor Bluetooth signal strength,T-012
+CMPCB-001-B4,S1,ERR-SW-01,Button press not registering on S1,T-033

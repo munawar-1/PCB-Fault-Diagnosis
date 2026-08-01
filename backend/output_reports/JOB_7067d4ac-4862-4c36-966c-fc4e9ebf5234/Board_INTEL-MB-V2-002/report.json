@@ -1,0 +1,11 @@
+{
+  "boardId" : "INTEL-MB-V2-002",
+  "status" : null,
+  "errors" : [ {
+    "testPoint" : "TP_DIMM_A1_VDD",
+    "errorCode" : "ERR_VOLT_LOW",
+    "symptom" : "Memory slot A1 missing 1.2V reference; fails to POST",
+    "aiRecommendedFix" : "Technician repair notes: Replaced buck controller IC U15 and re-soldered feedback resistor R89. Passed post-repair automated loop.",
+    "aiMatchScore" : 0.6077505249885872
+  } ]
+}

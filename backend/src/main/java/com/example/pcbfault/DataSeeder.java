@@ -2,11 +2,17 @@ package com.example.pcbfault;
 
 import com.example.pcbfault.entity.PcbDesign;
 import com.example.pcbfault.entity.TestPoint;
+import com.example.pcbfault.entity.BillOfMaterials;
+import com.example.pcbfault.entity.ReferenceDesignator;
 import com.example.pcbfault.repository.PcbDesignRepository;
 import com.example.pcbfault.repository.TestPointRepository;
+import com.example.pcbfault.repository.BillOfMaterialsRepository;
+import com.example.pcbfault.repository.ReferenceDesignatorRepository;
+import com.example.pcbfault.repository.UserRepository;
 import com.example.pcbfault.dto.RepairNoteDto;
 import com.example.pcbfault.service.RepairRecommendationService;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,20 +21,26 @@ public class DataSeeder implements CommandLineRunner {
 
     private final PcbDesignRepository pcbDesignRepository;
     private final TestPointRepository testPointRepository;
+    private final BillOfMaterialsRepository bomRepository;
+    private final ReferenceDesignatorRepository refDesRepository;
     private final RepairRecommendationService recommendationService;
-    private final com.example.pcbfault.repository.UserRepository userRepository;
-    private final org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public DataSeeder(PcbDesignRepository pcbDesignRepository, 
+    public DataSeeder(UserRepository userRepository, 
+                      PasswordEncoder passwordEncoder,
+                      PcbDesignRepository pcbDesignRepository,
                       TestPointRepository testPointRepository, 
-                      RepairRecommendationService recommendationService,
-                      com.example.pcbfault.repository.UserRepository userRepository,
-                      org.springframework.security.crypto.password.PasswordEncoder passwordEncoder) {
-        this.pcbDesignRepository = pcbDesignRepository;
-        this.testPointRepository = testPointRepository;
-        this.recommendationService = recommendationService;
+                      BillOfMaterialsRepository bomRepository,
+                      ReferenceDesignatorRepository refDesRepository,
+                      RepairRecommendationService recommendationService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.pcbDesignRepository = pcbDesignRepository;
+        this.testPointRepository = testPointRepository;
+        this.bomRepository = bomRepository;
+        this.refDesRepository = refDesRepository;
+        this.recommendationService = recommendationService;
     }
 
     @Override
@@ -55,15 +67,42 @@ public class DataSeeder implements CommandLineRunner {
             design.setDescription("Standard ATX motherboard for consumer desktops.");
             design = pcbDesignRepository.save(design);
 
-            // 2. Create Test Points
+            // 2. Create BOM and RefDes
+            BillOfMaterials bom1 = new BillOfMaterials();
+            bom1.setPcbDesign(design);
+            bom1.setComponentName("10uF 16V Ceramic Capacitor");
+            bom1.setPartNumber("CAP-10UF-16V");
+            bom1 = bomRepository.save(bom1);
+
+            BillOfMaterials bom2 = new BillOfMaterials();
+            bom2.setPcbDesign(design);
+            bom2.setComponentName("Intel CPU VRM Phase Controller");
+            bom2.setPartNumber("VRM-INTEL-PH2");
+            bom2 = bomRepository.save(bom2);
+
+            ReferenceDesignator ref1 = new ReferenceDesignator();
+            ref1.setPcbDesign(design);
+            ref1.setBom(bom1);
+            ref1.setRefDes("C45");
+            ref1 = refDesRepository.save(ref1);
+
+            ReferenceDesignator ref2 = new ReferenceDesignator();
+            ref2.setPcbDesign(design);
+            ref2.setBom(bom2);
+            ref2.setRefDes("U12");
+            ref2 = refDesRepository.save(ref2);
+
+            // 3. Create Test Points
             TestPoint tpPower = new TestPoint();
-            tpPower.setName("TP_PWR_5V");
+            tpPower.setName("TP_USB3_FRONT_VBUS"); // using the actual name from the logs!
             tpPower.setPcbDesign(design);
+            tpPower.setConnectedRefDes(ref1);
             tpPower = testPointRepository.save(tpPower);
 
             TestPoint tpCpu = new TestPoint();
-            tpCpu.setName("TP_CPU_VCORE");
+            tpCpu.setName("TP_VRM_PHASE2"); // using the actual name from the logs!
             tpCpu.setPcbDesign(design);
+            tpCpu.setConnectedRefDes(ref2);
             tpCpu = testPointRepository.save(tpCpu);
 
             // 3. Create AI Historical Repair Notes (Technician logs)

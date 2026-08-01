@@ -1,0 +1,11 @@
+{
+  "boardId" : "INTEL-MB-V2-007",
+  "status" : null,
+  "errors" : [ {
+    "testPoint" : "TP_USB3_FRONT_VBUS",
+    "errorCode" : "ERR_SHORT_VBUS",
+    "symptom" : "Front panel USB 3.0 header VBUS shorted",
+    "aiRecommendedFix" : "Replaced shorted decoupling capacitor C402 and reflowed VRM MOSFET Q12. Verified stable operation for 2 hours.",
+    "aiMatchScore" : 0.7031204278237599
+  } ]
+}

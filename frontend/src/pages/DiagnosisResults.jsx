@@ -51,8 +51,8 @@ function FeedbackCard({ boardId, testPoint, errorCode, symptom }) {
   }
 
   return (
-    <div style={{ marginTop: '24px', paddingTop: '20px', borderTop: '1px dashed var(--border-color)' }}>
-      <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-secondary)', marginBottom: '12px' }}>
+    <div style={{ marginTop: '24px', paddingTop: '20px', borderTop: '1px dashed #E5E7EB' }}>
+      <div style={{ fontSize: '14px', fontWeight: '600', color: '#6B7280', marginBottom: '12px' }}>
         Did this recommendation solve the issue?
       </div>
 
@@ -69,8 +69,8 @@ function FeedbackCard({ boardId, testPoint, errorCode, symptom }) {
           <button
             onClick={() => setShowFixInput(true)}
             disabled={isSubmitting}
-            className="pill-button btn-secondary"
-            style={{ padding: '10px 20px', fontSize: '14px' }}
+            className="pill-button"
+            style={{ padding: '10px 20px', fontSize: '14px', backgroundColor: '#FFFFFF', color: '#1C1C1C', border: '1px solid #E5E7EB' }}
           >
             No, I used a different fix
           </button>
@@ -96,8 +96,8 @@ function FeedbackCard({ boardId, testPoint, errorCode, symptom }) {
             <button
               onClick={() => setShowFixInput(false)}
               disabled={isSubmitting}
-              className="pill-button btn-secondary"
-              style={{ padding: '10px 16px', fontSize: '14px' }}
+              className="pill-button"
+              style={{ padding: '10px 16px', fontSize: '14px', backgroundColor: '#FFFFFF', color: '#1C1C1C', border: '1px solid #E5E7EB' }}
             >
               Cancel
             </button>
@@ -110,6 +110,13 @@ function FeedbackCard({ boardId, testPoint, errorCode, symptom }) {
 
 export default function DiagnosisResults() {
   const [searchParams] = useSearchParams();
+  
+  // Inject light theme global overrides for this page
+  useEffect(() => {
+    document.body.style.backgroundColor = '#F4EBE1';
+    return () => { document.body.style.backgroundColor = ''; };
+  }, []);
+
   const jobId = searchParams.get('jobId');
   const [recommendations, setRecommendations] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -150,11 +157,11 @@ export default function DiagnosisResults() {
 
   if (error) {
     return (
-      <div className="page-container">
+      <div className="page-container" style={{ color: '#1C1C1C' }}>
         <div className="action-bar">
-          <h1>Diagnosis Results</h1>
+          <h1 style={{ color: '#1C1C1C' }}>Diagnosis Results</h1>
         </div>
-        <div className="minimal-section" style={{ color: '#f87171', backgroundColor: 'rgba(127, 29, 29, 0.2)', border: '1px solid #7f1d1d', padding: '24px', borderRadius: '12px' }}>
+        <div className="minimal-section" style={{ color: '#DC2626', backgroundColor: '#FEF2F2', border: '1px solid #FECACA', padding: '24px', borderRadius: '12px' }}>
           {error}
         </div>
       </div>
@@ -162,29 +169,29 @@ export default function DiagnosisResults() {
   }
 
   return (
-    <div className="page-container">
+    <div className="page-container" style={{ color: '#1C1C1C' }}>
       <div className="action-bar">
-        <h1>Diagnosis Results</h1>
-        <div style={{ color: 'var(--text-secondary)' }}>Ref: {jobId ? jobId.slice(0, 8) : ''}</div>
+        <h1 style={{ color: '#1C1C1C' }}>Diagnosis Results</h1>
+        <div style={{ color: '#6B7280' }}>Ref: {jobId ? jobId.slice(0, 8) : ''}</div>
       </div>
 
       <div className="minimal-grid" style={{ marginTop: '32px' }}>
         {recommendations.length > 0 ? (
           recommendations.map((rec, i) => (
-            <div key={i} className="result-card">
+            <div key={i} className="result-card" style={{ backgroundColor: '#FFFFFF', boxShadow: '0 4px 20px rgba(0,0,0,0.02)', border: '1px solid #E5E7EB', borderRadius: '24px', padding: '32px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-                <div className="high-contrast-text">{rec.matchedErrorCode}</div>
-                <div style={{ fontSize: '18px', fontWeight: '800', color: rec.similarityScore > 0.8 ? '#34d399' : '#fbbf24' }}>{(rec.similarityScore * 100).toFixed(0)}%</div>
+                <div className="high-contrast-text" style={{ color: '#1C1C1C', fontSize: '32px', fontWeight: '800' }}>{rec.matchedErrorCode}</div>
+                <div style={{ fontSize: '18px', fontWeight: '800', color: rec.similarityScore > 0.8 ? '#10B981' : '#F59E0B' }}>{(rec.similarityScore * 100).toFixed(0)}%</div>
               </div>
 
               <div style={{ marginBottom: '32px' }}>
-                <span style={{ color: 'var(--text-secondary)', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Test Point</span>
-                <div style={{ fontSize: '20px', fontWeight: '600', color: 'var(--text-primary)', marginTop: '4px' }}>{rec.testPointName}</div>
+                <span style={{ color: '#6B7280', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Test Point</span>
+                <div style={{ fontSize: '20px', fontWeight: '600', color: '#1C1C1C', marginTop: '4px' }}>{rec.testPointName}</div>
               </div>
 
-              <div>
-                <span style={{ color: 'var(--text-secondary)', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Repair Step</span>
-                <p style={{ fontSize: '18px', marginTop: '8px', lineHeight: '1.6', color: 'var(--text-primary)' }}>{rec.recommendedRepair}</p>
+              <div style={{ borderTop: '1px solid #E5E7EB', paddingTop: '24px' }}>
+                <span style={{ color: '#6B7280', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Repair Step</span>
+                <p style={{ fontSize: '18px', marginTop: '8px', lineHeight: '1.6', color: '#1C1C1C' }}>{rec.recommendedRepair}</p>
               </div>
 
               <FeedbackCard 

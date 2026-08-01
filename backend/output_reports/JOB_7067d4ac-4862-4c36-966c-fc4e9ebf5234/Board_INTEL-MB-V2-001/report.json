@@ -1,0 +1,11 @@
+{
+  "boardId" : "INTEL-MB-V2-001",
+  "status" : null,
+  "errors" : [ {
+    "testPoint" : "TP_VRM_PHASE1",
+    "errorCode" : "ERR_SHORT_GND",
+    "symptom" : "VRM Phase 1 short to ground; board immediately powers off",
+    "aiRecommendedFix" : "Replaced shorted decoupling capacitor C402 and reflowed VRM MOSFET Q12. Board successfully re-tested and passed QC inspection.",
+    "aiMatchScore" : 0.7638210258552124
+  } ]
+}

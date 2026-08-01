@@ -406,7 +406,7 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
                     <CheckCircle2 size={32} color="#2ECC71" />
                     <span style={{ fontSize: '15px', fontWeight: '600', color: '#1C1C1C' }}>Batch Complete!</span>
                     <button 
-                      onClick={(e) => { e.stopPropagation(); navigate(`/reports/master?jobId=${batchJobId}`); }} 
+                      onClick={(e) => { e.stopPropagation(); navigate(`/reports/master?jobId=${batchJobId}&pcbDesignId=${selectedDesignId}`); }} 
                       className="bento-btn-primary" 
                       style={{ padding: '8px 16px', fontSize: '14px', marginTop: '12px' }}
                     >
@@ -514,7 +514,7 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
 
                       <button
                         className="bento-btn-outline"
-                        onClick={() => navigate(`/reports/master?jobId=${job.jobId}&batchNum=${batchNum}`)}
+                        onClick={() => navigate(`/reports/master?jobId=${job.jobId}&batchNum=${batchNum}&pcbDesignId=${selectedDesignId}`)}
                         style={{ marginTop: 'auto', width: '100%' }}
                       >
                         View Full Report
