@@ -1,20 +1,20 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { useDropzone } from 'react-dropzone';
-import { Trash2, FileUp, ChevronDown } from 'lucide-react';
+import { Trash2, FileUp, ChevronDown, Save, Brain, Database, CheckCircle2, History } from 'lucide-react';
 import { fetchWithAuth } from '../utils/api';
 
 export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDesignId, refreshDesigns }) {
+  // Create Form State
   const [newName, setNewName] = useState('');
   const [newDescription, setNewDescription] = useState('');
+  const [bomFile, setBomFile] = useState(null);
+  const [imageFile, setImageFile] = useState(null);
+  const [isSaving, setIsSaving] = useState(false);
   
+  // Historical Training State
   const [isHistoryUploading, setIsHistoryUploading] = useState(false);
-  const [historyResult, setHistoryResult] = useState('');
-  
-  const [isBomUploading, setIsBomUploading] = useState(false);
-  const [bomResult, setBomResult] = useState('');
-
-  const [isImageUploading, setIsImageUploading] = useState(false);
-  const [imageResult, setImageResult] = useState('');
+  const [historicalNotes, setHistoricalNotes] = useState([]);
+  const [showTraining, setShowTraining] = useState(false);
 
   // Custom Dropdown State
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -30,22 +30,75 @@ export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDe
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const handleCreate = (e) => {
+  // Fetch historical notes when design changes or after new upload
+  useEffect(() => {
+    if (selectedDesignId) {
+      fetchWithAuth(`http://localhost:8080/api/v1/ai/historical-notes?pcbDesignId=${selectedDesignId}`)
+        .then(res => res.json())
+        .then(data => setHistoricalNotes(data || []))
+        .catch(err => console.error("Failed to fetch historical notes", err));
+    } else {
+      setHistoricalNotes([]);
+      setShowTraining(false);
+    }
+  }, [selectedDesignId, isHistoryUploading]);
+
+  const handleSaveBlueprint = async (e) => {
     e.preventDefault();
-    if (!newName) return;
-    
-    fetchWithAuth('http://localhost:8080/api/v1/pcb-designs', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: newName, description: newDescription || 'Added via Minimalist UI' })
-    })
-    .then(res => res.json())
-    .then(() => {
+    if (!newName) {
+      alert("Please enter a Blueprint Name.");
+      return;
+    }
+    if (!bomFile || !imageFile) {
+      alert("Please provide both a BOM CSV and a PCB Image to complete the blueprint.");
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      // 1. Create Blueprint
+      const createRes = await fetchWithAuth('http://localhost:8080/api/v1/pcb-designs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: newName, description: newDescription || 'Added via Unified UI' })
+      });
+      if (!createRes.ok) throw new Error("Failed to create blueprint");
+      const designData = await createRes.json();
+      const newDesignId = designData.id;
+
+      // 2. Upload BOM
+      const bomData = new FormData();
+      bomData.append('file', bomFile);
+      const bomRes = await fetchWithAuth(`http://localhost:8080/api/v1/pcb-designs/${newDesignId}/bom`, {
+        method: 'POST',
+        body: bomData
+      });
+      if (!bomRes.ok) throw new Error(await bomRes.text());
+
+      // 3. Upload Image
+      const imgData = new FormData();
+      imgData.append('file', imageFile);
+      const imgRes = await fetchWithAuth(`http://localhost:8080/api/v1/pcb-designs/${newDesignId}/image`, {
+        method: 'POST',
+        body: imgData
+      });
+      if (!imgRes.ok) throw new Error("Failed to upload image");
+
+      // Success
       setNewName('');
       setNewDescription('');
+      setBomFile(null);
+      setImageFile(null);
       refreshDesigns();
-    })
-    .catch(err => console.error(err));
+      setSelectedDesignId(newDesignId);
+      alert("Blueprint saved successfully!");
+
+    } catch (err) {
+      console.error(err);
+      alert("Error saving blueprint: " + err.message);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleDeleteDesign = (designId) => {
@@ -67,17 +120,12 @@ export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDe
     }
   };
 
-  const onDrop = useCallback((acceptedFiles) => {
-    if (!selectedDesignId) {
-      alert("Please select a PCB Blueprint on the Diagnostics page first.");
-      return;
-    }
+  const onDropHistory = useCallback((acceptedFiles) => {
+    if (!selectedDesignId) return;
     const file = acceptedFiles[0];
     if (!file) return;
 
     setIsHistoryUploading(true);
-    setHistoryResult('');
-    
     const formData = new FormData();
     formData.append('file', file);
     formData.append('pcbDesignId', selectedDesignId);
@@ -89,489 +137,295 @@ export default function KnowledgeBase({ designs, selectedDesignId, setSelectedDe
     .then(async res => {
       const text = await res.text();
       if (!res.ok) throw new Error(text);
-      setHistoryResult("Success: " + text);
+      alert("Success: " + text);
     })
     .catch(err => {
       console.error(err);
-      setHistoryResult("Error: " + err.message);
+      alert("Error uploading historical data: " + err.message);
     })
     .finally(() => setIsHistoryUploading(false));
   }, [selectedDesignId]);
 
   const { getRootProps: getHistoryProps, getInputProps: getHistoryInputProps, isDragActive: isHistoryDragActive } = useDropzone({ 
-    onDrop,
-    accept: { 'text/csv': ['.csv'], 'application/vnd.ms-excel': ['.csv'] }
+    onDrop: onDropHistory,
+    accept: { 'text/csv': ['.csv'], 'application/vnd.ms-excel': ['.csv'] },
+    multiple: false
   });
-
-  const onDropBom = useCallback((acceptedFiles) => {
-    if (!selectedDesignId) {
-      alert("Please select a PCB Blueprint on the Diagnostics page first.");
-      return;
-    }
-    const file = acceptedFiles[0];
-    if (!file) return;
-
-    setIsBomUploading(true);
-    setBomResult('');
-    
-    const formData = new FormData();
-    formData.append('file', file);
-    
-    fetchWithAuth(`http://localhost:8080/api/v1/pcb-designs/${selectedDesignId}/bom`, {
-      method: 'POST',
-      body: formData
-    })
-    .then(async res => {
-      const text = await res.text();
-      if (!res.ok) throw new Error(text);
-      setBomResult("Success: " + text);
-    })
-    .catch(err => {
-      console.error(err);
-      setBomResult("Error: " + err.message);
-    })
-    .finally(() => setIsBomUploading(false));
-  }, [selectedDesignId]);
 
   const { getRootProps: getBomProps, getInputProps: getBomInputProps, isDragActive: isBomDragActive } = useDropzone({ 
-    onDrop: onDropBom,
-    accept: { 'text/csv': ['.csv'], 'application/vnd.ms-excel': ['.csv'] }
+    onDrop: (files) => setBomFile(files[0]),
+    accept: { 'text/csv': ['.csv'], 'application/vnd.ms-excel': ['.csv'] },
+    multiple: false
   });
-
-  const onDropImage = useCallback((acceptedFiles) => {
-    if (!selectedDesignId) {
-      alert("Please select a PCB Blueprint on the Diagnostics page first.");
-      return;
-    }
-    const file = acceptedFiles[0];
-    if (!file) return;
-
-    setIsImageUploading(true);
-    setImageResult('');
-    
-    const formData = new FormData();
-    formData.append('file', file);
-    
-    fetchWithAuth(`http://localhost:8080/api/v1/pcb-designs/${selectedDesignId}/image`, {
-      method: 'POST',
-      body: formData
-    })
-    .then(async res => {
-      if (!res.ok) throw new Error("Failed to upload image");
-      setImageResult("Success: Image uploaded successfully.");
-      refreshDesigns();
-    })
-    .catch(err => {
-      console.error(err);
-      setImageResult("Error: " + err.message);
-    })
-    .finally(() => setIsImageUploading(false));
-  }, [selectedDesignId]);
 
   const { getRootProps: getImageProps, getInputProps: getImageInputProps, isDragActive: isImageDragActive } = useDropzone({ 
-    onDrop: onDropImage,
-    accept: { 'image/*': ['.png', '.jpg', '.jpeg'] }
+    onDrop: (files) => setImageFile(files[0]),
+    accept: { 'image/*': ['.png', '.jpg', '.jpeg'] },
+    multiple: false
   });
 
-
+  const activeDesign = designs.find(d => d.id === selectedDesignId);
 
   return (
     <>
       <style>{`
-        body { background-color: #F4EBE1 !important; margin: 0; font-family: 'Inter', sans-serif; }
-        .kb-card {
-          background-color: #FFFFFF;
-          border-radius: 24px;
-          padding: 40px;
-          box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05);
-          display: flex;
-          flex-direction: column;
-        }
-        .kb-title {
-          font-family: 'Poppins', 'Inter', sans-serif;
-          font-size: 24px;
-          font-weight: 800;
-          color: #1C1C1C;
-          margin-bottom: 16px;
-        }
-        .kb-desc {
-          font-size: 16px;
-          color: #6B6B6B;
-          margin-bottom: 32px;
-          line-height: 1.6;
-        }
-        .kb-input {
-          width: 100%;
-          padding: 16px 24px;
-          border-radius: 9999px;
-          border: 1px solid #E5E7EB;
-          background-color: #F9F9F9;
-          font-size: 15px;
-          outline: none;
-          color: #1C1C1C;
-          transition: border-color 0.2s;
-        }
-        .kb-input:focus {
-          border-color: #2ECC71;
-          background-color: #FFFFFF;
-        }
-        .custom-select-container {
-          position: relative;
-          width: 100%;
-          margin-bottom: 24px;
-        }
-        .custom-select-trigger {
-          width: 100%;
-          padding: 16px 24px;
-          border-radius: 9999px;
-          border: 1px solid #E5E7EB;
-          background-color: #FAFAFA;
-          font-size: 16px;
-          font-weight: 600;
-          color: #1C1C1C;
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          cursor: pointer;
-          transition: border-color 0.2s, background-color 0.2s;
-        }
-        .custom-select-trigger:hover, .custom-select-container.open .custom-select-trigger {
-          border-color: #2ECC71;
-          background-color: #FFFFFF;
-        }
-        .custom-select-dropdown {
-          position: absolute;
-          top: calc(100% + 8px);
-          left: 0;
-          right: 0;
-          background-color: #FFFFFF;
-          border-radius: 24px;
-          box-shadow: 0 10px 40px rgba(0,0,0,0.08);
-          border: 1px solid #E5E7EB;
-          overflow: hidden;
-          z-index: 50;
-          opacity: 0;
-          visibility: hidden;
-          transform: translateY(-10px);
-          transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .custom-select-container.open .custom-select-dropdown {
-          opacity: 1;
-          visibility: visible;
-          transform: translateY(0);
-        }
-        .custom-select-option {
-          padding: 16px 24px;
-          cursor: pointer;
-          font-weight: 500;
-          color: #6B6B6B;
-          transition: background-color 0.1s, color 0.1s;
-        }
-        .custom-select-option:hover {
-          background-color: #FAFAFA;
-          color: #1C1C1C;
-        }
-        .custom-select-option.selected {
-          background-color: #ECFDF5;
-          color: #059669;
-          font-weight: 600;
-        }
-        .kb-btn-primary {
-          width: 100%;
-          padding: 16px 24px;
-          background-color: #2ECC71;
-          color: #FFFFFF;
-          border: none;
-          border-radius: 9999px;
-          font-size: 16px;
-          font-weight: 600;
-          cursor: pointer;
-          transition: transform 0.2s, background-color 0.2s;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-        .kb-btn-primary:hover:not(:disabled) {
-          transform: translateY(-1px);
-          background-color: #27AE60;
-        }
+        body { background-color: #F4EBE1 !important; margin: 0; }
+        .navbar { background-color: transparent !important; border-bottom: none !important; }
+        .bento-hero { background-color: #F4EBE1; padding: 60px 24px 160px 24px; text-align: center; }
+        .bento-hero h1 { font-family: 'Poppins', sans-serif; font-size: 56px; font-weight: 800; color: #1C1C1C; margin: 0 0 16px 0; letter-spacing: -0.03em; }
+        .bento-content { background-color: #FAFAFA; min-height: 800px; border-top-left-radius: 64px; border-top-right-radius: 64px; padding: 0 40px 80px 40px; position: relative; }
+        .bento-content::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(0,0,0,0.05), transparent); }
+        .bento-card { background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 32px; padding: 48px; box-shadow: 0 12px 40px rgba(0,0,0,0.04), 0 2px 10px rgba(0,0,0,0.02); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .bento-card:hover { transform: translateY(-4px); box-shadow: 0 20px 60px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.03); border-color: #D1D5DB; }
+        .bento-card-title { font-size: 28px; font-weight: 800; color: #1C1C1C; margin: 0 0 12px 0; font-family: 'Poppins', sans-serif; letter-spacing: -0.01em; }
+        .bento-card-desc { font-size: 16px; color: #6B6B6B; margin: 0 0 32px 0; line-height: 1.6; }
+        .custom-select-container { position: relative; width: 100%; max-width: 600px; margin: 0 auto; text-align: left; z-index: 100; }
+        .custom-select-trigger { padding: 16px 24px; border-radius: 9999px; border: 2px solid #E5E7EB; background-color: #FFFFFF; font-size: 16px; font-weight: 600; color: #1C1C1C; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
+        .custom-select-trigger:hover, .custom-select-container.open .custom-select-trigger { border-color: #2ECC71; background-color: #FFFFFF; box-shadow: 0 4px 12px rgba(46, 204, 113, 0.1); }
+        .custom-select-dropdown { position: absolute; top: calc(100% + 8px); left: 0; right: 0; background-color: #FFFFFF; border-radius: 24px; box-shadow: 0 10px 40px rgba(0,0,0,0.08); border: 2px solid #E5E7EB; overflow: hidden; z-index: 50; opacity: 0; visibility: hidden; transform: translateY(-10px); transition: all 0.2s; }
+        .custom-select-container.open .custom-select-dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
+        .custom-select-option { padding: 16px 24px; cursor: pointer; font-weight: 500; color: #6B6B6B; transition: all 0.1s; }
+        .custom-select-option:hover { background-color: #FAFAFA; color: #1C1C1C; }
+        .custom-select-option.selected { background-color: #ECFDF5; color: #059669; font-weight: 600; }
+        .bento-input { width: 100%; padding: 18px 24px; border-radius: 20px; border: 2px solid #E5E7EB; font-size: 15px; outline: none; background: #FFFFFF; transition: all 0.2s; margin-bottom: 16px; box-sizing: border-box; }
+        .bento-input:focus { border-color: #2ECC71; background: #FFFFFF; box-shadow: 0 0 0 4px rgba(46, 204, 113, 0.1); }
+        .bento-dropzone { border: 2px dashed #D1D5DB; border-radius: 24px; padding: 48px 24px; text-align: center; background-color: #FAFAFA; cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; margin-bottom: 16px; }
+        .bento-dropzone:hover { background-color: #F8FDF9; border-color: #2ECC71; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(46, 204, 113, 0.08); }
+        .bento-dropzone.active { border-color: #2ECC71; background-color: #ECFDF5; }
+        .bento-btn-primary { background-color: #2ECC71; color: #FFFFFF; border: none; border-radius: 9999px; padding: 16px 36px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 12px; width: 100%; }
+        .bento-btn-primary:hover:not(:disabled) { transform: scale(0.98); background-color: #27AE60; }
+        .bento-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+        .table-container { width: 100%; overflow-x: auto; border-radius: 16px; border: 1px solid #E5E7EB; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { padding: 16px; background-color: #FAFAFA; border-bottom: 1px solid #E5E7EB; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: #6B6B6B; }
+        td { padding: 16px; border-bottom: 1px solid #E5E7EB; font-size: 14px; color: #1C1C1C; }
+        tr:last-child td { border-bottom: none; }
       `}</style>
-      
-      <div className="page-container" style={{ padding: '40px 64px' }}>
-        <div style={{ marginBottom: '48px' }}>
-          <h1 style={{ fontFamily: 'Poppins, sans-serif', fontSize: '48px', fontWeight: '800', color: '#1C1C1C', margin: 0, letterSpacing: '-0.02em' }}>Knowledge Base</h1>
-          <p style={{ color: '#6B6B6B', fontSize: '18px', marginTop: '12px' }}>Manage PCB Blueprints and train the AI with historical data.</p>
+
+      <div style={{ fontFamily: "'Inter', sans-serif" }}>
+        
+        {/* Header Area */}
+        <div className="bento-hero">
+          <h1>PCB Blueprints & AI Training</h1>
+          <p style={{ color: '#6B6B6B', fontSize: '18px', maxWidth: '600px', margin: '0 auto' }}>
+            Register new PCB models, map their components, and train the AI engine using historical machine logs.
+          </p>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '32px', marginBottom: '64px' }}>
+        {/* Content Area */}
+        <div className="bento-content">
           
-          {/* Card 1: Add New Blueprint */}
-          <div className="kb-card">
-            <h2 className="kb-title">1. Register PCB Design</h2>
-            <p className="kb-desc">
-              Create a new profile for a PCB model before uploading its repair history. This keeps the AI's recommendations accurate and separate.
-            </p>
-            
-            <form onSubmit={handleCreate} style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginTop: 'auto' }}>
-              <input 
-                type="text" 
-                className="kb-input" 
-                value={newName}
-                onChange={e => setNewName(e.target.value)}
-                placeholder="Blueprint Name" 
-              />
-              <textarea 
-                className="kb-input" 
-                value={newDescription}
-                onChange={e => setNewDescription(e.target.value)}
-                placeholder="Description" 
-                rows={3}
-                style={{ resize: 'vertical' }}
-              />
-              <button type="submit" className="kb-btn-primary">
-                Create Blueprint
-              </button>
-            </form>
-          </div>
-
-          {/* Card 2: Bulk AI Training Upload */}
-          <div className="kb-card">
-            <h2 className="kb-title">2. Upload Historical Data</h2>
-            <p className="kb-desc">
-              Upload a CSV containing resolved error logs to train the AI.
-            </p>
-            
-            <div style={{ marginTop: 'auto' }}>
-              <div className={`custom-select-container ${isDropdownOpen ? 'open' : ''}`} ref={dropdownRef}>
+          {/* Blueprint Selector */}
+          <div style={{ margin: '-40px auto 60px auto', maxWidth: '600px' }}>
+            <div className={`custom-select-container ${isDropdownOpen ? 'open' : ''}`} ref={dropdownRef}>
+              <div className="custom-select-trigger" onClick={() => setIsDropdownOpen(!isDropdownOpen)}>
+                <span>
+                  {selectedDesignId 
+                    ? `Managing: ${activeDesign?.name || 'Unknown'}` 
+                    : 'Select a Blueprint to Manage...'}
+                </span>
+                <ChevronDown size={20} color="#6B6B6B" style={{ transform: isDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }} />
+              </div>
+              
+              <div className="custom-select-dropdown">
                 <div 
-                  className="custom-select-trigger" 
-                  onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                  className={`custom-select-option ${!selectedDesignId ? 'selected' : ''}`}
+                  onClick={() => { setSelectedDesignId(''); setIsDropdownOpen(false); setShowTraining(false); }}
                 >
-                  <span>
-                    {selectedDesignId 
-                      ? designs.find(d => d.id === selectedDesignId)?.name || 'Select Target PCB Blueprint...'
-                      : 'Select Target PCB Blueprint...'
-                    }
-                  </span>
-                  <ChevronDown size={20} color="#6B6B6B" style={{ transform: isDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }} />
+                  + Create New Blueprint
                 </div>
-                
-                <div className="custom-select-dropdown">
+                {designs.map(design => (
                   <div 
-                    className={`custom-select-option ${!selectedDesignId ? 'selected' : ''}`}
-                    onClick={() => {
-                      setSelectedDesignId('');
-                      setIsDropdownOpen(false);
-                    }}
+                    key={design.id}
+                    className={`custom-select-option ${selectedDesignId === design.id ? 'selected' : ''}`}
+                    onClick={() => { setSelectedDesignId(design.id); setIsDropdownOpen(false); }}
                   >
-                    Select Target PCB Blueprint...
+                    {design.name}
                   </div>
-                  {designs.map(d => (
-                    <div 
-                      key={d.id} 
-                      className={`custom-select-option ${selectedDesignId === d.id ? 'selected' : ''}`}
-                      onClick={() => {
-                        setSelectedDesignId(d.id);
-                        setIsDropdownOpen(false);
-                      }}
-                    >
-                      {d.name}
-                    </div>
-                  ))}
-                </div>
+                ))}
               </div>
-
-              <div 
-                {...getHistoryProps()} 
-                style={{
-                  border: !selectedDesignId ? '2px dashed #D1D5DB' : `2px dashed ${isHistoryDragActive ? '#2ECC71' : '#E5E7EB'}`,
-                  borderRadius: '20px',
-                  padding: '40px 24px',
-                  textAlign: 'center',
-                  backgroundColor: !selectedDesignId ? '#F8F6F3' : (isHistoryDragActive ? '#F0FDF4' : '#FAFAFA'),
-                  cursor: !selectedDesignId ? 'not-allowed' : 'pointer',
-                  transition: 'all 0.2s ease',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '12px'
-                }}
-              >
-                <input {...getHistoryInputProps()} disabled={!selectedDesignId} />
-                
-                {!selectedDesignId ? (
-                  <>
-                    <div style={{ padding: '12px', borderRadius: '50%', backgroundColor: '#E5E7EB', display: 'inline-flex' }}>
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                      </svg>
-                    </div>
-                    <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#1C1C1C', margin: 0 }}>Select a Blueprint Above First</h3>
-                    <p style={{ fontSize: '14px', color: '#6B6B6B', margin: 0 }}>Choose an existing PCB blueprint from the dropdown to start training.</p>
-                  </>
-                ) : isHistoryUploading ? (
-                  <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#1C1C1C', margin: 0 }}>Processing...</h3>
-                ) : (
-                  <>
-                    <FileUp size={32} color={isHistoryDragActive ? '#2ECC71' : '#6B6B6B'} />
-                    <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#1C1C1C', margin: 0 }}>Drag & Drop Machine Logs</h3>
-                    <p style={{ fontSize: '14px', color: '#6B6B6B', margin: 0 }}>or click to browse CSV files</p>
-                  </>
-                )}
-              </div>
-              
-              {historyResult && (
-                <div style={{ marginTop: '24px', fontWeight: '600', padding: '16px', borderRadius: '16px', backgroundColor: historyResult.startsWith('Success') ? '#ECFDF5' : '#FEF2F2', border: `1px solid ${historyResult.startsWith('Success') ? '#10B981' : '#EF4444'}`, color: historyResult.startsWith('Success') ? '#059669' : '#DC2626' }}>
-                  {historyResult}
-                </div>
-              )}
             </div>
           </div>
 
-          {/* Card 3: BOM Upload */}
-          <div className="kb-card">
-            <h2 className="kb-title">3. Upload Bill of Materials</h2>
-            <p className="kb-desc">
-              Upload a BOM CSV (Component_Name, Part_Number, Reference_Designator) to map test points to physical parts.
-            </p>
-            <div style={{ marginTop: 'auto' }}>
-              <div 
-                {...getBomProps()} 
-                style={{
-                  border: !selectedDesignId ? '2px dashed #D1D5DB' : `2px dashed ${isBomDragActive ? '#2ECC71' : '#E5E7EB'}`,
-                  borderRadius: '20px',
-                  padding: '40px 24px',
-                  textAlign: 'center',
-                  backgroundColor: !selectedDesignId ? '#F8F6F3' : (isBomDragActive ? '#F0FDF4' : '#FAFAFA'),
-                  cursor: !selectedDesignId ? 'not-allowed' : 'pointer',
-                  transition: 'all 0.2s ease',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '12px',
-                  minHeight: '232px'
-                }}
-              >
-                <input {...getBomInputProps()} disabled={!selectedDesignId} />
+          <div style={{ maxWidth: '1000px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '40px' }}>
+            
+            {/* Create / Edit Form */}
+            {!selectedDesignId ? (
+              <div className="bento-card">
+                <h2 className="bento-card-title">Register PCB Design</h2>
+                <p className="bento-card-desc">Define a new PCB model, upload its component map (BOM), and provide the high-resolution image used for the Interactive Visualizer.</p>
                 
-                {!selectedDesignId ? (
-                  <>
-                    <div style={{ padding: '12px', borderRadius: '50%', backgroundColor: '#E5E7EB', display: 'inline-flex' }}>
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                      </svg>
+                <form onSubmit={handleSaveBlueprint}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', marginBottom: '24px' }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '600', marginBottom: '8px', color: '#1C1C1C' }}>Blueprint Name</label>
+                      <input 
+                        className="bento-input" 
+                        placeholder="e.g. ESP32 Circuit Mind" 
+                        value={newName} 
+                        onChange={e => setNewName(e.target.value)} 
+                        required 
+                      />
                     </div>
-                    <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#1C1C1C', margin: 0 }}>Select a Blueprint</h3>
-                  </>
-                ) : isBomUploading ? (
-                  <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#1C1C1C', margin: 0 }}>Processing...</h3>
-                ) : (
-                  <>
-                    <FileUp size={32} color={isBomDragActive ? '#2ECC71' : '#6B6B6B'} />
-                    <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#1C1C1C', margin: 0 }}>Drag & Drop BOM CSV</h3>
-                    <p style={{ fontSize: '14px', color: '#6B6B6B', margin: 0 }}>or click to browse</p>
-                  </>
-                )}
-              </div>
-              
-              {bomResult && (
-                <div style={{ marginTop: '24px', fontWeight: '600', padding: '16px', borderRadius: '16px', backgroundColor: bomResult.startsWith('Success') ? '#ECFDF5' : '#FEF2F2', border: `1px solid ${bomResult.startsWith('Success') ? '#10B981' : '#EF4444'}`, color: bomResult.startsWith('Success') ? '#059669' : '#DC2626' }}>
-                  {bomResult}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Card 4: Image Upload */}
-          <div className="kb-card">
-            <h2 className="kb-title">4. Upload PCB Image</h2>
-            <p className="kb-desc">
-              Upload an image of the PCB to be used in the Interactive Mapper for setting component coordinates.
-            </p>
-            <div style={{ marginTop: 'auto' }}>
-              <div 
-                {...getImageProps()} 
-                style={{
-                  border: !selectedDesignId ? '2px dashed #D1D5DB' : `2px dashed ${isImageDragActive ? '#2ECC71' : '#E5E7EB'}`,
-                  borderRadius: '20px',
-                  padding: '40px 24px',
-                  textAlign: 'center',
-                  backgroundColor: !selectedDesignId ? '#F8F6F3' : (isImageDragActive ? '#F0FDF4' : '#FAFAFA'),
-                  cursor: !selectedDesignId ? 'not-allowed' : 'pointer',
-                  transition: 'all 0.2s ease',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '12px',
-                  minHeight: '232px'
-                }}
-              >
-                <input {...getImageInputProps()} disabled={!selectedDesignId} />
-                
-                {!selectedDesignId ? (
-                  <>
-                    <div style={{ padding: '12px', borderRadius: '50%', backgroundColor: '#E5E7EB', display: 'inline-flex' }}>
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                      </svg>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '600', marginBottom: '8px', color: '#1C1C1C' }}>Description</label>
+                      <input 
+                        className="bento-input" 
+                        placeholder="Optional description..." 
+                        value={newDescription} 
+                        onChange={e => setNewDescription(e.target.value)} 
+                      />
                     </div>
-                    <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#1C1C1C', margin: 0 }}>Select a Blueprint</h3>
-                  </>
-                ) : isImageUploading ? (
-                  <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#1C1C1C', margin: 0 }}>Processing...</h3>
-                ) : (
-                  <>
-                    <FileUp size={32} color={isImageDragActive ? '#2ECC71' : '#6B6B6B'} />
-                    <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#1C1C1C', margin: 0 }}>Drag & Drop Image</h3>
-                    <p style={{ fontSize: '14px', color: '#6B6B6B', margin: 0 }}>or click to browse (.jpg, .png)</p>
-                  </>
-                )}
-              </div>
-              
-              {imageResult && (
-                <div style={{ marginTop: '24px', fontWeight: '600', padding: '16px', borderRadius: '16px', backgroundColor: imageResult.startsWith('Success') ? '#ECFDF5' : '#FEF2F2', border: `1px solid ${imageResult.startsWith('Success') ? '#10B981' : '#EF4444'}`, color: imageResult.startsWith('Success') ? '#059669' : '#DC2626' }}>
-                  {imageResult}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
+                  </div>
 
-        {/* Section C (Admin) */}
-        <div style={{ marginTop: '48px' }}>
-          <h2 style={{ fontSize: '24px', fontWeight: '700', color: '#1C1C1C', marginBottom: '24px', fontFamily: 'Poppins, sans-serif' }}>Manage Blueprints (Admin)</h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            {designs.map(d => (
-              <div key={d.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '24px', backgroundColor: '#FFFFFF', borderRadius: '24px', boxShadow: '0 4px 20px rgba(0,0,0,0.02)' }}>
-                <span style={{ fontSize: '18px', fontWeight: '600', color: '#1C1C1C' }}>{d.name}</span>
-                <div style={{ display: 'flex', gap: '12px' }}>
-                  <button
-                    onClick={() => {
-                      setSelectedDesignId(d.id);
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    style={{ padding: '12px 20px', borderRadius: '9999px', backgroundColor: '#F9F9F9', border: '1px solid #E5E7EB', color: '#1C1C1C', fontWeight: '600', fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', marginBottom: '32px' }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '600', marginBottom: '8px', color: '#1C1C1C' }}>1. Upload BOM (CSV)</label>
+                      <div {...getBomProps()} className={`bento-dropzone ${isBomDragActive ? 'active' : ''}`}>
+                        <input {...getBomInputProps()} />
+                        {bomFile ? (
+                          <>
+                            <CheckCircle2 size={32} color="#2ECC71" />
+                            <span style={{ fontSize: '14px', fontWeight: '600', color: '#1C1C1C' }}>{bomFile.name}</span>
+                          </>
+                        ) : (
+                          <>
+                            <FileUp size={32} color="#9CA3AF" />
+                            <span style={{ fontSize: '14px', color: '#6B6B6B' }}>Drag & Drop BOM CSV</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '600', marginBottom: '8px', color: '#1C1C1C' }}>2. Upload PCB Image</label>
+                      <div {...getImageProps()} className={`bento-dropzone ${isImageDragActive ? 'active' : ''}`}>
+                        <input {...getImageInputProps()} />
+                        {imageFile ? (
+                          <>
+                            <CheckCircle2 size={32} color="#2ECC71" />
+                            <span style={{ fontSize: '14px', fontWeight: '600', color: '#1C1C1C' }}>{imageFile.name}</span>
+                          </>
+                        ) : (
+                          <>
+                            <FileUp size={32} color="#9CA3AF" />
+                            <span style={{ fontSize: '14px', color: '#6B6B6B' }}>Drag & Drop Image</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <button type="submit" className="bento-btn-primary" disabled={isSaving}>
+                    {isSaving ? 'Saving Blueprint...' : <><Save size={20} /> Save Blueprint</>}
+                  </button>
+                </form>
+              </div>
+            ) : (
+              <div className="bento-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div>
+                  <h2 className="bento-card-title">{activeDesign?.name}</h2>
+                  <p className="bento-card-desc" style={{ marginBottom: 0 }}>This blueprint is fully configured. You can train the AI or delete it.</p>
+                </div>
+                <div style={{ display: 'flex', gap: '16px' }}>
+                  <button 
+                    onClick={() => setShowTraining(!showTraining)}
+                    className="bento-btn-primary" 
+                    style={{ padding: '12px 24px', width: 'auto' }}
                   >
-                    <FileUp size={16} /> Select
+                    <Brain size={18} /> {showTraining ? 'Hide Training' : 'Train AI about this PCB'}
                   </button>
                   <button 
-                    onClick={() => handleDeleteDesign(d.id)}
-                    style={{ padding: '12px 20px', borderRadius: '9999px', backgroundColor: '#FEF2F2', border: '1px solid #FECACA', color: '#DC2626', fontWeight: '600', fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}
+                    onClick={() => handleDeleteDesign(selectedDesignId)}
+                    className="bento-btn-primary" 
+                    style={{ backgroundColor: '#FEF2F2', color: '#DC2626', width: 'auto', padding: '12px 24px' }}
                   >
-                    <Trash2 size={16} /> Delete
+                    <Trash2 size={18} /> Delete
                   </button>
                 </div>
               </div>
-            ))}
-            {designs.length === 0 && (
-              <p style={{ color: '#6B6B6B' }}>No PCB Blueprints exist.</p>
             )}
+
+            {/* AI Training Section */}
+            {selectedDesignId && showTraining && (
+              <div className="bento-card" style={{ border: '2px solid #2ECC71', boxShadow: '0 24px 80px rgba(46, 204, 113, 0.12), 0 4px 12px rgba(46, 204, 113, 0.05)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px' }}>
+                  <div style={{ background: '#ECFDF5', padding: '12px', borderRadius: '16px' }}>
+                    <Brain size={28} color="#2ECC71" />
+                  </div>
+                  <div>
+                    <h2 className="bento-card-title" style={{ marginBottom: '4px' }}>AI Knowledge Base</h2>
+                    <p className="bento-card-desc" style={{ marginBottom: 0 }}>Upload historical machine logs and repair notes to populate the Vector Database for this PCB.</p>
+                  </div>
+                </div>
+
+                <div 
+                  {...getHistoryProps()} 
+                  className={`bento-dropzone ${isHistoryDragActive ? 'active' : ''}`}
+                  style={{ marginBottom: '32px', padding: '60px 24px' }}
+                >
+                  <input {...getHistoryInputProps()} />
+                  {isHistoryUploading ? (
+                    <>
+                      <div style={{ color: '#2ECC71', marginBottom: '8px' }}>
+                        <svg className="animate-spin" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <line x1="12" y1="2" x2="12" y2="6"></line>
+                          <line x1="12" y1="18" x2="12" y2="22"></line>
+                          <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                          <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                          <line x1="2" y1="12" x2="6" y2="12"></line>
+                          <line x1="18" y1="12" x2="22" y2="12"></line>
+                          <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                          <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                        </svg>
+                      </div>
+                      <span style={{ fontSize: '16px', fontWeight: '600', color: '#1C1C1C' }}>Ingesting into Vector Database...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Database size={40} color="#2ECC71" />
+                      <span style={{ fontSize: '18px', fontWeight: '700', color: '#1C1C1C' }}>Drop Historical Logs CSV</span>
+                      <span style={{ fontSize: '14px', color: '#6B6B6B' }}>or click to browse</span>
+                    </>
+                  )}
+                </div>
+
+                <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#1C1C1C', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <History size={18} color="#6B6B6B" /> Previously Uploaded Notes ({historicalNotes.length})
+                </h3>
+                
+                {historicalNotes.length === 0 ? (
+                  <div style={{ padding: '32px', textAlign: 'center', background: '#FAFAFA', borderRadius: '16px', color: '#6B6B6B' }}>
+                    No historical repair notes have been ingested for this blueprint yet.
+                  </div>
+                ) : (
+                  <div className="table-container">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Date</th>
+                          <th>Component</th>
+                          <th>Error Code</th>
+                          <th>Symptom</th>
+                          <th>Repair Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {historicalNotes.map(note => (
+                          <tr key={note.id}>
+                            <td style={{ color: '#6B6B6B' }}>{new Date(note.createdAt).toLocaleDateString()}</td>
+                            <td style={{ fontWeight: '600' }}>{note.testPointDesignator || '-'}</td>
+                            <td><span style={{ background: '#FEF2F2', color: '#DC2626', padding: '4px 8px', borderRadius: '6px', fontSize: '12px', fontWeight: '700' }}>{note.errorCode}</span></td>
+                            <td>{note.symptom || '-'}</td>
+                            <td>{note.repairText}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            )}
+            
           </div>
         </div>
       </div>

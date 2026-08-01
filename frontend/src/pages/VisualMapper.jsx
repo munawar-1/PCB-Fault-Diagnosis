@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { MapPin, ChevronDown, CheckCircle2 } from 'lucide-react';
+import { MapPin, ChevronDown, CheckCircle2, Save } from 'lucide-react';
 
 export default function VisualMapper({ designs }) {
     const [selectedDesignId, setSelectedDesignId] = useState('');
     const [selectedDesign, setSelectedDesign] = useState(null);
     const [refDesignators, setRefDesignators] = useState([]);
     const [selectedRefDesId, setSelectedRefDesId] = useState('');
+    const [isSaving, setIsSaving] = useState(false);
     
     const [status, setStatus] = useState({ type: '', message: '' });
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -51,7 +52,7 @@ export default function VisualMapper({ designs }) {
         }
     };
 
-    const handleImageClick = async (e) => {
+    const handleImageClick = (e) => {
         if (!selectedRefDesId) {
             setStatus({ type: 'warning', message: 'Please select a Reference Designator from the list first.' });
             return;
@@ -67,33 +68,68 @@ export default function VisualMapper({ designs }) {
         const actualX = Math.round(displayX * scaleX);
         const actualY = Math.round(displayY * scaleY);
 
+        setRefDesignators(prev => prev.map(rd => {
+            if (rd.id === selectedRefDesId) {
+                return { ...rd, locationX: actualX, locationY: actualY, isModified: true };
+            }
+            return rd;
+        }));
+        
+        // Auto-select the next unmapped component to make mapping fast!
+        setRefDesignators(prev => {
+            const currentIdx = prev.findIndex(r => r.id === selectedRefDesId);
+            // Search from current position forward for an unmapped one
+            let nextUnmapped = prev.slice(currentIdx + 1).find(r => r.locationX === null);
+            if (!nextUnmapped) {
+                // Wrap around to the beginning
+                nextUnmapped = prev.find(r => r.locationX === null);
+            }
+            
+            if (nextUnmapped) {
+                setSelectedRefDesId(nextUnmapped.id);
+            } else {
+                setSelectedRefDesId('');
+            }
+            return prev;
+        });
+    };
+
+    const handleSaveAll = async () => {
+        const modifiedRds = refDesignators.filter(rd => rd.isModified);
+        if (modifiedRds.length === 0) {
+            setStatus({ type: 'warning', message: 'No new coordinates to save.' });
+            setTimeout(() => setStatus({ type: '', message: '' }), 2000);
+            return;
+        }
+
+        setIsSaving(true);
         try {
             const token = JSON.parse(localStorage.getItem('pcb_auth_user'))?.token;
-            const res = await fetch(`http://localhost:8080/api/v1/reference-designators/${selectedRefDesId}/coordinates`, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                    ...(token && { 'Authorization': `Bearer ${token}` })
-                },
-                body: JSON.stringify({ locationX: actualX, locationY: actualY })
-            });
+            
+            await Promise.all(modifiedRds.map(rd => 
+                fetch(`http://localhost:8080/api/v1/reference-designators/${rd.id}/coordinates`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...(token && { 'Authorization': `Bearer ${token}` })
+                    },
+                    body: JSON.stringify({ locationX: rd.locationX, locationY: rd.locationY })
+                }).then(res => {
+                    if (!res.ok) throw new Error(`Failed to save ${rd.refDes}`);
+                    return res;
+                })
+            ));
 
-            if (!res.ok) throw new Error('Failed to save coordinates');
+            setStatus({ type: 'success', message: `Successfully saved ${modifiedRds.length} locations!` });
             
-            setStatus({ type: 'success', message: 'Coordinates saved successfully!' });
+            // Clear modified flags
+            setRefDesignators(prev => prev.map(rd => ({ ...rd, isModified: false })));
+            setTimeout(() => setStatus({ type: '', message: '' }), 3000);
             
-            setRefDesignators(prev => prev.map(rd => {
-                if (rd.id === selectedRefDesId) {
-                    return { ...rd, locationX: actualX, locationY: actualY };
-                }
-                return rd;
-            }));
-            
-            setSelectedRefDesId('');
-            setTimeout(() => setStatus({ type: '', message: '' }), 2000);
-
         } catch (error) {
             setStatus({ type: 'danger', message: error.message });
+        } finally {
+            setIsSaving(false);
         }
     };
 
@@ -300,7 +336,7 @@ export default function VisualMapper({ designs }) {
                                     <h3 style={{ fontSize: '20px', fontWeight: '700', marginBottom: '16px', color: '#1C1C1C' }}>2. Select Component</h3>
                                     <p style={{ fontSize: '14px', color: '#6B6B6B', marginBottom: '24px' }}>Click a component below, then click its location on the image.</p>
                                     
-                                    <div style={{ maxHeight: '500px', overflowY: 'auto', paddingRight: '8px' }}>
+                                    <div style={{ maxHeight: '500px', overflowY: 'auto', paddingRight: '8px', marginBottom: '24px' }}>
                                         {refDesignators.length === 0 ? (
                                             <div style={{ padding: '32px', textAlign: 'center', color: '#6B7280', backgroundColor: '#F9FAFB', borderRadius: '16px' }}>
                                                 No Reference Designators found. Please upload a BOM first.
@@ -311,10 +347,12 @@ export default function VisualMapper({ designs }) {
                                                     key={rd.id} 
                                                     className={`mapper-list-item ${selectedRefDesId === rd.id ? 'active' : ''}`}
                                                     onClick={() => setSelectedRefDesId(rd.id)}
+                                                    style={{ border: rd.isModified ? '1px solid #10B981' : '1px solid transparent' }}
                                                 >
                                                     <div>
                                                         <div style={{ fontWeight: '700', fontSize: '16px', color: selectedRefDesId === rd.id ? '#059669' : '#111827' }}>
                                                             {rd.refDes}
+                                                            {rd.isModified && <span style={{ marginLeft: '8px', fontSize: '11px', backgroundColor: '#D1FAE5', color: '#065F46', padding: '2px 6px', borderRadius: '4px' }}>Unsaved</span>}
                                                         </div>
                                                         <div style={{ fontSize: '13px', color: selectedRefDesId === rd.id ? '#10B981' : '#6B7280', marginTop: '2px' }}>
                                                             {rd.componentName} ({rd.partNumber})
@@ -329,6 +367,33 @@ export default function VisualMapper({ designs }) {
                                             ))
                                         )}
                                     </div>
+                                    
+                                    {refDesignators.length > 0 && (
+                                        <button 
+                                            onClick={handleSaveAll}
+                                            disabled={isSaving || refDesignators.filter(r => r.isModified).length === 0}
+                                            style={{
+                                                width: '100%',
+                                                padding: '16px',
+                                                backgroundColor: refDesignators.filter(r => r.isModified).length > 0 ? '#2ECC71' : '#F3F4F6',
+                                                color: refDesignators.filter(r => r.isModified).length > 0 ? '#FFFFFF' : '#9CA3AF',
+                                                border: 'none',
+                                                borderRadius: '16px',
+                                                fontSize: '16px',
+                                                fontWeight: '600',
+                                                cursor: refDesignators.filter(r => r.isModified).length > 0 ? 'pointer' : 'not-allowed',
+                                                display: 'flex',
+                                                justifyContent: 'center',
+                                                alignItems: 'center',
+                                                gap: '8px',
+                                                transition: 'all 0.2s',
+                                                boxShadow: refDesignators.filter(r => r.isModified).length > 0 ? '0 8px 20px rgba(46, 204, 113, 0.2)' : 'none'
+                                            }}
+                                        >
+                                            <Save size={20} />
+                                            {isSaving ? 'Saving...' : `Save ${refDesignators.filter(r => r.isModified).length} Locations`}
+                                        </button>
+                                    )}
                                 </div>
                             )}
                         </div>
@@ -357,6 +422,7 @@ export default function VisualMapper({ designs }) {
                                                 if (rd.locationX === null || rd.locationY === null) return null;
                                                 if (!imageRef.current) return null;
                                                 
+                                                const isSelected = selectedRefDesId === rd.id;
                                                 const pctX = (rd.locationX / imageRef.current.naturalWidth) * 100;
                                                 const pctY = (rd.locationY / imageRef.current.naturalHeight) * 100;
 
@@ -369,16 +435,23 @@ export default function VisualMapper({ designs }) {
                                                             top: `${pctY}%`, 
                                                             transform: 'translate(-50%, -50%)', 
                                                             pointerEvents: 'none', 
-                                                            zIndex: 10,
+                                                            zIndex: isSelected ? 20 : 10,
                                                             display: 'flex',
                                                             flexDirection: 'column',
-                                                            alignItems: 'center'
+                                                            alignItems: 'center',
+                                                            opacity: isSelected ? 1 : 0.6
                                                         }}
                                                     >
-                                                        <MapPin color="#2ECC71" fill="#FFFFFF" size={28} style={{ filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.3))' }} />
-                                                        <div style={{ backgroundColor: '#1C1C1C', color: '#FFF', padding: '4px 8px', borderRadius: '8px', fontSize: '12px', fontWeight: '700', marginTop: '6px', boxShadow: '0 4px 12px rgba(0,0,0,0.2)', whiteSpace: 'nowrap' }}>
-                                                            {rd.refDes}
-                                                        </div>
+                                                        {isSelected ? (
+                                                            <>
+                                                                <MapPin color="#2ECC71" fill="#FFFFFF" size={32} style={{ filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.3))' }} />
+                                                                <div style={{ backgroundColor: '#1C1C1C', color: '#FFF', padding: '4px 8px', borderRadius: '8px', fontSize: '14px', fontWeight: '700', marginTop: '6px', boxShadow: '0 4px 12px rgba(0,0,0,0.2)', whiteSpace: 'nowrap' }}>
+                                                                    {rd.refDes}
+                                                                </div>
+                                                            </>
+                                                        ) : (
+                                                            <div style={{ width: '12px', height: '12px', backgroundColor: rd.isModified ? '#10B981' : '#9CA3AF', borderRadius: '50%', border: '2px solid #FFFFFF', boxShadow: '0 2px 4px rgba(0,0,0,0.2)' }} />
+                                                        )}
                                                     </div>
                                                 );
                                             })}

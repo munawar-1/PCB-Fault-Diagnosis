@@ -44,25 +44,66 @@ function FeedbackCard({ boardId, testPoint, errorCode, symptom }) {
 
   if (feedbackSubmitted) {
     return (
-      <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid var(--border-color)', color: '#34d399', fontSize: '15px', fontWeight: '600' }}>
-        ✓ {successMsg}
+      <div style={{ 
+        marginTop: '32px', 
+        padding: '20px', 
+        backgroundColor: '#ECFDF5', 
+        border: '1px solid #10B981', 
+        borderRadius: '12px',
+        color: '#047857', 
+        fontSize: '15px', 
+        fontWeight: '600',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '12px'
+      }}>
+        <CheckCircle size={24} color="#10B981" />
+        {successMsg}
       </div>
     );
   }
 
   return (
-    <div style={{ marginTop: '24px', paddingTop: '20px', borderTop: '1px dashed #E5E7EB' }}>
-      <div style={{ fontSize: '14px', fontWeight: '600', color: '#6B7280', marginBottom: '12px' }}>
+    <div style={{ 
+      marginTop: '32px', 
+      padding: '24px', 
+      backgroundColor: '#F8FAFC', 
+      borderRadius: '16px', 
+      border: '1px solid #E2E8F0',
+      boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.02)'
+    }}>
+      <div style={{ 
+        fontSize: '16px', 
+        fontWeight: '700', 
+        color: '#1E293B', 
+        marginBottom: '16px',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '8px'
+      }}>
+        <CheckCircle size={20} color="#3B82F6" />
         Did this recommendation solve the issue?
       </div>
 
       {!showFixInput ? (
-        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
           <button
             onClick={() => submitFeedback(true)}
             disabled={isSubmitting}
-            className="pill-button btn-primary"
-            style={{ padding: '10px 20px', fontSize: '14px', backgroundColor: '#10b981', color: '#fff', border: 'none' }}
+            className="pill-button"
+            style={{ 
+              padding: '12px 24px', 
+              fontSize: '14px', 
+              fontWeight: '600',
+              backgroundColor: '#10B981', 
+              color: '#FFFFFF', 
+              border: 'none',
+              boxShadow: '0 4px 12px rgba(16, 185, 129, 0.2)',
+              transition: 'all 0.2s ease',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px'
+            }}
           >
             Yes, Mark as Repaired
           </button>
@@ -70,17 +111,36 @@ function FeedbackCard({ boardId, testPoint, errorCode, symptom }) {
             onClick={() => setShowFixInput(true)}
             disabled={isSubmitting}
             className="pill-button"
-            style={{ padding: '10px 20px', fontSize: '14px', backgroundColor: '#FFFFFF', color: '#1C1C1C', border: '1px solid #E5E7EB' }}
+            style={{ 
+              padding: '12px 24px', 
+              fontSize: '14px', 
+              fontWeight: '600',
+              backgroundColor: '#FFFFFF', 
+              color: '#475569', 
+              border: '1px solid #CBD5E1',
+              boxShadow: '0 2px 4px rgba(0,0,0,0.02)',
+              transition: 'all 0.2s ease'
+            }}
           >
             No, I used a different fix
           </button>
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', backgroundColor: '#FFFFFF', padding: '20px', borderRadius: '12px', border: '1px solid #E2E8F0' }}>
+          <div style={{ fontSize: '14px', fontWeight: '600', color: '#475569' }}>Please describe the steps you took to fix this issue:</div>
           <textarea
             className="pill-input"
-            style={{ borderRadius: '12px', padding: '16px', minHeight: '80px', resize: 'vertical' }}
-            placeholder="What steps did you take to fix this issue?"
+            style={{ 
+              borderRadius: '8px', 
+              padding: '16px', 
+              minHeight: '100px', 
+              resize: 'vertical',
+              border: '1px solid #CBD5E1',
+              backgroundColor: '#F8FAFC',
+              fontSize: '14px',
+              color: '#1E293B'
+            }}
+            placeholder="e.g., Replaced U2 with a new IC, found broken trace near C4..."
             value={customFix}
             onChange={e => setCustomFix(e.target.value)}
           />
@@ -88,8 +148,16 @@ function FeedbackCard({ boardId, testPoint, errorCode, symptom }) {
             <button
               onClick={() => submitFeedback(false, customFix)}
               disabled={isSubmitting || !customFix.trim()}
-              className="pill-button btn-primary"
-              style={{ padding: '10px 24px', fontSize: '14px' }}
+              className="pill-button"
+              style={{ 
+                padding: '12px 24px', 
+                fontSize: '14px',
+                fontWeight: '600',
+                backgroundColor: '#3B82F6',
+                color: '#FFFFFF',
+                border: 'none',
+                boxShadow: '0 4px 12px rgba(59, 130, 246, 0.2)'
+              }}
             >
               {isSubmitting ? "Ingesting Vector..." : "Submit New Fix"}
             </button>
@@ -97,7 +165,14 @@ function FeedbackCard({ boardId, testPoint, errorCode, symptom }) {
               onClick={() => setShowFixInput(false)}
               disabled={isSubmitting}
               className="pill-button"
-              style={{ padding: '10px 16px', fontSize: '14px', backgroundColor: '#FFFFFF', color: '#1C1C1C', border: '1px solid #E5E7EB' }}
+              style={{ 
+                padding: '12px 20px', 
+                fontSize: '14px', 
+                fontWeight: '600',
+                backgroundColor: '#FFFFFF', 
+                color: '#64748B', 
+                border: '1px solid #CBD5E1' 
+              }}
             >
               Cancel
             </button>
@@ -175,7 +250,16 @@ export default function DiagnosisResults() {
         <div style={{ color: '#6B7280' }}>Ref: {jobId ? jobId.slice(0, 8) : ''}</div>
       </div>
 
-      <div className="minimal-grid" style={{ marginTop: '32px' }}>
+      <style>{`
+        .result-card {
+          transition: all 0.3s ease;
+        }
+        .result-card:hover {
+          border-color: #10B981 !important;
+          box-shadow: 0 8px 30px rgba(16, 185, 129, 0.15) !important;
+        }
+      `}</style>
+      <div className="minimal-grid" style={{ marginTop: '32px', maxWidth: '1100px', margin: '32px auto 0 auto' }}>
         {recommendations.length > 0 ? (
           recommendations.map((rec, i) => (
             <div key={i} className="result-card" style={{ backgroundColor: '#FFFFFF', boxShadow: '0 4px 20px rgba(0,0,0,0.02)', border: '1px solid #E5E7EB', borderRadius: '24px', padding: '32px' }}>
@@ -185,13 +269,27 @@ export default function DiagnosisResults() {
               </div>
 
               <div style={{ marginBottom: '32px' }}>
-                <span style={{ color: '#6B7280', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Test Point</span>
+                <span style={{ color: '#1C1C1C', fontSize: '14px', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Test Point</span>
                 <div style={{ fontSize: '20px', fontWeight: '600', color: '#1C1C1C', marginTop: '4px' }}>{rec.testPointName}</div>
               </div>
 
               <div style={{ borderTop: '1px solid #E5E7EB', paddingTop: '24px' }}>
-                <span style={{ color: '#6B7280', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Repair Step</span>
-                <p style={{ fontSize: '18px', marginTop: '8px', lineHeight: '1.6', color: '#1C1C1C' }}>{rec.recommendedRepair}</p>
+                <span style={{ color: '#1C1C1C', fontSize: '14px', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Repair Step</span>
+                
+                <div 
+                  dangerouslySetInnerHTML={{ 
+                    __html: rec.recommendedRepair
+                      ? rec.recommendedRepair
+                          .replace(/### (.*?)(\n|$)/g, (match, p1) => {
+                            const cleanTitle = p1.replace(/⚠️|🔍|🛠️|✅|\[!\]|\[\?\]|\[\*\]|\[\+\]/g, '').trim();
+                            return `<h3 style="margin-top: 24px; margin-bottom: 8px; font-size: 18px; font-weight: 800; color: #1E293B; border-bottom: 2px solid #F1F5F9; padding-bottom: 8px; display: inline-block;">${cleanTitle}</h3>\n`;
+                          })
+                          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                          .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                      : ''
+                  }} 
+                  style={{ fontSize: '15px', marginTop: '16px', lineHeight: '1.7', color: '#334155', whiteSpace: 'pre-wrap' }} 
+                />
               </div>
 
               <FeedbackCard 

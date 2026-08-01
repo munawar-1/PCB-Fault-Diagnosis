@@ -28,11 +28,15 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
   }, []);
 
   const fetchPastJobs = useCallback(() => {
-    fetchWithAuth('http://localhost:8080/api/v1/ai/batch/jobs')
+    if (!selectedDesignId) {
+      setPastJobs([]);
+      return;
+    }
+    fetchWithAuth(`http://localhost:8080/api/v1/ai/batch/jobs?pcbDesignId=${selectedDesignId}`)
       .then(res => res.json())
       .then(data => setPastJobs(data))
       .catch(err => console.error(err));
-  }, []);
+  }, [selectedDesignId]);
 
   useEffect(() => {
     fetchPastJobs();
@@ -348,89 +352,15 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
 
         {/* Main Content Area */}
         <div className="bento-content" id="main-bento-grid">
-          <div className="bento-grid">
-            
-            {/* Card 1: Quick Diagnosis */}
-            <div className="bento-card">
-              <h2 className="bento-card-title">Quick Diagnosis</h2>
-              <p className="bento-card-desc">Instantly identify specific PCB issues by entering an exact error code or symptom description.</p>
-              
-              <form onSubmit={handleSingleSearch} className="search-form">
-                <input
-                  id="quick-scan"
-                  type="text"
-                  className="bento-input"
-                  value={errorCodeQuery}
-                  onChange={e => setErrorCodeQuery(e.target.value)}
-                  placeholder="Enter error code..."
-                />
-                <button type="submit" className="submit-arrow" title="Analyze">
-                  <Search size={20} />
-                </button>
-              </form>
-            </div>
-
-            {/* Card 2: Batch Processing */}
-            <div className="bento-card">
-              <h2 className="bento-card-title">Batch Processing</h2>
-              <p className="bento-card-desc">Upload a CSV file of machine logs to generate repair suggestions for multiple faulty boards at once.</p>
-              
-              <div 
-                {...getRootProps()} 
-                className="bento-dropzone"
-                style={{ 
-                  opacity: !selectedDesignId ? 0.5 : 1, 
-                  cursor: !selectedDesignId || isBatchProcessing ? 'not-allowed' : 'pointer' 
-                }}
-              >
-                <input {...getInputProps()} />
-                
-                {isBatchProcessing ? (
-                  <>
-                    <div style={{ color: '#2ECC71', marginBottom: '8px' }}>
-                      <svg className="animate-spin" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <line x1="12" y1="2" x2="12" y2="6"></line>
-                        <line x1="12" y1="18" x2="12" y2="22"></line>
-                        <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
-                        <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
-                        <line x1="2" y1="12" x2="6" y2="12"></line>
-                        <line x1="18" y1="12" x2="22" y2="12"></line>
-                        <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
-                        <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
-                      </svg>
-                    </div>
-                    <span style={{ fontSize: '15px', fontWeight: '600', color: '#1C1C1C' }}>Processing Batch...</span>
-                  </>
-                ) : batchJobId ? (
-                  <>
-                    <CheckCircle2 size={32} color="#2ECC71" />
-                    <span style={{ fontSize: '15px', fontWeight: '600', color: '#1C1C1C' }}>Batch Complete!</span>
-                    <button 
-                      onClick={(e) => { e.stopPropagation(); navigate(`/reports/master?jobId=${batchJobId}&pcbDesignId=${selectedDesignId}`); }} 
-                      className="bento-btn-primary" 
-                      style={{ padding: '8px 16px', fontSize: '14px', marginTop: '12px' }}
-                    >
-                      View Report
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <CloudUpload size={32} color={!selectedDesignId ? '#9CA3AF' : '#2ECC71'} />
-                    <span style={{ fontSize: '15px', fontWeight: '600', color: '#1C1C1C' }}>
-                      {!selectedDesignId ? 'Select Blueprint First' : 'Drop CSV file here'}
-                    </span>
-                  </>
-                )}
-              </div>
-            </div>
-
-            {/* Card 3: AI Knowledge Base */}
-            <div className="bento-card">
-              <h2 className="bento-card-title">Active Blueprint</h2>
-              <p className="bento-card-desc">The AI is currently referencing this specific PCB blueprint for all diagnostic operations.</p>
+          
+          {/* Blueprint Selection Section (Always visible) */}
+          <div style={{ width: '100%', maxWidth: '1200px', margin: '-80px auto 40px auto' }}>
+            <div className="bento-card" style={{ maxWidth: selectedDesignId ? '100%' : '600px', margin: '0 auto', transition: 'max-width 0.3s ease', textAlign: selectedDesignId ? 'left' : 'center' }}>
+              <h2 className="bento-card-title">{selectedDesignId ? 'Active Blueprint' : 'Select a PCB Blueprint'}</h2>
+              <p className="bento-card-desc">The AI will reference this specific PCB blueprint for all diagnostic operations.</p>
               
               <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                <div className={`custom-select-container ${isDropdownOpen ? 'open' : ''}`} ref={dropdownRef}>
+                <div className={`custom-select-container ${isDropdownOpen ? 'open' : ''}`} ref={dropdownRef} style={{ textAlign: 'left' }}>
                   <div 
                     className="custom-select-trigger" 
                     onClick={() => setIsDropdownOpen(!isDropdownOpen)}
@@ -452,32 +382,102 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
                         setIsDropdownOpen(false);
                       }}
                     >
-                      Choose a PCB Blueprint...
+                      Clear Selection...
                     </div>
-                    {designs.map(d => (
+                    {designs.map(design => (
                       <div 
-                        key={d.id} 
-                        className={`custom-select-option ${selectedDesignId === d.id ? 'selected' : ''}`}
+                        key={design.id}
+                        className={`custom-select-option ${selectedDesignId === design.id ? 'selected' : ''}`}
                         onClick={() => {
-                          setSelectedDesignId(d.id);
+                          setSelectedDesignId(design.id);
                           setIsDropdownOpen(false);
                         }}
                       >
-                        {d.name}
+                        {design.name}
                       </div>
                     ))}
                   </div>
                 </div>
-                
-                {selectedDesignId && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 16px', backgroundColor: '#ECFDF5', borderRadius: '12px', color: '#059669', fontSize: '14px', fontWeight: '500' }}>
-                    <CheckCircle2 size={18} /> Model Context Locked
-                  </div>
-                )}
               </div>
             </div>
-
           </div>
+
+          {/* Diagnostic Options (Only visible if blueprint is selected) */}
+          {selectedDesignId && (
+            <div className="bento-grid" style={{ marginTop: '0', gridTemplateColumns: 'repeat(2, 1fr)' }}>
+              
+              {/* Card 1: Quick Diagnosis */}
+              <div className="bento-card">
+                <h2 className="bento-card-title">Quick Diagnosis</h2>
+                <p className="bento-card-desc">Instantly identify specific PCB issues by entering an exact error code or symptom description.</p>
+                
+                <form onSubmit={handleSingleSearch} className="search-form">
+                  <input
+                    id="quick-scan"
+                    type="text"
+                    className="bento-input"
+                    value={errorCodeQuery}
+                    onChange={e => setErrorCodeQuery(e.target.value)}
+                    placeholder="Enter error code..."
+                  />
+                  <button type="submit" className="submit-arrow" title="Analyze">
+                    <Search size={20} />
+                  </button>
+                </form>
+              </div>
+
+              {/* Card 2: Batch Processing */}
+              <div className="bento-card">
+                <h2 className="bento-card-title">Batch Processing</h2>
+                <p className="bento-card-desc">Upload a CSV file of machine logs to generate repair suggestions for multiple faulty boards at once.</p>
+                
+                <div 
+                  {...getRootProps()} 
+                  className="bento-dropzone"
+                  style={{ cursor: isBatchProcessing ? 'not-allowed' : 'pointer' }}
+                >
+                  <input {...getInputProps()} />
+                  
+                  {isBatchProcessing ? (
+                    <>
+                      <div style={{ color: '#2ECC71', marginBottom: '8px' }}>
+                        <svg className="animate-spin" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <line x1="12" y1="2" x2="12" y2="6"></line>
+                          <line x1="12" y1="18" x2="12" y2="22"></line>
+                          <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                          <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                          <line x1="2" y1="12" x2="6" y2="12"></line>
+                          <line x1="18" y1="12" x2="22" y2="12"></line>
+                          <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                          <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                        </svg>
+                      </div>
+                      <span style={{ fontSize: '15px', fontWeight: '600', color: '#1C1C1C' }}>Processing Batch...</span>
+                    </>
+                  ) : batchJobId ? (
+                    <>
+                      <CheckCircle2 size={32} color="#2ECC71" />
+                      <span style={{ fontSize: '15px', fontWeight: '600', color: '#1C1C1C' }}>Batch Complete!</span>
+                      <button 
+                        onClick={(e) => { e.stopPropagation(); navigate(`/reports/master?jobId=${batchJobId}&pcbDesignId=${selectedDesignId}`); }} 
+                        className="bento-btn-primary" 
+                        style={{ padding: '8px 16px', fontSize: '14px', marginTop: '12px' }}
+                      >
+                        View Report
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <CloudUpload size={32} color="#2ECC71" />
+                      <span style={{ fontSize: '15px', fontWeight: '600', color: '#1C1C1C' }}>
+                        Drop CSV file here
+                      </span>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Past Reports Area */}
           <div style={{ width: '100%', maxWidth: '1200px', marginTop: '80px' }}>

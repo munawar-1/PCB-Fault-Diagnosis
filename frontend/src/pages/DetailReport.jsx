@@ -27,7 +27,7 @@ function FeedbackCard({ jobId, boardId, testPoint, errorCode, symptom }) {
         })
       });
       if (!res.ok) throw new Error("Failed to submit feedback");
-      
+
       setFeedbackSubmitted(true);
       if (wasHelpful) {
         setSuccessMsg("Ticket closed! Repair confirmed and marked as FIXED.");
@@ -38,7 +38,7 @@ function FeedbackCard({ jobId, boardId, testPoint, errorCode, symptom }) {
         const channel = new BroadcastChannel('pcb_repair_channel');
         channel.postMessage({ type: 'BOARD_REPAIRED', boardId, jobId });
         channel.close();
-      } catch (e) {}
+      } catch (e) { }
     } catch (err) {
       console.error(err);
       alert("Failed to submit feedback: " + err.message);
@@ -49,25 +49,66 @@ function FeedbackCard({ jobId, boardId, testPoint, errorCode, symptom }) {
 
   if (feedbackSubmitted) {
     return (
-      <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid var(--border-color)', color: '#34d399', fontSize: '15px', fontWeight: '600' }}>
-        ✓ {successMsg}
+      <div style={{ 
+        marginTop: '32px', 
+        padding: '20px', 
+        backgroundColor: '#ECFDF5', 
+        border: '1px solid #10B981', 
+        borderRadius: '12px',
+        color: '#047857', 
+        fontSize: '15px', 
+        fontWeight: '600',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '12px'
+      }}>
+        <CheckCircle size={24} color="#10B981" />
+        {successMsg}
       </div>
     );
   }
 
   return (
-    <div style={{ marginTop: '24px', paddingTop: '20px', borderTop: '1px dashed #E5E7EB' }}>
-      <div style={{ fontSize: '14px', fontWeight: '600', color: '#6B7280', marginBottom: '12px' }}>
+    <div style={{ 
+      marginTop: '32px', 
+      padding: '24px', 
+      backgroundColor: '#F8FAFC', 
+      borderRadius: '16px', 
+      border: '1px solid #E2E8F0',
+      boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.02)'
+    }}>
+      <div style={{ 
+        fontSize: '16px', 
+        fontWeight: '700', 
+        color: '#1E293B', 
+        marginBottom: '16px',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '8px'
+      }}>
+        <CheckCircle size={20} color="#3B82F6" />
         Did this recommendation solve the issue?
       </div>
 
       {!showFixInput ? (
-        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
           <button
             onClick={() => submitFeedback(true)}
             disabled={isSubmitting}
-            className="pill-button btn-primary"
-            style={{ padding: '10px 20px', fontSize: '14px', backgroundColor: '#10b981', color: '#fff', border: 'none' }}
+            className="pill-button"
+            style={{ 
+              padding: '12px 24px', 
+              fontSize: '14px', 
+              fontWeight: '600',
+              backgroundColor: '#10B981', 
+              color: '#FFFFFF', 
+              border: 'none',
+              boxShadow: '0 4px 12px rgba(16, 185, 129, 0.2)',
+              transition: 'all 0.2s ease',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px'
+            }}
           >
             Yes, Mark as Repaired
           </button>
@@ -75,17 +116,36 @@ function FeedbackCard({ jobId, boardId, testPoint, errorCode, symptom }) {
             onClick={() => setShowFixInput(true)}
             disabled={isSubmitting}
             className="pill-button"
-            style={{ padding: '10px 20px', fontSize: '14px', backgroundColor: '#FFFFFF', color: '#1C1C1C', border: '1px solid #E5E7EB' }}
+            style={{ 
+              padding: '12px 24px', 
+              fontSize: '14px', 
+              fontWeight: '600',
+              backgroundColor: '#FFFFFF', 
+              color: '#475569', 
+              border: '1px solid #CBD5E1',
+              boxShadow: '0 2px 4px rgba(0,0,0,0.02)',
+              transition: 'all 0.2s ease'
+            }}
           >
             No, I used a different fix
           </button>
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', backgroundColor: '#FFFFFF', padding: '20px', borderRadius: '12px', border: '1px solid #E2E8F0' }}>
+          <div style={{ fontSize: '14px', fontWeight: '600', color: '#475569' }}>Please describe the steps you took to fix this issue:</div>
           <textarea
             className="pill-input"
-            style={{ borderRadius: '12px', padding: '16px', minHeight: '80px', resize: 'vertical' }}
-            placeholder="What steps did you take to fix this issue?"
+            style={{ 
+              borderRadius: '8px', 
+              padding: '16px', 
+              minHeight: '100px', 
+              resize: 'vertical',
+              border: '1px solid #CBD5E1',
+              backgroundColor: '#F8FAFC',
+              fontSize: '14px',
+              color: '#1E293B'
+            }}
+            placeholder="e.g., Replaced U2 with a new IC, found broken trace near C4..."
             value={customFix}
             onChange={e => setCustomFix(e.target.value)}
           />
@@ -93,8 +153,16 @@ function FeedbackCard({ jobId, boardId, testPoint, errorCode, symptom }) {
             <button
               onClick={() => submitFeedback(false, customFix)}
               disabled={isSubmitting || !customFix.trim()}
-              className="pill-button btn-primary"
-              style={{ padding: '10px 24px', fontSize: '14px' }}
+              className="pill-button"
+              style={{ 
+                padding: '12px 24px', 
+                fontSize: '14px',
+                fontWeight: '600',
+                backgroundColor: '#3B82F6',
+                color: '#FFFFFF',
+                border: 'none',
+                boxShadow: '0 4px 12px rgba(59, 130, 246, 0.2)'
+              }}
             >
               {isSubmitting ? "Ingesting Vector..." : "Submit New Fix"}
             </button>
@@ -102,7 +170,14 @@ function FeedbackCard({ jobId, boardId, testPoint, errorCode, symptom }) {
               onClick={() => setShowFixInput(false)}
               disabled={isSubmitting}
               className="pill-button"
-              style={{ padding: '10px 16px', fontSize: '14px', backgroundColor: '#FFFFFF', color: '#1C1C1C', border: '1px solid #E5E7EB' }}
+              style={{ 
+                padding: '12px 20px', 
+                fontSize: '14px', 
+                fontWeight: '600',
+                backgroundColor: '#FFFFFF', 
+                color: '#64748B', 
+                border: '1px solid #CBD5E1' 
+              }}
             >
               Cancel
             </button>
@@ -116,7 +191,7 @@ function FeedbackCard({ jobId, boardId, testPoint, errorCode, symptom }) {
 export default function DetailReport() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  
+
   // Inject light theme global overrides for this page
   useEffect(() => {
     document.body.style.backgroundColor = '#F4EBE1';
@@ -125,12 +200,12 @@ export default function DetailReport() {
   const jobId = searchParams.get('jobId');
   const boardId = searchParams.get('boardId');
   const pcbDesignId = searchParams.get('pcbDesignId');
-  
+
   const [report, setReport] = useState(null);
   const [blueprint, setBlueprint] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  
+
   const [activeFaultyId, setActiveFaultyId] = useState(null);
   const [naturalSize, setNaturalSize] = useState({ w: 0, h: 0 });
 
@@ -158,27 +233,27 @@ export default function DetailReport() {
           const designRes = await fetchWithAuth(`http://localhost:8080/api/v1/pcb-designs/${pcbDesignId}`);
           if (designRes.ok) {
             const designData = await designRes.json();
-            
+
             const refDesRes = await fetchWithAuth(`http://localhost:8080/api/v1/reference-designators?pcbDesignId=${pcbDesignId}`);
             let testPoints = [];
             if (refDesRes.ok) {
-                const refDesData = await refDesRes.json();
-                testPoints = refDesData
-                    .filter(rd => rd.locationX !== null && rd.locationY !== null)
-                    .map(rd => ({
-                        label: rd.refDes,
-                        x_coord: rd.locationX,
-                        y_coord: rd.locationY
-                    }));
+              const refDesData = await refDesRes.json();
+              testPoints = refDesData
+                .filter(rd => rd.locationX !== null && rd.locationY !== null)
+                .map(rd => ({
+                  label: rd.refDes,
+                  x_coord: rd.locationX,
+                  y_coord: rd.locationY
+                }));
             }
 
             if (designData.imagePath) {
-                setBlueprint({
-                    board_image: `http://localhost:8080${designData.imagePath}`,
-                    test_points: testPoints
-                });
+              setBlueprint({
+                board_image: `http://localhost:8080${designData.imagePath}`,
+                test_points: testPoints
+              });
             } else if (designData.arBlueprint) {
-                setBlueprint(JSON.parse(designData.arBlueprint));
+              setBlueprint(JSON.parse(designData.arBlueprint));
             }
           }
         }
@@ -203,12 +278,12 @@ export default function DetailReport() {
       err.aiMatchScore || 0,
       `"${(err.aiRecommendedFix || '').replace(/"/g, '""')}"`
     ]);
-    
+
     const csvContent = [
       headers.join(','),
       ...rows.map(r => r.join(','))
     ].join('\n');
-    
+
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -245,11 +320,14 @@ export default function DetailReport() {
   return (
     <>
       <style>{`
-        .split-layout {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
+        .single-layout {
+          display: flex;
+          flex-direction: column;
           gap: 32px;
           margin-top: 32px;
+          max-width: 1100px;
+          margin-left: auto;
+          margin-right: auto;
         }
         
         .error-list {
@@ -257,32 +335,35 @@ export default function DetailReport() {
           flex-direction: column;
           gap: 24px;
         }
-
-        .result-card.active {
-          border: 2px solid #3B82F6 !important;
-          box-shadow: 0 0 20px rgba(59, 130, 246, 0.15);
+        
+        .result-card {
+          transition: all 0.3s ease;
+        }
+        .result-card:hover {
+          border-color: #10B981 !important;
+          box-shadow: 0 8px 30px rgba(16, 185, 129, 0.15) !important;
         }
 
-        .visualizer-container {
-          position: sticky;
-          top: 32px;
-          background-color: transparent;
-          border-radius: 32px;
+        .inline-visualizer {
+          position: relative;
+          background-color: #F9FAFB;
+          border-radius: 16px;
+          border: 1px solid #E5E7EB;
           overflow: hidden;
           display: flex;
-          flex-direction: column;
+          justify-content: center;
           align-items: center;
-          padding: 0;
-          height: calc(100vh - 120px);
+          padding: 24px;
+          margin-top: 24px;
         }
         
-        .visualizer-container img {
+        .inline-visualizer img {
           max-width: 100%;
-          max-height: 100%;
+          max-height: 400px;
           object-fit: contain;
           user-select: none;
           pointer-events: none;
-          opacity: 0.85; 
+          border-radius: 8px;
         }
 
         .ar-marker {
@@ -347,11 +428,10 @@ export default function DetailReport() {
         }
 
         @media (max-width: 1024px) {
-          .split-layout { grid-template-columns: 1fr; }
-          .visualizer-container { height: 500px; position: static; }
+          .inline-visualizer img { max-height: 300px; }
         }
       `}</style>
-      
+
       <div className="page-container" style={{ color: '#1C1C1C' }}>
         <div style={{ marginBottom: '24px' }}>
           <Link to={`/reports/master?jobId=${jobId}${batchNum ? `&batchNum=${batchNum}` : ''}${pcbDesignId ? `&pcbDesignId=${pcbDesignId}` : ''}`} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: '#6B7280', textDecoration: 'none', fontSize: '14px', fontWeight: '600' }}>
@@ -378,24 +458,23 @@ export default function DetailReport() {
           </div>
         </div>
 
-        <div className="split-layout">
-          {/* Left Column: Errors List */}
+        <div className="single-layout">
+          {/* Main Column: Errors List */}
           <div className="error-list">
             {report.errors && report.errors.length > 0 ? (
               report.errors.map((err, i) => {
                 const isHealthy = err.errorCode.toUpperCase() === 'NONE' || err.errorCode.toUpperCase() === 'N/A' || err.errorCode.toUpperCase() === 'OK';
                 const isActive = activeFaultyId === err.testPoint;
-                
+
                 return (
-                  <div 
-                    key={i} 
-                    className={`result-card ${isActive ? 'active' : ''}`} 
+                  <div
+                    key={i}
+                    className={`result-card ${isActive ? 'active' : ''}`}
                     onClick={() => setActiveFaultyId(err.testPoint)}
-                    style={{ 
-                      cursor: 'pointer', 
-                      border: isActive ? '2px solid #3B82F6' : '1px solid #E5E7EB',
-                      backgroundColor: isActive ? '#EFF6FF' : '#FFFFFF', 
-                      boxShadow: isActive ? '0 0 20px rgba(59, 130, 246, 0.15)' : '0 4px 20px rgba(0,0,0,0.02)',
+                    style={{
+                      border: '1px solid #E5E7EB',
+                      backgroundColor: '#FFFFFF',
+                      boxShadow: '0 4px 20px rgba(0,0,0,0.02)',
                       padding: '24px',
                       borderRadius: '16px'
                     }}
@@ -408,24 +487,65 @@ export default function DetailReport() {
                     </div>
 
                     <div style={{ marginBottom: '16px' }}>
-                      <span style={{ color: '#6B7280', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Test Point</span>
+                      <span style={{ color: '#1C1C1C', fontSize: '14px', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Test Point</span>
                       <div style={{ fontSize: '20px', fontWeight: '600', marginTop: '4px', color: '#1C1C1C' }}>{err.testPoint}</div>
                     </div>
 
                     <div style={{ marginBottom: '16px' }}>
-                      <span style={{ color: '#6B7280', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Symptom</span>
+                      <span style={{ color: '#1C1C1C', fontSize: '14px', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Symptom</span>
                       <div style={{ fontSize: '16px', marginTop: '4px', color: '#4B5563' }}>{err.symptom}</div>
                     </div>
 
+                    {/* Inline PCB Image to show where it went wrong */}
+                    {blueprint && (
+                      <div className="inline-visualizer">
+                        <div style={{ position: 'relative', display: 'inline-block' }}>
+                          <img
+                            src={blueprint.board_image_base64 || blueprint.board_image}
+                            alt="PCB Blueprint"
+                            onLoad={(e) => setNaturalSize({ w: e.target.naturalWidth, h: e.target.naturalHeight })}
+                          />
+                          {naturalSize.w > 0 && blueprint.test_points.map(tp => {
+                            const isFaulty = (tp.label.trim().toLowerCase() === err.testPoint?.trim().toLowerCase()) ||
+                              (err.aiRecommendedFix && err.aiRecommendedFix.includes(tp.label));
+
+                            if (isFaulty) {
+                              const pctX = (tp.x_coord / naturalSize.w) * 100;
+                              const pctY = (tp.y_coord / naturalSize.h) * 100;
+                              return (
+                                <div key={tp.label} className="ar-marker" style={{ left: `${pctX}%`, top: `${pctY}%` }}>
+                                  <div className="ar-pulse" />
+                                  <div className="ar-hud-label">{tp.label}</div>
+                                </div>
+                              );
+                            }
+                            return null;
+                          })}
+                        </div>
+                      </div>
+                    )}
+
                     {err.aiRecommendedFix && (
                       <div style={{ marginTop: '24px', paddingTop: '24px', borderTop: '1px solid #E5E7EB' }}>
-                        <span style={{ color: '#6B7280', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Recommended Repair</span>
-                        <p style={{ fontSize: '16px', marginTop: '8px', lineHeight: '1.6', color: '#1C1C1C' }}>{err.aiRecommendedFix}</p>
+                        <span style={{ color: '#1C1C1C', fontSize: '14px', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Recommended Repair</span>
+                        
+                        <div 
+                          dangerouslySetInnerHTML={{ 
+                            __html: err.aiRecommendedFix
+                              .replace(/### (.*?)(\n|$)/g, (match, p1) => {
+                                const cleanTitle = p1.replace(/⚠️|🔍|🛠️|✅|\[!\]|\[\?\]|\[\*\]|\[\+\]/g, '').trim();
+                                return `<h3 style="margin-top: 24px; margin-bottom: 8px; font-size: 18px; font-weight: 800; color: #1E293B; border-bottom: 2px solid #F1F5F9; padding-bottom: 8px; display: inline-block;">${cleanTitle}</h3>\n`;
+                              })
+                              .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                              .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                          }} 
+                          style={{ fontSize: '15px', marginTop: '12px', lineHeight: '1.7', color: '#334155', whiteSpace: 'pre-wrap' }} 
+                        />
                       </div>
                     )}
 
                     {!isHealthy && (
-                      <FeedbackCard 
+                      <FeedbackCard
                         jobId={jobId}
                         boardId={report.boardId}
                         testPoint={err.testPoint}
@@ -440,51 +560,6 @@ export default function DetailReport() {
               <p style={{ fontSize: '18px', color: 'var(--text-secondary)' }}>No records found for this board.</p>
             )}
           </div>
-
-          {/* Right Column: AR Visualizer */}
-          <div className="visualizer-container">
-            {!blueprint ? (
-              <div style={{ color: '#6B6B6B', textAlign: 'center', marginTop: '40px' }}>
-                <AlertTriangle size={48} style={{ marginBottom: '16px' }} />
-                <h3>No AR Blueprint Available</h3>
-                <p>An admin has not uploaded a visual blueprint for this PCB Design.</p>
-              </div>
-            ) : (
-              <div style={{ height: '100%', display: 'flex', justifyContent: 'center', alignItems: 'flex-start' }}>
-                <div style={{ position: 'relative', display: 'inline-block' }}>
-                  <img 
-                    src={blueprint.board_image_base64 || blueprint.board_image} 
-                    alt="PCB Blueprint" 
-                    onLoad={(e) => setNaturalSize({ w: e.target.naturalWidth, h: e.target.naturalHeight })}
-                    style={{ maxHeight: 'calc(100vh - 170px)', maxWidth: '100%', display: 'block', borderRadius: '12px' }}
-                  />
-                  
-                  {naturalSize.w > 0 && blueprint.test_points.map(tp => {
-                    const currentError = (report.errors || []).find(e => e.testPoint === activeFaultyId);
-                    // Match case-insensitively, or fallback to checking if the label is mentioned in the recommendation
-                    const isFaulty = (tp.label.trim().toLowerCase() === activeFaultyId?.trim().toLowerCase()) || 
-                                     (currentError && currentError.aiRecommendedFix && currentError.aiRecommendedFix.includes(tp.label));
-                    
-                    const pctX = (tp.x_coord / naturalSize.w) * 100;
-                    const pctY = (tp.y_coord / naturalSize.h) * 100;
-
-                    if (isFaulty) {
-                      return (
-                        <div key={tp.label} className="ar-marker" style={{ left: `${pctX}%`, top: `${pctY}%` }}>
-                          <div className="ar-pulse" />
-                          <div className="ar-hud-label">{tp.label}</div>
-                        </div>
-                      );
-                    }
-                    
-                    // Don't show non-faulty marking points per user request
-                    return null;
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
-
         </div>
       </div>
     </>
