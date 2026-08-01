@@ -114,6 +114,18 @@ public class HistoricalDataIngestionService {
             markBoardAsFixed(dto.getJobId(), dto.getBoardId());
         }
 
+        // Update technician stats
+        if (dto.getUsername() != null && !dto.getUsername().isEmpty()) {
+            userRepository.findByUsername(dto.getUsername()).ifPresent(user -> {
+                user.setBoardsFixed(user.getBoardsFixed() + 1);
+                if (dto.getActualRepairAction() != null && !dto.getActualRepairAction().trim().isEmpty() && !dto.isWasHelpful()) {
+                    user.setAiContributions(user.getAiContributions() + 1);
+                }
+                userRepository.save(user);
+                System.out.println("[Technician Stats] Updated stats for user: " + dto.getUsername());
+            });
+        }
+
         if (dto.isWasHelpful()) {
             System.out.println("[AI Learning] Confirmed successful repair for Board " + dto.getBoardId() + " (Error: " + dto.getErrorCode() + ")");
             return;
@@ -170,17 +182,6 @@ public class HistoricalDataIngestionService {
 
         repairNoteRepository.save(note);
         System.out.println("[AI Continuous Learning] Ingested new human fix vector for Error " + dto.getErrorCode() + " on Board " + dto.getBoardId());
-
-        if (dto.getUsername() != null && !dto.getUsername().isEmpty()) {
-            userRepository.findByUsername(dto.getUsername()).ifPresent(user -> {
-                user.setBoardsFixed(user.getBoardsFixed() + 1);
-                if (dto.getActualRepairAction() != null && !dto.getActualRepairAction().trim().isEmpty() && !dto.isWasHelpful()) {
-                    user.setAiContributions(user.getAiContributions() + 1);
-                }
-                userRepository.save(user);
-                System.out.println("[Technician Stats] Updated stats for user: " + dto.getUsername());
-            });
-        }
     }
 
     private void markBoardAsFixed(String jobId, String boardId) {

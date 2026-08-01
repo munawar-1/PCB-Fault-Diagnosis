@@ -108,6 +108,12 @@ export default function Navbar() {
               >
                 Interactive Mapper
               </NavLink>
+              <NavLink 
+                to="/admin/users" 
+                className={({ isActive }) => isActive ? "organic-link active" : "organic-link"}
+              >
+                Users
+              </NavLink>
             </>
           )}
 
