@@ -2,13 +2,17 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Loader2, CheckCircle, AlertTriangle } from 'lucide-react';
 import { fetchWithAuth } from '../utils/api';
+import { AuthContext } from '../context/AuthContext';
 
 function FeedbackCard({ boardId, testPoint, errorCode, symptom }) {
   const [feedbackSubmitted, setFeedbackSubmitted] = useState(false);
   const [showFixInput, setShowFixInput] = useState(false);
-  const [customFix, setCustomFix] = useState('');
+  const [rootCause, setRootCause] = useState('');
+  const [affectedComponent, setAffectedComponent] = useState('');
+  const [repairSteps, setRepairSteps] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
+  const { user } = useContext(AuthContext);
 
   const submitFeedback = async (wasHelpful, actualRepairAction = null) => {
     setIsSubmitting(true);
@@ -126,28 +130,55 @@ function FeedbackCard({ boardId, testPoint, errorCode, symptom }) {
           </button>
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', backgroundColor: '#FFFFFF', padding: '20px', borderRadius: '12px', border: '1px solid #E2E8F0' }}>
-          <div style={{ fontSize: '14px', fontWeight: '600', color: '#475569' }}>Please describe the steps you took to fix this issue:</div>
-          <textarea
-            className="pill-input"
-            style={{ 
-              borderRadius: '8px', 
-              padding: '16px', 
-              minHeight: '100px', 
-              resize: 'vertical',
-              border: '1px solid #CBD5E1',
-              backgroundColor: '#F8FAFC',
-              fontSize: '14px',
-              color: '#1E293B'
-            }}
-            placeholder="e.g., Replaced U2 with a new IC, found broken trace near C4..."
-            value={customFix}
-            onChange={e => setCustomFix(e.target.value)}
-          />
-          <div style={{ display: 'flex', gap: '12px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', backgroundColor: '#FFFFFF', padding: '24px', borderRadius: '16px', border: '1px solid #E2E8F0', boxShadow: '0 4px 12px rgba(0,0,0,0.02)' }}>
+          
+          <div>
+            <label style={{ display: 'block', fontSize: '14px', fontWeight: '700', color: '#1E293B', marginBottom: '8px' }}>
+              Root Cause Analysis <span style={{ color: '#EF4444' }}>*</span>
+            </label>
+            <textarea
+              className="pill-input"
+              style={{ width: '100%', borderRadius: '8px', padding: '12px', minHeight: '60px', resize: 'vertical', border: '1px solid #CBD5E1', backgroundColor: '#F8FAFC', fontSize: '14px' }}
+              placeholder="Why did this fail? (e.g., Overvoltage, thermal stress...)"
+              value={rootCause}
+              onChange={e => setRootCause(e.target.value)}
+            />
+          </div>
+
+          <div>
+            <label style={{ display: 'block', fontSize: '14px', fontWeight: '700', color: '#1E293B', marginBottom: '8px' }}>
+              Affected Component(s) <span style={{ color: '#EF4444' }}>*</span>
+            </label>
+            <input
+              type="text"
+              className="pill-input"
+              style={{ width: '100%', borderRadius: '8px', padding: '12px', border: '1px solid #CBD5E1', backgroundColor: '#F8FAFC', fontSize: '14px' }}
+              placeholder="e.g., U2, R4, C12"
+              value={affectedComponent}
+              onChange={e => setAffectedComponent(e.target.value)}
+            />
+          </div>
+
+          <div>
+            <label style={{ display: 'block', fontSize: '14px', fontWeight: '700', color: '#1E293B', marginBottom: '8px' }}>
+              Repair Steps Taken <span style={{ color: '#EF4444' }}>*</span>
+            </label>
+            <textarea
+              className="pill-input"
+              style={{ width: '100%', borderRadius: '8px', padding: '12px', minHeight: '80px', resize: 'vertical', border: '1px solid #CBD5E1', backgroundColor: '#F8FAFC', fontSize: '14px' }}
+              placeholder="Exact steps performed to resolve the issue..."
+              value={repairSteps}
+              onChange={e => setRepairSteps(e.target.value)}
+            />
+          </div>
+
+          <div style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>
             <button
-              onClick={() => submitFeedback(false, customFix)}
-              disabled={isSubmitting || !customFix.trim()}
+              onClick={() => {
+                const combinedFix = `Root Cause: ${rootCause.trim()}\\nComponent: ${affectedComponent.trim()}\\nSteps: ${repairSteps.trim()}`;
+                submitFeedback(false, combinedFix);
+              }}
+              disabled={isSubmitting || !rootCause.trim() || !affectedComponent.trim() || !repairSteps.trim()}
               className="pill-button"
               style={{ 
                 padding: '12px 24px', 

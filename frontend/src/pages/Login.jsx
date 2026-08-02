@@ -9,6 +9,16 @@ const Login = () => {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [showLoginModal, setShowLoginModal] = useState(false);
+  
+  // Mouse tracking state for 3D PCB
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const handleMouseMove = (e) => {
+    // Calculate relative mouse position (-1 to 1)
+    const x = (e.clientX / window.innerWidth - 0.5) * 2;
+    const y = (e.clientY / window.innerHeight - 0.5) * 2;
+    setMousePos({ x, y });
+  };
+
   const { login } = useContext(AuthContext);
 
   const handleSubmit = async (e) => {
@@ -17,7 +27,7 @@ const Login = () => {
     setIsLoading(true);
 
     const result = await login(username, password);
-    
+
     if (!result.success) {
       setError(result.message);
       setIsLoading(false);
@@ -182,13 +192,21 @@ const Login = () => {
         }
         
         @keyframes floatCircuit {
-          0%, 100% { transform: translateY(0) rotateX(20deg) rotateY(-20deg); }
-          50% { transform: translateY(-15px) rotateX(22deg) rotateY(-18deg); }
+          0% { transform: translateY(0) rotateX(25deg) rotateY(-20deg) rotateZ(0deg); }
+          25% { transform: translateY(-30px) rotateX(35deg) rotateY(-10deg) rotateZ(4deg); }
+          50% { transform: translateY(-10px) rotateX(15deg) rotateY(-30deg) rotateZ(-2deg); }
+          75% { transform: translateY(-40px) rotateX(28deg) rotateY(-15deg) rotateZ(6deg); }
+          100% { transform: translateY(0) rotateX(25deg) rotateY(-20deg) rotateZ(0deg); }
         }
 
         @keyframes pulseGlow {
           0%, 100% { opacity: 0.3; transform: scale(0.9); }
           50% { opacity: 0.8; transform: scale(1.1); }
+        }
+
+        @keyframes slowBlink {
+          0%, 100% { opacity: 0.2; transform: translateZ(-30px) scale(0.95); }
+          50% { opacity: 0.7; transform: translateZ(-30px) scale(1.05); }
         }
 
         .animated-circuit-container {
@@ -220,7 +238,19 @@ const Login = () => {
           box-shadow: 20px 20px 60px rgba(0,0,0,0.15), inset 0 0 10px rgba(0,0,0,0.5);
           position: relative;
           transform-style: preserve-3d;
-          animation: floatCircuit 6s ease-in-out infinite;
+          transition: transform 0.1s ease-out;
+        }
+
+        /* Pulsing green underglow behind the PCB */
+        .circuit-board::after {
+          content: '';
+          position: absolute;
+          top: 0; left: 0; right: 0; bottom: 0;
+          border-radius: 12px;
+          background: #2ECC71;
+          filter: blur(40px);
+          z-index: -1;
+          animation: slowBlink 4s ease-in-out infinite;
         }
         
         /* Silkscreen text (White markings on PCB) */
@@ -476,7 +506,7 @@ const Login = () => {
       </nav>
 
       {/* Hero Section */}
-      <div className="hero-section">
+      <div className="hero-section" onMouseMove={handleMouseMove}>
         <div className="hero-content">
           <h1 className="hero-title">
             Intelligent PCB <br />
@@ -485,7 +515,7 @@ const Login = () => {
           <p className="hero-subtitle">
             Upload Pick & Place data, map physical boards with AI, and instantly trace circuit failures to exact components. Built for modern hardware engineering teams.
           </p>
-          
+
           <button className="sign-in-btn" style={{ padding: '16px 32px', fontSize: '16px' }} onClick={() => setShowLoginModal(true)}>
             Access Diagnostic Engine
           </button>
@@ -510,10 +540,15 @@ const Login = () => {
 
         <div className="hero-visual">
           <div className="visual-circle" />
-          
+
           <div className="animated-circuit-container">
-            <div className="circuit-board">
-              
+            <div 
+              className="circuit-board"
+              style={{
+                transform: `rotateX(${25 + mousePos.y * -15}deg) rotateY(${-20 + mousePos.x * 20}deg) rotateZ(${mousePos.x * 5}deg) translateY(${mousePos.y * -20}px) translateX(${mousePos.x * -20}px)`
+              }}
+            >
+
               <div className="pcb-hole" style={{ top: '16px', left: '16px' }} />
               <div className="pcb-hole" style={{ top: '16px', right: '16px' }} />
               <div className="pcb-hole" style={{ bottom: '16px', left: '16px' }} />
@@ -535,14 +570,14 @@ const Login = () => {
               <div className="circuit-trace" style={{ width: '4px', height: '180px', top: '15%', right: '35%' }}>
                 <div className="trace-data" style={{ width: '100%', height: '20px', top: 0, left: 0, animationDuration: '3s', animationDelay: '1.5s' }} />
               </div>
-              
+
               {/* Copper Vias (Endpoints of traces) */}
               <div className="copper-via" style={{ top: '24%', left: '19.5%' }} />
               <div className="copper-via" style={{ top: '55%', left: '19.5%' }} />
               <div className="copper-via" style={{ bottom: '24%', right: '24.5%' }} />
               <div className="copper-via" style={{ bottom: '24%', left: '29.5%' }} />
               <div className="copper-via" style={{ top: '14%', right: '34.5%' }} />
-              
+
               {/* Extra routing traces to make it look dense */}
               <div className="circuit-trace" style={{ width: '80px', height: '2px', top: '40%', right: '15%' }} />
               <div className="circuit-trace" style={{ width: '2px', height: '60px', top: '40%', right: '15%' }} />
@@ -552,16 +587,16 @@ const Login = () => {
               <div className="smd-resistor" style={{ top: '35%', left: '25%', transform: 'rotate(90deg)' }} />
               <div className="smd-resistor" style={{ top: '38%', left: '25%', transform: 'rotate(90deg)' }} />
               <div className="smd-resistor" style={{ top: '41%', left: '25%', transform: 'rotate(90deg)' }} />
-              
+
               <div className="smd-cap" style={{ top: '65%', right: '35%' }} />
               <div className="smd-cap" style={{ top: '65%', right: '40%' }} />
-              
+
               <div className="smd-resistor" style={{ top: '15%', right: '45%' }} />
               <div className="smd-cap" style={{ top: '15%', right: '50%' }} />
-              
+
               <div className="smd-resistor" style={{ bottom: '30%', left: '45%' }} />
               <div className="smd-resistor" style={{ bottom: '30%', left: '50%' }} />
-              
+
               {/* Central Main CPU */}
               <div className="circuit-chip chip-main" data-label="CPU_CORE">
                 <Cpu size={40} />
@@ -571,7 +606,7 @@ const Login = () => {
                 <div className="chip-pin" style={{ height: '80%', width: '4px', top: '10%', left: '-6px' }} />
                 <div className="chip-pin" style={{ height: '80%', width: '4px', top: '10%', right: '-6px' }} />
               </div>
-              
+
               {/* Peripheral Chips */}
               <div className="circuit-chip chip-small-1" data-label="RAM_1">
                 <Zap size={16} />
@@ -591,22 +626,22 @@ const Login = () => {
       </div>
 
       {/* Footer */}
-      <footer style={{ 
-        position: 'absolute', bottom: 0, left: 0, right: 0, 
+      <footer style={{
+        position: 'absolute', bottom: 0, left: 0, right: 0,
         padding: '24px 48px',
         display: 'flex', justifyContent: 'space-between', alignItems: 'center',
         borderTop: '1px solid rgba(0,0,0,0.05)',
         background: 'transparent',
-        zIndex: 10 
+        zIndex: 10
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#6B7280', fontSize: '13px', fontWeight: '500' }}>
           <Cpu size={14} />
           <span>© {new Date().getFullYear()} PCB AI Diagnostics. All rights reserved. Engineered by public static void sleep.</span>
         </div>
         <div style={{ display: 'flex', gap: '24px' }}>
-          <a href="#" style={{ color: '#6B7280', textDecoration: 'none', fontSize: '13px', fontWeight: '500', transition: 'color 0.2s' }} onMouseOver={e => e.target.style.color='#1C1C1C'} onMouseOut={e => e.target.style.color='#6B7280'}>Documentation</a>
-          <a href="#" style={{ color: '#6B7280', textDecoration: 'none', fontSize: '13px', fontWeight: '500', transition: 'color 0.2s' }} onMouseOver={e => e.target.style.color='#1C1C1C'} onMouseOut={e => e.target.style.color='#6B7280'}>API Reference</a>
-          <a href="#" style={{ color: '#6B7280', textDecoration: 'none', fontSize: '13px', fontWeight: '500', transition: 'color 0.2s' }} onMouseOver={e => e.target.style.color='#1C1C1C'} onMouseOut={e => e.target.style.color='#6B7280'}>System Status</a>
+          <a href="#" style={{ color: '#6B7280', textDecoration: 'none', fontSize: '13px', fontWeight: '500', transition: 'color 0.2s' }} onMouseOver={e => e.target.style.color = '#1C1C1C'} onMouseOut={e => e.target.style.color = '#6B7280'}>Documentation</a>
+          <a href="#" style={{ color: '#6B7280', textDecoration: 'none', fontSize: '13px', fontWeight: '500', transition: 'color 0.2s' }} onMouseOver={e => e.target.style.color = '#1C1C1C'} onMouseOut={e => e.target.style.color = '#6B7280'}>API Reference</a>
+          <a href="#" style={{ color: '#6B7280', textDecoration: 'none', fontSize: '13px', fontWeight: '500', transition: 'color 0.2s' }} onMouseOver={e => e.target.style.color = '#1C1C1C'} onMouseOut={e => e.target.style.color = '#6B7280'}>System Status</a>
         </div>
       </footer>
       {/* Login Modal Overlay */}
@@ -615,7 +650,7 @@ const Login = () => {
           <button className="close-btn" onClick={() => setShowLoginModal(false)}>
             <X size={20} />
           </button>
-          
+
           <div style={{ textAlign: 'center', marginBottom: '32px' }}>
             <div style={{ display: 'inline-flex', padding: '12px', borderRadius: '12px', background: '#F3F4F6', marginBottom: '16px' }}>
               <ShieldCheck size={28} color="#111111" />
