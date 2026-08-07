@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Loader2, CheckCircle, AlertTriangle } from 'lucide-react';
 import { fetchWithAuth } from '../utils/api';
@@ -311,15 +311,16 @@ export default function DiagnosisResults() {
                   dangerouslySetInnerHTML={{ 
                     __html: rec.recommendedRepair
                       ? rec.recommendedRepair
-                          .replace(/### (.*?)(\n|$)/g, (match, p1) => {
-                            const cleanTitle = p1.replace(/⚠️|🔍|🛠️|✅|\[!\]|\[\?\]|\[\*\]|\[\+\]/g, '').trim();
+                          .replace(/#+\s*(.*?)(\n|$)/g, (match, p1) => {
+                            const cleanTitle = p1.replace(/⚠️|🔍|🛠️|✅|\[!\]|\[\?\]|\[\*\]|\[\+\]|\[->\]/g, '').trim();
                             return `<h3 style="margin-top: 24px; margin-bottom: 8px; font-size: 18px; font-weight: 800; color: #1E293B; border-bottom: 2px solid #F1F5F9; padding-bottom: 8px; display: inline-block;">${cleanTitle}</h3>\n`;
                           })
+                          .replace(/(?:^|\n)\*\s+(.*?)(?=\n|$)/g, '<li style="margin-bottom: 6px; margin-left: 20px; list-style-type: disc;">$1</li>')
                           .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
                           .replace(/\*(.*?)\*/g, '<em>$1</em>')
                       : ''
                   }} 
-                  style={{ fontSize: '15px', marginTop: '16px', lineHeight: '1.7', color: '#334155', whiteSpace: 'pre-wrap' }} 
+                  style={{ fontSize: '15px', marginTop: '12px', lineHeight: '1.7', color: '#334155', whiteSpace: 'pre-wrap' }} 
                 />
               </div>
 

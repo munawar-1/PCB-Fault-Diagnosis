@@ -17,7 +17,7 @@ export const AuthProvider = ({ children }) => {
     setLoading(false);
   }, []);
 
-  const login = async (username, password) => {
+  const login = async (username, password, onSuccess) => {
     try {
       const response = await fetch('http://localhost:8080/api/v1/auth/login', {
         method: 'POST',
@@ -28,6 +28,12 @@ export const AuthProvider = ({ children }) => {
       if (response.ok) {
         const data = await response.json();
         const userData = { token: data.token, role: data.role, username: data.username };
+        
+        if (onSuccess) {
+          onSuccess();
+          await new Promise(resolve => setTimeout(resolve, 300));
+        }
+
         setUser(userData);
         localStorage.setItem('pcb_auth_user', JSON.stringify(userData));
         
@@ -35,7 +41,7 @@ export const AuthProvider = ({ children }) => {
         if (data.role === 'ROLE_ADMIN') {
           navigate('/training');
         } else {
-          navigate('/');
+          navigate('/tech');
         }
         return { success: true };
       } else {
@@ -50,7 +56,7 @@ export const AuthProvider = ({ children }) => {
   const logout = () => {
     setUser(null);
     localStorage.removeItem('pcb_auth_user');
-    navigate('/login');
+    navigate('/');
   };
 
   return (

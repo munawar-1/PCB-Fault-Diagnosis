@@ -40,10 +40,10 @@ function App() {
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <AuthProvider>
         <Routes>
-          <Route path="/login" element={<Login />} />
+          <Route path="/" element={<Login />} />
           
           <Route element={<ProtectedRoute allowedRoles={['ROLE_TECHNICIAN', 'ROLE_ADMIN']} />}>
-            <Route path="/" element={<><Navbar /><Diagnostics designs={designs} selectedDesignId={selectedDesignId} setSelectedDesignId={setSelectedDesignId} refreshDesigns={fetchDesigns}/></>} />
+            <Route path="/tech" element={<><Navbar /><Diagnostics designs={designs} selectedDesignId={selectedDesignId} setSelectedDesignId={setSelectedDesignId} refreshDesigns={fetchDesigns}/></>} />
             <Route path="/diagnosis/results" element={<><Navbar /><DiagnosisResults /></>} />
             <Route path="/reports/master" element={<><Navbar /><MasterReport /></>} />
             <Route path="/reports/detail" element={<><Navbar /><DetailReport /></>} />
@@ -56,7 +56,7 @@ function App() {
             <Route path="/admin/users" element={<><Navbar /><UserManagement /></>} />
           </Route>
 
-          <Route path="*" element={<Navigate to="/login" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>

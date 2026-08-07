@@ -1,6 +1,7 @@
 import React, { useState, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import { Loader2, ShieldCheck, Cpu, Zap, Activity, ArrowRight, X } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import '../index.css';
 
 const Login = () => {
@@ -9,6 +10,7 @@ const Login = () => {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [showLoginModal, setShowLoginModal] = useState(false);
+  const [isExiting, setIsExiting] = useState(false);
   
   // Mouse tracking state for 3D PCB
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
@@ -19,14 +21,16 @@ const Login = () => {
     setMousePos({ x, y });
   };
 
-  const { login } = useContext(AuthContext);
+  const { login, user } = useContext(AuthContext);
+
+  const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setIsLoading(true);
 
-    const result = await login(username, password);
+    const result = await login(username, password, () => setIsExiting(true));
 
     if (!result.success) {
       setError(result.message);
@@ -35,7 +39,7 @@ const Login = () => {
   };
 
   return (
-    <>
+    <div className={isExiting ? 'animate-exit' : ''}>
       <style>{`
         body { margin: 0; min-height: 100vh; background-color: #F4EBE1; font-family: 'Inter', sans-serif; overflow-x: hidden; }
         
@@ -386,41 +390,25 @@ const Login = () => {
         
         /* Modal Styles */
         .modal-overlay {
-          position: fixed;
-          top: 0;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          background: rgba(10, 14, 23, 0.4);
+          position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+          background: rgba(244, 235, 225, 0.8);
           backdrop-filter: blur(8px);
-          display: flex;
-          align-items: center;
-          justify-content: center;
+          display: flex; justify-content: center; align-items: center;
           z-index: 100;
-          opacity: 0;
-          pointer-events: none;
-          transition: all 0.3s ease;
+          opacity: 0; pointer-events: none; transition: all 0.4s ease;
         }
-
-        .modal-overlay.active {
-          opacity: 1;
-          pointer-events: all;
-        }
-
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+        
         .login-card {
-          width: 100%;
-          max-width: 420px;
-          background: #FFFFFF;
-          border-radius: 32px;
-          padding: 48px 40px;
-          box-shadow: 0 30px 60px rgba(0, 0, 0, 0.15);
-          transform: translateY(20px) scale(0.95);
-          transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+          background: #FFFFFF; border-radius: 24px; padding: 48px; width: 100%; max-width: 420px;
+          box-shadow: 0 25px 50px -12px rgba(0,0,0,0.1), 0 0 0 1px rgba(0,0,0,0.05);
           position: relative;
+          transform: translateY(40px) scale(0.95); transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+          opacity: 0;
         }
-
         .modal-overlay.active .login-card {
           transform: translateY(0) scale(1);
+          opacity: 1;
         }
 
         .close-btn {
@@ -516,9 +504,15 @@ const Login = () => {
             Upload Pick & Place data, map physical boards with AI, and instantly trace circuit failures to exact components. Built for modern hardware engineering teams.
           </p>
 
-          <button className="sign-in-btn" style={{ padding: '16px 32px', fontSize: '16px' }} onClick={() => setShowLoginModal(true)}>
-            Access Diagnostic Engine
-          </button>
+          {user ? (
+            <button className="sign-in-btn" style={{ padding: '16px 32px', fontSize: '16px' }} onClick={() => navigate(user.role === 'ROLE_ADMIN' ? '/training' : '/tech')}>
+              Go to Dashboard
+            </button>
+          ) : (
+            <button className="sign-in-btn" style={{ padding: '16px 32px', fontSize: '16px' }} onClick={() => setShowLoginModal(true)}>
+              Engineer Login
+            </button>
+          )}
 
           <div className="feature-grid">
             <div className="feature-item">
@@ -538,16 +532,16 @@ const Login = () => {
           </div>
         </div>
 
-        <div className="hero-visual">
-          <div className="visual-circle" />
-
-          <div className="animated-circuit-container">
-            <div 
-              className="circuit-board"
-              style={{
-                transform: `rotateX(${25 + mousePos.y * -15}deg) rotateY(${-20 + mousePos.x * 20}deg) rotateZ(${mousePos.x * 5}deg) translateY(${mousePos.y * -20}px) translateX(${mousePos.x * -20}px)`
-              }}
-            >
+        <div className="hero-visual" style={{
+            flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center',
+            perspective: '1200px'
+          }}>
+            <div className="circuit-board" style={{
+              transform: showLoginModal 
+                ? `rotateX(65deg) rotateY(0deg) rotateZ(-40deg) translateZ(-200px) translateX(200px)`
+                : `rotateX(${25 + mousePos.y * 15}deg) rotateY(${-20 + mousePos.x * 20}deg) rotateZ(${0 + mousePos.x * 5}deg) translateY(${mousePos.y * -15}px)`,
+              transition: showLoginModal ? 'transform 1s cubic-bezier(0.16, 1, 0.3, 1)' : 'transform 0.1s ease-out'
+            }}>
 
               <div className="pcb-hole" style={{ top: '16px', left: '16px' }} />
               <div className="pcb-hole" style={{ top: '16px', right: '16px' }} />
@@ -623,7 +617,6 @@ const Login = () => {
             </div>
           </div>
         </div>
-      </div>
 
       {/* Footer */}
       <footer style={{
@@ -719,7 +712,7 @@ const Login = () => {
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 };
 

@@ -338,7 +338,7 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
 
       <div className="bento-dashboard">
         {/* Hero Section */}
-        <div className="bento-hero">
+        <div className="bento-hero cascade-card" style={{ animationDelay: '150ms' }}>
           <h1>Intelligent PCB<br/>Diagnostics.</h1>
           <button 
             className="bento-btn-primary" 
@@ -355,7 +355,7 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
           
           {/* Blueprint Selection Section (Always visible) */}
           <div style={{ width: '100%', maxWidth: '1200px', margin: '-80px auto 40px auto' }}>
-            <div className="bento-card" style={{ maxWidth: selectedDesignId ? '100%' : '600px', margin: '0 auto', transition: 'max-width 0.3s ease', textAlign: selectedDesignId ? 'left' : 'center' }}>
+            <div className="bento-card cascade-card" style={{ maxWidth: selectedDesignId ? '100%' : '600px', margin: '0 auto', transition: 'max-width 0.3s ease', textAlign: selectedDesignId ? 'left' : 'center', animationDelay: '225ms' }}>
               <h2 className="bento-card-title">{selectedDesignId ? 'Active Blueprint' : 'Select a PCB Blueprint'}</h2>
               <p className="bento-card-desc">The AI will reference this specific PCB blueprint for all diagnostic operations.</p>
               
@@ -407,7 +407,7 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
             <div className="bento-grid" style={{ marginTop: '0', gridTemplateColumns: 'repeat(2, 1fr)' }}>
               
               {/* Card 1: Quick Diagnosis */}
-              <div className="bento-card">
+              <div className="bento-card cascade-card" style={{ animationDelay: '300ms' }}>
                 <h2 className="bento-card-title">Quick Diagnosis</h2>
                 <p className="bento-card-desc">Instantly identify specific PCB issues by entering an exact error code or symptom description.</p>
                 
@@ -427,7 +427,7 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
               </div>
 
               {/* Card 2: Batch Processing */}
-              <div className="bento-card">
+              <div className="bento-card cascade-card" style={{ animationDelay: '375ms' }}>
                 <h2 className="bento-card-title">Batch Processing</h2>
                 <p className="bento-card-desc">Upload a CSV file of machine logs to generate repair suggestions for multiple faulty boards at once.</p>
                 
@@ -480,7 +480,7 @@ export default function Diagnostics({ designs, selectedDesignId, setSelectedDesi
           )}
 
           {/* Past Reports Area */}
-          <div style={{ width: '100%', maxWidth: '1200px', marginTop: '80px' }}>
+          <div className="cascade-card" style={{ width: '100%', maxWidth: '1200px', marginTop: '80px', animationDelay: '450ms' }}>
             <h2 style={{ fontSize: '24px', fontWeight: '700', color: '#1C1C1C', marginBottom: '24px', fontFamily: 'Poppins, sans-serif' }}>Recent Batch Reports</h2>
             {pastJobs.length === 0 ? (
               <p style={{ color: '#6B6B6B' }}>No historical batch reports found.</p>

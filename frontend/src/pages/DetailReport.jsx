@@ -560,14 +560,14 @@ export default function DetailReport() {
                     {err.aiRecommendedFix && (
                       <div style={{ marginTop: '24px', paddingTop: '24px', borderTop: '1px solid #E5E7EB' }}>
                         <span style={{ color: '#1C1C1C', fontSize: '14px', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Recommended Repair</span>
-                        
                         <div 
                           dangerouslySetInnerHTML={{ 
                             __html: err.aiRecommendedFix
-                              .replace(/### (.*?)(\n|$)/g, (match, p1) => {
-                                const cleanTitle = p1.replace(/⚠️|🔍|🛠️|✅|\[!\]|\[\?\]|\[\*\]|\[\+\]/g, '').trim();
+                              .replace(/#+\s*(.*?)(\n|$)/g, (match, p1) => {
+                                const cleanTitle = p1.replace(/⚠️|🔍|🛠️|✅|\[!\]|\[\?\]|\[\*\]|\[\+\]|\[->\]/g, '').trim();
                                 return `<h3 style="margin-top: 24px; margin-bottom: 8px; font-size: 18px; font-weight: 800; color: #1E293B; border-bottom: 2px solid #F1F5F9; padding-bottom: 8px; display: inline-block;">${cleanTitle}</h3>\n`;
                               })
+                              .replace(/(?:^|\n)\*\s+(.*?)(?=\n|$)/g, '<li style="margin-bottom: 6px; margin-left: 20px; list-style-type: disc;">$1</li>')
                               .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
                               .replace(/\*(.*?)\*/g, '<em>$1</em>')
                           }} 

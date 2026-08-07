@@ -68,7 +68,7 @@ export default function Navbar() {
       `}</style>
 
       <nav className="organic-nav">
-        <NavLink to="/" className="organic-brand">
+        <NavLink to="/" className="organic-brand stagger-sidebar">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#2ECC71" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect>
             <rect x="9" y="9" width="6" height="6"></rect>
@@ -84,10 +84,10 @@ export default function Navbar() {
           PCB AI
         </NavLink>
         
-        <div className="organic-links">
+        <div className="organic-links stagger-header">
           {user && user.role !== 'ROLE_ADMIN' && (
             <NavLink 
-              to="/" 
+              to="/tech" 
               className={({ isActive }) => isActive ? "organic-link active" : "organic-link"}
             >
               Diagnostics
